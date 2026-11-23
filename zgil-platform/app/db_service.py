@@ -369,8 +369,28 @@ def harden_postgres_cluster():
                     cur.execute(sql.SQL("REVOKE CONNECT ON DATABASE {db} FROM PUBLIC;").format(db=sql.Identifier(dbname)))
                     cur.execute(sql.SQL("GRANT CONNECT ON DATABASE {db} TO {role};").format(db=sql.Identifier(dbname), role=sql.Identifier("odoo")))
                     cur.execute(sql.SQL("GRANT CONNECT ON DATABASE {db} TO {superu};").format(db=sql.Identifier(dbname), superu=sql.Identifier(settings.DB_SUPERUSER)))
-            # Ensure postgres maintenance db allows CONNECT for Odoo catalog checks
+
+            # Re-assert ALLOW_CONNECTIONS = false on all template DBs for crash-safety
+            for tmpl_name in settings.ALLOWED_TEMPLATE_DBS:
+                cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (tmpl_name,))
+                if cur.fetchone():
+                    cur.execute(
+                        """
+                        SELECT pg_terminate_backend(pid)
+                        FROM pg_stat_activity
+                        WHERE datname = %s AND pid <> pg_backend_pid();
+                        """,
+                        (tmpl_name,),
+                    )
+                    cur.execute(sql.SQL("ALTER DATABASE {tmpl} WITH ALLOW_CONNECTIONS = false;").format(tmpl=sql.Identifier(tmpl_name)))
+
+            # Maintenance db 'postgres': Odoo cli/server.py unconditionally connects to 'postgres'
+            # on startup to check database existence when -d is passed. Blocking CONNECT causes psycopg2
+            # to throw OperationalError (not caught by Odoo's InsufficientPrivilege handler) and crash-loop.
+            # Security is maintained by strictly revoking CREATE ON SCHEMA public so tenant roles cannot write.
             cur.execute(sql.SQL("GRANT CONNECT ON DATABASE postgres TO PUBLIC;"))
+            cur.execute(sql.SQL("GRANT CONNECT ON DATABASE postgres TO {role};").format(role=sql.Identifier("odoo")))
+            cur.execute(sql.SQL("GRANT CONNECT ON DATABASE postgres TO {superu};").format(superu=sql.Identifier(settings.DB_SUPERUSER)))
     finally:
         conn.close()
 

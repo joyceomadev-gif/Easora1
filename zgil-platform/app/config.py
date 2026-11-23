@@ -1,7 +1,7 @@
 import os
 
 class Settings:
-    AGENT_SECRET: str = os.getenv("AGENT_SECRET", "easorar_saas_secret_key_2026")
+    AGENT_SECRET: str = os.getenv("AGENT_SECRET", "52f284c1c93fc227b3908e2e46dc4a4ce95d6ca67b714e2db825b9ffddd253c4")
     DB_HOST: str = os.getenv("DB_HOST", "db")
     DB_PORT: int = int(os.getenv("DB_PORT", "5432"))
     DB_SUPERUSER: str = os.getenv("DB_SUPERUSER", "postgres")

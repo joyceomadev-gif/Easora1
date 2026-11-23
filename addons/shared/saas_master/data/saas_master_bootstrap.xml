@@ -5,7 +5,7 @@
         <record id="saas_server_default_local" model="saas.server">
             <field name="name">Primary Local Docker Host</field>
             <field name="agent_url">http://saas-agent:8000</field>
-            <field name="secret">easorar_saas_secret_key_2026</field>
+            <field name="secret">52f284c1c93fc227b3908e2e46dc4a4ce95d6ca67b714e2db825b9ffddd253c4</field>
             <field name="server_type">local</field>
             <field name="max_tenants">50</field>
             <field name="active" eval="True"/>

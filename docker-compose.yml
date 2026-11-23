@@ -53,7 +53,7 @@ services:
       - USER=odoo
       - PASSWORD=${DB_PASSWORD:-odoo}
       - PGPASSWORD=${DB_PASSWORD:-odoo}
-      - AGENT_SECRET=${AGENT_SECRET:-easorar_saas_secret_key_2026}
+      - AGENT_SECRET=${AGENT_SECRET:-52f284c1c93fc227b3908e2e46dc4a4ce95d6ca67b714e2db825b9ffddd253c4}
     volumes:
       - ./addons/shared:/opt/odoo/addons/shared
       - ./addons/third_party:/opt/odoo/addons/third_party
@@ -94,7 +94,7 @@ services:
       - DB_SUPERUSER_PASSWORD=${DB_PASSWORD:-postgres}
       - DOCKER_NETWORK=saas_tenant_net
       - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
-      - AGENT_SECRET=${AGENT_SECRET:-easorar_saas_secret_key_2026}
+      - AGENT_SECRET=${AGENT_SECRET:-52f284c1c93fc227b3908e2e46dc4a4ce95d6ca67b714e2db825b9ffddd253c4}
       - ODOO_IMAGE=odoo-tenant:19.0
       - DEV_MODE=false
     ports:

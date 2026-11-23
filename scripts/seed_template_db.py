@@ -128,12 +128,17 @@ print('Product categories set to AVCO + real_time valuation.')
 
 # 2. Configure stock locations valuation accounts (required in Odoo 19 for COGS)
 cogs_account = env['account.account'].search([('code', '=', '600000')], limit=1)
-if not cogs_account:
+if cogs_account:
+    cogs_account.write({
+        'name': 'Cost of Goods Sold',
+        'account_type': 'expense_direct_cost',
+    })
+else:
     cogs_account = env['account.account'].search([('account_type', '=', 'expense_direct_cost')], limit=1) or env['account.account'].search([('account_type', '=', 'expense')], limit=1)
 
 for loc in env['stock.location'].search([('usage', 'in', ['customer', 'inventory'])]):
     loc.write({'valuation_account_id': cogs_account.id})
-print('Stock locations (customer/inventory) mapped to COGS account:', cogs_account.code, cogs_account.name)
+print('Stock locations (customer/inventory) mapped to COGS account:', cogs_account.code, cogs_account.name, cogs_account.account_type)
 
 # 3. Create Cash and Bank POS Payment Methods
 cash_journal = env['account.journal'].search([('type', '=', 'cash')], limit=1)

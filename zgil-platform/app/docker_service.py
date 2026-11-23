@@ -230,7 +230,8 @@ def wait_for_container_ready(container, timeout: int = 20) -> bool:
     while time.time() - start < timeout:
         container.reload()
         if container.status not in ("running", "created"):
-            raise RuntimeError(f"Container failed to start, status: {container.status}")
+            cnt_logs = container.logs(tail=50).decode("utf-8", errors="ignore")
+            raise RuntimeError(f"Container failed to start, status: {container.status}, logs: {cnt_logs}")
         logs = container.logs(tail=30).decode("utf-8", errors="ignore")
         if "HTTP service (werkzeug) running" in logs or "odoo.service.server: Evented Service running" in logs or "running on 0.0.0.0:8069" in logs:
             return True
@@ -244,7 +245,8 @@ def wait_for_container_ready(container, timeout: int = 20) -> bool:
         time.sleep(1)
     container.reload()
     if container.status != "running":
-        raise RuntimeError(f"Container failed to reach running status: {container.status}")
+        cnt_logs = container.logs(tail=50).decode("utf-8", errors="ignore")
+        raise RuntimeError(f"Container failed to reach running status: {container.status}, logs: {cnt_logs}")
     return True
 
 def suspend_tenant_container(tenant_id: str):
