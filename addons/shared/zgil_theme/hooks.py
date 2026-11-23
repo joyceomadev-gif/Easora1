@@ -44,9 +44,12 @@ def post_init_hook(env):
             for ch in channels:
                 ch.write({"name": ch.name.replace("OdooBot", "EasorarBot")})
 
-        # Update bot onboarding messages
-        if "mail.message" in env:
-            msgs = env["mail.message"].sudo().search([("body", "ilike", "Odoo")])
+        # Update bot onboarding messages strictly authored by the root bot partner
+        if "mail.message" in env and partner_root:
+            msgs = env["mail.message"].sudo().search([
+                ("author_id", "=", partner_root.id),
+                ("body", "ilike", "Odoo"),
+            ])
             for msg in msgs:
                 if "Odoo's" in msg.body or "OdooBot" in msg.body:
                     new_body = (

@@ -27,6 +27,16 @@ def check_postgres_health() -> bool:
     except Exception:
         return False
 
+def database_exists(db_name: str) -> bool:
+    """Checks whether a database exists in the PostgreSQL cluster"""
+    conn = get_superuser_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (db_name,))
+            return cur.fetchone() is not None
+    finally:
+        conn.close()
+
 def clone_database(template_db: str, target_db: str, target_user: str = "odoo", target_password: str = "odoo"):
     conn = get_superuser_connection()
     try:
@@ -178,17 +188,21 @@ def seed_tenant_database(
     conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
     try:
         with conn.cursor() as cur:
-            # 1. Check if saas_client_config table exists (from template)
+            # 1. Verify saas_client_config table exists in template database (fail-closed)
             cur.execute("SELECT 1 FROM information_schema.tables WHERE table_name = 'saas_client_config';")
-            if cur.fetchone():
-                cur.execute("DELETE FROM saas_client_config;")
-                cur.execute(
-                    """
-                    INSERT INTO saas_client_config (name, tenant_id, subdomain, secret_token, master_url, max_internal_users, status, expiry_date, create_date, write_date)
-                    VALUES (%s, %s, %s, %s, %s, %s, 'running', %s, NOW(), NOW());
-                    """,
-                    (f"Config {subdomain}", tenant_id, subdomain, sso_secret, master_url or f"http://saas-master-odoo:8069", max_users, expiry_date),
+            if not cur.fetchone():
+                raise RuntimeError(
+                    f"Template database does not contain 'saas_client_config' table. "
+                    f"Ensure 'saas_client' module is installed in template '{target_db}'."
                 )
+            cur.execute("DELETE FROM saas_client_config;")
+            cur.execute(
+                """
+                INSERT INTO saas_client_config (name, tenant_id, subdomain, secret_token, master_url, max_internal_users, status, expiry_date, create_date, write_date)
+                VALUES (%s, %s, %s, %s, %s, %s, 'running', %s, NOW(), NOW());
+                """,
+                (f"Config {subdomain}", tenant_id, subdomain, sso_secret, master_url or f"http://saas-master-odoo:8069", max_users, expiry_date),
+            )
 
             # 2. Hash admin password if provided (Fix C4)
             pw_hash = pbkdf2_sha512.hash(admin_password) if admin_password else None
@@ -298,6 +312,31 @@ def update_tenant_status(target_db: str, status: str, expiry_date: str = None):
     finally:
         conn.close()
 
+def update_tenant_expiry(target_db: str, expiry_date: str):
+    """Updates saas_client_config.expiry_date directly without altering container status"""
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=target_db,
+        connect_timeout=5,
+    )
+    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM information_schema.tables WHERE table_name = 'saas_client_config';")
+            if not cur.fetchone():
+                raise RuntimeError(f"Database '{target_db}' is missing required table 'saas_client_config'")
+            cur.execute(
+                "UPDATE saas_client_config SET expiry_date = %s, write_date = NOW();",
+                (expiry_date,),
+            )
+            if cur.rowcount == 0:
+                raise RuntimeError(f"No configuration row found in 'saas_client_config' for database '{target_db}'")
+    finally:
+        conn.close()
+
 def count_active_tenant_users(db_name: str) -> int:
     """Out-of-band SQL query directly against tenant database to count active internal users"""
     conn = psycopg2.connect(
@@ -317,13 +356,14 @@ def count_active_tenant_users(db_name: str) -> int:
         conn.close()
 
 def harden_postgres_cluster():
-    """Revokes CONNECT ON DATABASE from PUBLIC for control-plane and template databases,
+    """Revokes CONNECT ON DATABASE from PUBLIC for control-plane and all allowed template databases,
     while securing postgres default catalog database."""
     conn = get_superuser_connection()
     try:
         with conn.cursor() as cur:
-            # Secure saas_master_db and template databases from PUBLIC
-            for dbname in ("saas_master_db", settings.DEFAULT_TEMPLATE_DB):
+            # Secure saas_master_db and all allowed template databases from PUBLIC
+            target_dbs = ("saas_master_db", *settings.ALLOWED_TEMPLATE_DBS)
+            for dbname in target_dbs:
                 cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (dbname,))
                 if cur.fetchone():
                     cur.execute(sql.SQL("REVOKE CONNECT ON DATABASE {db} FROM PUBLIC;").format(db=sql.Identifier(dbname)))

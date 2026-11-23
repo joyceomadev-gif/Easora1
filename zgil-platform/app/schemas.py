@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 import re
+from app.config import settings
 
 IDENTIFIER_REGEX = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
 
@@ -14,10 +15,11 @@ class TenantCreateRequest(BaseModel):
     max_users: int = Field(default=5, description="Maximum allowed internal users")
     expiry_date: Optional[str] = Field(default=None, description="Plan expiration date (YYYY-MM-DD)")
     master_url: Optional[str] = Field(default="http://saas-master-odoo:8069", description="Master Odoo telemetry URL")
-    template_db: Optional[str] = Field(default="odoo_template_base", description="Template database to clone from")
+    template_db: Optional[str] = Field(default="odoo_template_retail", description="Template database to clone from")
     modules: List[str] = Field(default_factory=list, description="Extra modules to install/activate")
     memory_limit: str = Field(default="512m", description="Docker memory limit (e.g. 512m, 1g)")
     cpu_limit: float = Field(default=0.5, description="CPU quota limit (e.g. 0.5 for half core)")
+    force_recreate: bool = Field(default=False, description="Explicit flag allowing overwrite of an existing tenant")
 
     @field_validator("tenant_id", "subdomain")
     @classmethod
@@ -31,10 +33,10 @@ class TenantCreateRequest(BaseModel):
     @classmethod
     def validate_template_db(cls, v: Optional[str]) -> str:
         if not v:
-            return "odoo_template_base"
+            return settings.DEFAULT_TEMPLATE_DB
         clean = v.strip().lower()
-        if not re.match(r"^[a-z0-9_]{3,40}$", clean):
-            raise ValueError("Template DB name must contain only lowercase alphanumeric characters and underscores.")
+        if clean not in settings.ALLOWED_TEMPLATE_DBS:
+            raise ValueError(f"Template DB '{clean}' is not permitted. Must be one of: {', '.join(settings.ALLOWED_TEMPLATE_DBS)}")
         return clean
 
 class TenantResponse(BaseModel):
@@ -55,6 +57,9 @@ class TenantActionResponse(BaseModel):
 
 class TenantResumeRequest(BaseModel):
     expiry_date: Optional[str] = Field(default=None, description="Optional updated expiration date (YYYY-MM-DD)")
+
+class TenantExpiryRequest(BaseModel):
+    expiry_date: str = Field(..., description="Updated expiration date (YYYY-MM-DD)")
 
 class JobStatusResponse(BaseModel):
     job_id: str

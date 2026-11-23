@@ -37,12 +37,17 @@ class SaasContract(models.Model):
             for contract in self:
                 if contract.tenant_id and contract.tenant_id.state in ("running", "suspended") and contract.end_date:
                     try:
-                        contract.tenant_id.server_id._send_agent_request(
+                        agent_res = contract.tenant_id.server_id._send_agent_request(
                             "POST",
-                            f"/tenants/{contract.tenant_id.tenant_id}/resume",
+                            f"/tenants/{contract.tenant_id.tenant_id}/expiry",
                             json_payload={"expiry_date": contract.end_date.strftime("%Y-%m-%d")},
                             timeout=10,
                         )
+                        if agent_res.status_code != 200:
+                            _logger.error(
+                                "Agent returned status %s syncing expiry date to tenant %s: %s",
+                                agent_res.status_code, contract.tenant_id.name, agent_res.text
+                            )
                     except Exception as e:
                         _logger.warning("Failed to sync new expiry date to tenant %s: %s", contract.tenant_id.name, e)
         return res

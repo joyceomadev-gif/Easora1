@@ -71,6 +71,15 @@
   position: relative !important;
 }
 
+/* Global POS Logo brand replacement */
+.pos .pos-logo,
+.pos-logo {
+  background-image: url("/zgil_theme/static/src/img/easorar_logo.svg") !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
 /* Hide default left tickets navbar */
 .pos .pos-topheader .pos-leftheader {
   display: none !important;

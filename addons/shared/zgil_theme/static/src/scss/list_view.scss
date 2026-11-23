@@ -541,3 +541,25 @@
         }
     }
 }
+
+// ----------------------------------------------------------------------------
+// 10. Empty State / No Content Helper (Easorar Branding)
+// ----------------------------------------------------------------------------
+.o_nocontent_help,
+.o_view_nocontent {
+    .o_view_nocontent_smiling_face:before {
+        background: transparent url(/zgil_theme/static/src/img/smiling_face.svg) no-repeat center !important;
+        background-size: contain !important;
+    }
+    .o_view_nocontent_neutral_face:before {
+        background: transparent url(/zgil_theme/static/src/img/neutral_face.svg) no-repeat center !important;
+        background-size: contain !important;
+    }
+    p.o_view_nocontent_smiling_face,
+    p.o_view_nocontent_neutral_face {
+        font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+        font-weight: 600 !important;
+        color: var(--zg-slate) !important;
+    }
+}
+

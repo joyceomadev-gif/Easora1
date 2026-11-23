@@ -18,7 +18,7 @@ class SaasPlan(models.Model):
     included_users = fields.Integer(string="Included Internal Users", default=5)
     max_users = fields.Integer(string="Maximum Allowed Users", default=20)
     trial_days = fields.Integer(string="Trial Days", default=14)
-    template_db = fields.Char(string="Template DB Name", default="odoo_template_base")
+    template_db = fields.Char(string="Template DB Name", default="odoo_template_retail")
     module_names = fields.Char(
         string="Bundled Modules",
         help="Comma-separated module technical names (e.g. chicken_farm_module,zgil_theme)",

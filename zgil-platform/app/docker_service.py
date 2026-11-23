@@ -34,6 +34,24 @@ def get_clean_tenant_id(tenant_id: str) -> str:
 def get_tenant_container_name(tenant_id: str) -> str:
     return f"tenant-{get_clean_tenant_id(tenant_id)}"
 
+def is_tenant_container_running(tenant_id: str) -> bool:
+    try:
+        client = get_docker_client()
+        name = get_tenant_container_name(tenant_id)
+        c = client.containers.get(name)
+        return c.status == "running"
+    except Exception:
+        return False
+
+def tenant_container_exists(tenant_id: str) -> bool:
+    try:
+        client = get_docker_client()
+        name = get_tenant_container_name(tenant_id)
+        client.containers.get(name)
+        return True
+    except Exception:
+        return False
+
 def get_tenant_filestore_vol(tenant_id: str) -> str:
     return f"odoo-tenant-{get_clean_tenant_id(tenant_id)}-filestore"
 
@@ -159,6 +177,10 @@ def create_tenant_container(
                     environment=env_vars,
                     volumes=volumes,
                     command=init_cmd,
+                    mem_limit=memory_limit,
+                    nano_cpus=int(cpu_limit * 1e9),
+                    cap_drop=["ALL"],
+                    security_opt=["no-new-privileges:true"],
                     remove=True,
                 )
             except Exception as e:
@@ -170,7 +192,8 @@ def create_tenant_container(
     cmd = (
         f"odoo --db_host={settings.DB_HOST} --db_port={settings.DB_PORT} "
         f"--db_user={db_user} "
-        f"-d {db_name} --db-filter=^{db_name}$"
+        f"-d {db_name} --db-filter=^{db_name}$ "
+        f"--load=base,web,zgil_theme,saas_client"
     )
 
     # Production Container Hardening:
@@ -211,6 +234,13 @@ def wait_for_container_ready(container, timeout: int = 20) -> bool:
         logs = container.logs(tail=30).decode("utf-8", errors="ignore")
         if "HTTP service (werkzeug) running" in logs or "odoo.service.server: Evented Service running" in logs or "running on 0.0.0.0:8069" in logs:
             return True
+        try:
+            res = container.exec_run("tail -n 30 /var/log/odoo/odoo.log")
+            out = res.output.decode("utf-8", errors="ignore")
+            if "HTTP service (werkzeug) running" in out or "Evented Service running" in out or "running on 0.0.0.0:8069" in out:
+                return True
+        except Exception:
+            pass
         time.sleep(1)
     container.reload()
     if container.status != "running":

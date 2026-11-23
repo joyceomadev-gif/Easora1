@@ -16,7 +16,7 @@ def clean_expired_sso_nonces():
 
 class SaasClientSSOController(http.Controller):
 
-    @http.route("/saas/auth/sso", type="http", auth="none", csrf=False)
+    @http.route("/saas/auth/sso", type="http", auth="public", csrf=False)
     def saas_sso_login(self, token=None, login=None, ts=None, nonce=None, tenant_id=None, **kwargs):
         """Fix C1: Secure, single-use, tenant-bound SSO authentication handoff"""
         if not token or not login or not ts or not nonce or not tenant_id:

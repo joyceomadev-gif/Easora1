@@ -61,9 +61,13 @@ class SaasServer(models.Model):
         # Canonical signature string: METHOD:PATH:TIMESTAMP:NONCE:BODY_HASH
         canonical = f"{method.upper()}:{clean_endpoint}:{ts}:{nonce}:{body_hash}".encode("utf-8")
         
-        # Fix H8: Allow per-server secret to take precedence over environment AGENT_SECRET fallback
+        # Allow environment AGENT_SECRET to cleanly configure local agent communication
         import os
-        effective_secret = self.secret or os.getenv("AGENT_SECRET") or ""
+        env_secret = os.getenv("AGENT_SECRET")
+        if self.server_type == "local" and env_secret:
+            effective_secret = env_secret
+        else:
+            effective_secret = self.secret or env_secret or ""
         secret_bytes = effective_secret.encode("utf-8")
         signature = hmac.new(secret_bytes, canonical, hashlib.sha256).hexdigest()
 

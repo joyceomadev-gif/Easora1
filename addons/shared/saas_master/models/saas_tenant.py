@@ -118,7 +118,7 @@ class SaasTenant(models.Model):
             "max_users": (self.contract_id.user_limit if self.contract_id and self.contract_id.user_limit else False) or self.plan_id.included_users or self.plan_id.max_users or 20,
             "expiry_date": self.contract_id.end_date.strftime("%Y-%m-%d") if self.contract_id and self.contract_id.end_date else None,
             "master_url": "http://saas-master-odoo:8069",
-            "template_db": self.plan_id.template_db or "odoo_template_base",
+            "template_db": self.plan_id.template_db or "odoo_template_retail",
             "modules": [m.strip() for m in (self.plan_id.module_names or "").split(",") if m.strip()],
             "memory_limit": "512m",
             "cpu_limit": 0.5,
@@ -172,21 +172,22 @@ class SaasTenant(models.Model):
         else:
             raise exceptions.UserError(_("Agent error on delete: %s") % res.text)
 
-    def action_login_sso(self):
+    def action_login_sso(self, login=None):
         """Fix C1: Secure HMAC single-use SSO redirect URL bound to tenant_id and login"""
         self.ensure_one()
         if self.state != "running":
             raise exceptions.UserError(_("Instance must be running to perform SSO login."))
         
+        target_login = login or self.admin_login
         ts = str(int(time.time()))
         nonce = secrets.token_hex(16)
-        canonical = f"{self.tenant_id}:{self.admin_login}:{ts}:{nonce}".encode("utf-8")
+        canonical = f"{self.tenant_id}:{target_login}:{ts}:{nonce}".encode("utf-8")
         secret_bytes = (self.sso_secret or "").encode("utf-8")
         token = hmac.new(secret_bytes, canonical, hashlib.sha256).hexdigest()
 
         target_url = (
             f"{self.url.rstrip('/')}/saas/auth/sso"
-            f"?token={token}&login={self.admin_login}&ts={ts}&nonce={nonce}&tenant_id={self.tenant_id}"
+            f"?token={token}&login={target_login}&ts={ts}&nonce={nonce}&tenant_id={self.tenant_id}"
         )
         return {
             "type": "ir.actions.act_url",

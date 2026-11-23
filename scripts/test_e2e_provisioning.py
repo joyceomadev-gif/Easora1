@@ -14,8 +14,12 @@ Tests full multi-tenant lifecycle on the live running stack:
 import sys
 import json
 import time
+from odoo import fields
 
-def run_test():
+def run_test(env_param=None):
+    global env
+    if env_param is not None:
+        env = env_param
     print("=" * 60)
     print("STARTING FULL END-TO-END SAAS VERIFICATION")
     print("=" * 60)
@@ -122,23 +126,39 @@ def run_test():
         sys.exit(1)
     print(f"[OK] PostgreSQL database '{tenant.db_name}' exists.")
 
+    # Verify saas_client_config security ACL (Item 3 lockout)
+    import psycopg2
+    import os
+    db_pass = os.environ.get("PASSWORD", "odoo")
+    t_conn = psycopg2.connect(host="db", user="postgres", password=db_pass, dbname=tenant.db_name)
+    with t_conn.cursor() as cur:
+        cur.execute("SELECT perm_read, perm_write, perm_create, perm_unlink FROM ir_model_access ma JOIN ir_model m ON ma.model_id = m.id WHERE m.model = 'saas.client.config';")
+        acl = cur.fetchone()
+        if not acl or acl != (True, False, False, False):
+            print(f"FAIL: Expected saas.client.config ACL (1,0,0,0), got {acl}!")
+            sys.exit(1)
+        print(f"[OK] Verified saas.client.config ACL is read-only for tenant admin: {acl}")
+    t_conn.close()
+
     # 4. Test HTTP Routing & Single-Sign-On (SSO)
     print("\n--- Step 4: Testing HTTP Routing & Single-Sign-On (SSO) ---")
     import requests
     traefik_url = "http://saas-traefik/web/login"
     host_hdr = {"Host": f"{tenant.subdomain}.localhost"}
     r = None
-    for attempt in range(15):
+    last_err = None
+    for attempt in range(45):
         try:
-            r = requests.get(traefik_url, headers=host_hdr, timeout=5)
+            r = requests.get(traefik_url, headers=host_hdr, timeout=15)
             if r.status_code == 200:
                 break
-        except Exception:
-            pass
+            last_err = f"HTTP {r.status_code}"
+        except Exception as e:
+            last_err = f"Exception: {e}"
         time.sleep(1)
 
-    if not r:
-        print("FAIL: Could not reach tenant web service!")
+    if not r or r.status_code != 200:
+        print(f"FAIL: Could not reach tenant web service! (last error: {last_err})")
         sys.exit(1)
     print(f"[OK] Traefik HTTP routing to tenant /web/login: status={r.status_code}")
     if r.status_code != 200:
@@ -186,8 +206,18 @@ def run_test():
         if not portal_tenants:
             print("FAIL: Portal user could not see their own tenant!")
             sys.exit(1)
+        if portal_tenants[0].id != tenant.id:
+            print(f"FAIL: Portal user saw unexpected tenant ID {portal_tenants[0].id} instead of {tenant.id}!")
+            sys.exit(1)
+
         portal_contracts = portal_env["saas.contract"].search([])
         print(f"[OK] Customer Portal User successfully queried saas.contract records: found {len(portal_contracts)}")
+        if not portal_contracts:
+            print("FAIL: Portal user could not find any contract!")
+            sys.exit(1)
+        if portal_contracts[0].tenant_id.id != tenant.id:
+            print(f"FAIL: Contract tenant ID {portal_contracts[0].tenant_id.id} does not match {tenant.id}!")
+            sys.exit(1)
 
         # 1. Read allowed public portal fields
         t_data = portal_tenants[0].read(["name", "subdomain", "url", "state"])[0]
@@ -211,9 +241,62 @@ def run_test():
             print("FAIL: Critical privilege escalation: portal user was able to read sso_secret or access_token!")
             sys.exit(1)
         print("[OK] Confirmed: Field-level security strictly blocks portal user from reading sso_secret and access_token (AccessError raised).")
+
+        # 3. Verify job payload password redaction (Fix Point 6)
+        job = env["saas.job"].search([("tenant_id", "=", tenant.id), ("action", "=", "create")], limit=1)
+        if not job or not job.payload:
+            print("FAIL: Provisioning saas.job record not found or payload empty!")
+            sys.exit(1)
+        import json
+        j_data = json.loads(job.payload)
+        if j_data.get("admin_password") != "[REDACTED]":
+            print(f"FAIL: admin_password was not redacted in saas.job.payload! Found: {j_data.get('admin_password')}")
+            sys.exit(1)
+        print("[OK] Confirmed: Customer admin_password was properly scrubbed/redacted from saas.job.payload.")
     except Exception as e:
-        print(f"FAIL: Portal User hit AccessError or exception: {e}")
+        print(f"FAIL: Portal User test hit unexpected exception: {e}")
         sys.exit(1)
+
+    # 4c. Test Contract Expiry Sync via dedicated endpoint (Fix Point 4 & 12)
+    print("\n--- Step 4c: Testing Contract Expiry Date Sync ---")
+    new_end_date = fields.Date.add(fields.Date.today(), days=30)
+    write_res = contract.write({"end_date": new_end_date})
+    if write_res is not True:
+        print(f"FAIL: contract.write() returned {write_res} instead of boolean True!")
+        sys.exit(1)
+    print(f"[OK] contract.write() returned boolean True.")
+
+    # Verify directly in tenant database saas_client_config that expiry_date matches new_end_date
+    t_conn = psycopg2.connect(host="db", user="postgres", password=db_pass, dbname=tenant.db_name)
+    with t_conn.cursor() as cur:
+        cur.execute("SELECT expiry_date FROM saas_client_config LIMIT 1;")
+        row = cur.fetchone()
+        exp_in_db = str(row[0]) if row and row[0] else None
+        expected_exp = str(new_end_date)
+        if exp_in_db != expected_exp:
+            print(f"FAIL: Expected tenant expiry_date in DB to be {expected_exp}, got {exp_in_db}!")
+            sys.exit(1)
+        print(f"[OK] Confirmed: Tenant database saas_client_config.expiry_date correctly updated to {exp_in_db}.")
+    t_conn.close()
+
+    # 4d. Test 409 Conflict Guard against Overwriting Existing Tenant (Fix Defect 2)
+    print("\n--- Step 4d: Testing 409 Conflict Guard against Existing Tenant ---")
+    dup_resp = server._send_agent_request(
+        "POST",
+        "/tenants",
+        json_payload={
+            "tenant_id": tenant.tenant_id,
+            "subdomain": tenant.subdomain,
+            "admin_name": "Duplicate Admin",
+            "admin_login": "duplicate@acmetest.com",
+            "admin_password": "AnotherPassword123!",
+            "force_recreate": False,
+        },
+    )
+    if dup_resp.status_code != 409:
+        print(f"FAIL: Expected HTTP 409 Conflict when attempting to re-provision existing tenant, got {dup_resp.status_code}: {dup_resp.text}")
+        sys.exit(1)
+    print(f"[OK] 409 Conflict correctly raised by agent when attempting to overwrite existing tenant: {dup_resp.status_code}")
 
     # 5. Test Suspension & Lockout
     print("\n--- Step 5: Testing Tenant Suspension & Lockout ---")

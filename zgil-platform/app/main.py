@@ -9,6 +9,7 @@ from app.config import settings
 from app.schemas import (
     TenantCreateRequest,
     TenantResumeRequest,
+    TenantExpiryRequest,
     TenantResponse,
     TenantActionResponse,
     JobStatusResponse,
@@ -17,9 +18,11 @@ from app.schemas import (
 import sqlite3
 from app.db_service import (
     check_postgres_health,
+    database_exists,
     clone_database,
     seed_tenant_database,
     update_tenant_status,
+    update_tenant_expiry,
     drop_database,
     backup_database,
     count_active_tenant_users,
@@ -32,6 +35,8 @@ from app.docker_service import (
     suspend_tenant_container,
     resume_tenant_container,
     delete_tenant_container,
+    is_tenant_container_running,
+    tenant_container_exists,
     backup_filestore,
 )
 
@@ -196,7 +201,22 @@ def create_tenant(req: TenantCreateRequest):
     db_password = secrets.token_hex(16)
     template_db = req.template_db or settings.DEFAULT_TEMPLATE_DB
 
-    # 0. Clean up any existing container first to ensure zero open connections to db_name
+    # 0. Safety Guard: Prevent overwriting an existing tenant (running or suspended) unless force_recreate is explicitly True
+    if not req.force_recreate:
+        db_exists = database_exists(db_name)
+        cnt_exists = tenant_container_exists(tenant_id)
+        if db_exists or cnt_exists:
+            reasons = []
+            if db_exists:
+                reasons.append(f"database '{db_name}' exists")
+            if cnt_exists:
+                reasons.append(f"container '{tenant_id}' exists")
+            raise HTTPException(
+                status_code=409,
+                detail=f"Conflict: Tenant already exists ({', '.join(reasons)}). Re-provisioning without force_recreate=true is blocked to protect data integrity.",
+            )
+
+    # Clean up any existing container first to ensure zero open connections to db_name
     try:
         delete_tenant_container(tenant_id)
     except Exception:
@@ -239,9 +259,13 @@ def create_tenant(req: TenantCreateRequest):
             cpu_limit=req.cpu_limit,
         )
     except Exception as e:
-        # Rollback database on container failure
+        # Rollback database and container on container failure
         try:
             drop_database(target_db=db_name, target_user=db_user)
+        except Exception:
+            pass
+        try:
+            delete_tenant_container(tenant_id)
         except Exception:
             pass
         raise HTTPException(status_code=500, detail=f"Container provisioning failed: {str(e)}")
@@ -305,6 +329,21 @@ def resume_tenant(tenant_id: str, req: TenantResumeRequest = None):
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to resume tenant: {str(e)}")
+
+@app.post("/tenants/{tenant_id}/expiry", response_model=TenantActionResponse, dependencies=[Depends(verify_agent_auth)])
+def set_tenant_expiry(tenant_id: str, req: TenantExpiryRequest):
+    clean_id = tenant_id.removeprefix("tenant-").removeprefix("tenant_").replace("-", "_")
+    db_name = f"tenant_{clean_id}"
+    try:
+        update_tenant_expiry(db_name, req.expiry_date)
+        return TenantActionResponse(
+            tenant_id=tenant_id,
+            action="expiry",
+            status="updated",
+            message=f"Tenant expiry date updated to {req.expiry_date}",
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to update tenant expiry: {str(e)}")
 
 @app.post("/tenants/{tenant_id}/backup", response_model=TenantActionResponse, dependencies=[Depends(verify_agent_auth)])
 def backup_tenant(tenant_id: str):

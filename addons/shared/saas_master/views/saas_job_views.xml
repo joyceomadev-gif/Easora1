@@ -26,7 +26,7 @@
             <form string="Audit &amp; Provisioning Job">
                 <header>
                     <button name="action_retry" string="Retry Job" type="object"
-                            class="oe_highlight" invisible="status not in ('failed', 'running')"/>
+                            class="oe_highlight" invisible="status != 'failed'"/>
                     <field name="status" widget="statusbar" statusbar_visible="pending,running,done"/>
                 </header>
                 <sheet>

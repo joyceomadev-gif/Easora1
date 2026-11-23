@@ -188,9 +188,10 @@ From the master instance (**Easorar SaaS -> Tenants**), administrators can manag
 
 ## 5. Security & Isolation Architecture
 
-- **Dual-Network Segmentation:** Control plane services (`saas-master-odoo` and `saas-agent`) run on `saas_control_net`. Customer instances run on `saas_tenant_net`. Tenant containers cannot resolve, connect to, or probe the control plane or provisioning agent (Port 8000). Traefik and PostgreSQL bridge both networks using container-level network labels (`traefik.docker.network`).
+- **Dual-Network Segmentation & Traefik L7 Isolation:** Control plane services (`saas-master-odoo` and `saas-agent`) run on `saas_control_net`. Customer instances run on `saas_tenant_net`. Tenant containers cannot resolve, connect to, or probe the provisioning agent (Port 8000). Furthermore, Traefik applies L7 client IP filters rejecting tenant subnet traffic (`!ClientIP('172.21.0.0/16')`) on the master control plane router, completely blocking tenants from reaching master endpoints via reverse proxy.
 - **Zero Control-Plane Exposure (`odoo-tenant:19.0`):** Customer instances run on a dedicated tenant image built from `docker/Dockerfile.tenant` containing exclusively `saas_client` and `zgil_theme`. Master modules (`saas_master`) and control-plane models are completely absent from the image filesystem.
-- **PostgreSQL Access Lockdown & Role Scoping:**
+- **PostgreSQL Access Lockdown & Subnet HBA Hardening:**
+  - `pg_hba.conf` subnet-level rules strictly restrict `saas_tenant_net` (`172.21.0.0/16`) to `usr_*` roles only, rejecting `postgres` and `odoo` superuser access from tenant networks.
   - `REVOKE CONNECT ON DATABASE ... FROM PUBLIC` is enforced across `saas_master_db`, `odoo_template_base`, and every tenant database.
   - Each tenant operates under an isolated role (`usr_<hash>`) generated with `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 25`.
   - Roles can only connect to their own assigned tenant database and cannot read from other tenants or master databases.
@@ -207,5 +208,5 @@ From the master instance (**Easorar SaaS -> Tenants**), administrators can manag
 - **Out-of-Band User Quota Enforcement:**
   - Active internal user seat limits are audited directly by the agent querying the tenant database (`SELECT count(*) FROM res_users WHERE active=true AND share=false`), preventing tenant admins from bypassing limits via server actions or code edits.
 - **Single-Use SSO Tokens:** SSO handoff links expire in 60 seconds and enforce single-use nonce consumption.
-- **Anti-Tampering:** Tenant administrators are prohibited from uninstalling `saas_client` or `zgil_theme`.
+- **Anti-Tampering & Client Config Lockout:** Tenant administrators are prohibited from uninstalling `saas_client` or `zgil_theme`. Additionally, `saas.client.config` access rights in `ir.model.access.csv` are strictly read-only (`1,0,0,0`) for `base.group_system`, preventing tenant administrators from modifying seat caps, plan definitions, or contract states via ORM or RPC.
 - **Database Manager Disabled:** `list_db = False` is enforced in tenant and master configuration, protecting `/web/database/manager`.

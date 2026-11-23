@@ -23,14 +23,16 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: postgres
       DB_PASSWORD: ${DB_PASSWORD:-odoo}
+      TENANT_SUBNET: ${TENANT_SUBNET:-172.21.0.0/16}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - odoo-db-data:/var/lib/postgresql/data
       - ./docker/init/01-create-odoo-role.sh:/docker-entrypoint-initdb.d/01-create-odoo-role.sh:ro
+      - ./docker/init/02-hba-hardening.sh:/docker-entrypoint-initdb.d/02-hba-hardening.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres && bash /docker-entrypoint-initdb.d/02-hba-hardening.sh"]
+      interval: 10s
       timeout: 5s
       retries: 5
     networks:
@@ -54,6 +56,7 @@ services:
       - AGENT_SECRET=${AGENT_SECRET:-easorar_saas_secret_key_2026}
     volumes:
       - ./addons/shared:/opt/odoo/addons/shared
+      - ./addons/third_party:/opt/odoo/addons/third_party
       - ./addons/customers:/opt/odoo/addons/customers
       - odoo-filestore:/var/lib/odoo
     depends_on:
@@ -64,7 +67,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=saas_control_net"
-      - "traefik.http.routers.master-odoo.rule=Host(`localhost`) || Host(`app.localhost`)"
+      - "traefik.http.routers.master-odoo.rule=(Host(`localhost`) || Host(`app.localhost`)) && !ClientIP(`${TENANT_SUBNET:-172.21.0.0/16}`)"
       - "traefik.http.routers.master-odoo.entrypoints=web"
       - "traefik.http.services.master-odoo.loadbalancer.server.port=8069"
 
@@ -109,9 +112,17 @@ networks:
   saas_control_net:
     name: saas_control_net
     driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.24.0.0/16
   saas_tenant_net:
     name: saas_tenant_net
     driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${TENANT_SUBNET:-172.21.0.0/16}
 
 volumes:
   odoo-filestore:

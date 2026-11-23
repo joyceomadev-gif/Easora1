@@ -15,7 +15,7 @@ Installed in all tenant instances:
     """,
     "author": "Jetsoft",
     "license": "LGPL-3",
-    "depends": ["base", "web", "zgil_theme"],
+    "depends": ["base", "web"],
     "data": [
         "security/ir.model.access.csv",
         "data/saas_client_cron.xml",

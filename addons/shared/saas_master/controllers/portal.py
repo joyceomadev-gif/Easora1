@@ -62,7 +62,10 @@ class SaasCustomerPortal(CustomerPortal):
         if not tenant:
             return request.redirect("/my/instances")
 
-        sso_action = tenant.sudo().action_login_sso()
+        # Fix Point 8: Enforce least-privilege SSO handoff using authenticated portal user's identity
+        user_login = request.env.user.login or request.env.user.email
+        sso_login = user_login if user_login else tenant.admin_login
+        sso_action = tenant.sudo().action_login_sso(login=sso_login)
         url = sso_action.get("url") if isinstance(sso_action, dict) else False
         if url:
             return request.redirect(url, local=False)
