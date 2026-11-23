@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="saas_tenant_portal_rule" model="ir.rule">
+            <field name="name">Portal SaaS Tenant: read own records</field>
+            <field name="model_id" ref="model_saas_tenant"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="saas_contract_portal_rule" model="ir.rule">
+            <field name="name">Portal SaaS Contract: read own records</field>
+            <field name="model_id" ref="model_saas_contract"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="saas_tenant_admin_rule" model="ir.rule">
+            <field name="name">Admin SaaS Tenant: full access</field>
+            <field name="model_id" ref="model_saas_tenant"/>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="saas_contract_admin_rule" model="ir.rule">
+            <field name="name">Admin SaaS Contract: full access</field>
+            <field name="model_id" ref="model_saas_contract"/>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+    </data>
+</odoo>

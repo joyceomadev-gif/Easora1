@@ -1,0 +1,600 @@
+// ============================================================================
+// Easorar by Jetsoft - Modern Modal Dialogs, Popups & Toast Notifications
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. Modal Backdrop & Blur
+// ----------------------------------------------------------------------------
+.modal-backdrop,
+.modal-backdrop.show {
+    background-color: rgba(22, 32, 46, 0.45) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    opacity: 1 !important;
+}
+
+// ----------------------------------------------------------------------------
+// 2. Modal Dialog Window & Content Box
+// ----------------------------------------------------------------------------
+.modal-dialog {
+    margin: 2rem auto !important;
+
+    .modal-content {
+        background-color: #ffffff !important;
+        border: 1px solid var(--zg-line) !important;
+        border-radius: var(--zg-radius-lg) !important; // 16px
+        box-shadow: 0 20px 48px rgba(22, 32, 46, 0.18) !important;
+        overflow: hidden !important;
+        font-family: var(--zg-font-family) !important;
+
+        // Modal Header
+        .modal-header {
+            background-color: #F8FAFC !important;
+            border-bottom: 1px solid var(--zg-line) !important;
+            padding: 16px 24px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+
+            .modal-title {
+                font-family: var(--zg-font-family) !important;
+                font-size: 17px !important;
+                font-weight: 700 !important;
+                color: var(--zg-ink) !important;
+                letter-spacing: -0.01em !important;
+            }
+
+            .btn-close {
+                padding: 6px !important;
+                border-radius: 6px !important;
+                transition: all 0.15s ease !important;
+
+                &:hover {
+                    background-color: var(--zg-mint) !important;
+                    color: var(--zg-pri) !important;
+                }
+            }
+        }
+
+        // Modal Body
+        .modal-body {
+            padding: 24px !important;
+            font-family: var(--zg-font-family) !important;
+            font-size: 14px !important;
+            color: var(--zg-ink) !important;
+            line-height: 1.5 !important;
+
+            // Inputs inside modals
+            .o_input,
+            input.o_input,
+            select.o_input,
+            textarea.o_input {
+                border-radius: var(--zg-radius-sm) !important; // 10px
+                border: 1px solid var(--zg-line) !important;
+                padding: 6px 12px !important;
+
+                &:focus {
+                    border-color: var(--zg-pri) !important;
+                    box-shadow: var(--zg-focus-ring) !important;
+                }
+            }
+        }
+
+        // Modal Footer
+        .modal-footer {
+            background-color: #F8FAFC !important;
+            border-top: 1px solid var(--zg-line) !important;
+            padding: 14px 24px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 10px !important;
+
+            // Primary buttons (Confirm, Save, Apply, Select)
+            .btn-primary,
+            .o-default-button {
+                background-color: var(--zg-pri) !important;
+                border: 1px solid var(--zg-pri) !important;
+                color: #ffffff !important;
+                border-radius: var(--zg-radius-sm) !important; // 10px
+                font-size: 13px !important;
+                font-weight: 600 !important;
+                padding: 7px 18px !important;
+                min-height: 36px !important;
+                transition: all 0.15s ease !important;
+
+                &:hover {
+                    background-color: var(--zg-pri-hover) !important;
+                    border-color: var(--zg-pri-hover) !important;
+                    transform: translateY(-1px);
+                    box-shadow: 0 3px 8px rgba(15, 107, 99, 0.20) !important;
+                }
+            }
+
+            // Secondary / Cancel / Discard buttons
+            .btn-secondary,
+            .btn-light,
+            .btn-default {
+                background-color: #ffffff !important;
+                border: 1px solid var(--zg-line) !important;
+                color: var(--zg-ink) !important;
+                border-radius: var(--zg-radius-sm) !important; // 10px
+                font-size: 13px !important;
+                font-weight: 500 !important;
+                padding: 7px 16px !important;
+                min-height: 36px !important;
+                transition: all 0.15s ease !important;
+
+                &:hover {
+                    background-color: var(--zg-mint) !important;
+                    color: var(--zg-pri) !important;
+                    border-color: #c4deda !important;
+                }
+            }
+
+            // Danger / Delete buttons
+            .btn-danger {
+                background-color: var(--zg-red) !important;
+                border-color: var(--zg-red) !important;
+                color: #ffffff !important;
+                border-radius: var(--zg-radius-sm) !important;
+                font-size: 13px !important;
+                font-weight: 600 !important;
+                padding: 7px 18px !important;
+                transition: all 0.15s ease !important;
+
+                &:hover {
+                    background-color: var(--zg-red-hover) !important;
+                    border-color: var(--zg-red-hover) !important;
+                }
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 3. Floating Toast Notifications (.o_notification_manager)
+// ----------------------------------------------------------------------------
+.o_notification_manager {
+    .o_notification {
+        background-color: #ffffff !important;
+        border-radius: 12px !important;
+        border: 1px solid var(--zg-line) !important;
+        box-shadow: 0 10px 30px rgba(22, 32, 46, 0.14) !important;
+        overflow: hidden !important;
+        font-family: var(--zg-font-family) !important;
+        margin-bottom: 10px !important;
+
+        &.border-danger {
+            border-left: 4px solid var(--zg-red) !important;
+        }
+
+        &.border-warning {
+            border-left: 4px solid #D9822B !important;
+        }
+
+        &.border-success,
+        &.border-primary,
+        &.border-info {
+            border-left: 4px solid var(--zg-pri) !important;
+        }
+
+        .o_notification_title {
+            font-weight: 600 !important;
+            color: var(--zg-ink) !important;
+            font-size: 13.5px !important;
+        }
+
+        .o_notification_content {
+            color: var(--zg-mut) !important;
+            font-size: 12.5px !important;
+        }
+
+        .o_notification_progress {
+            background-color: var(--zg-pri) !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 4. Custom Filter Wizard, Domain Selector & Tree Editor
+// ----------------------------------------------------------------------------
+.modal:has(.o_domain_selector),
+.modal:has(.o_tree_editor) {
+    .modal-dialog {
+        max-width: 900px !important;
+        margin: 3.5rem auto !important;
+    }
+}
+
+// Connector: "Match any / all of the following rules"
+.o_tree_editor_connector_value {
+    button {
+        background: var(--zg-mint) !important;
+        color: var(--zg-pri) !important;
+        border: 1px solid rgba(15, 107, 99, 0.2) !important;
+        border-radius: 6px !important;
+        padding: 3px 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        transition: all 0.15s ease !important;
+
+        strong {
+            color: var(--zg-pri) !important;
+        }
+
+        &::after {
+            border: none !important;
+            content: "" !important;
+            display: inline-block !important;
+            width: 10px !important;
+            height: 10px !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%230F6B63' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: center !important;
+            background-size: 10px 10px !important;
+            vertical-align: middle !important;
+        }
+
+        &:hover {
+            background: #d0e7e4 !important;
+            border-color: var(--zg-pri) !important;
+        }
+    }
+}
+
+// Tree Editor rows & layout
+.o_tree_editor {
+    font-family: var(--zg-font-family) !important;
+
+    .o_tree_editor_row {
+        font-size: 13.5px !important;
+        color: var(--zg-ink) !important;
+    }
+
+    .o_tree_editor_node {
+        gap: 8px !important;
+    }
+
+    .o_tree_editor_condition {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        margin-top: 4px !important;
+        margin-bottom: 4px !important;
+
+        > .col-md-4,
+        > div:first-child {
+            flex: 1 1 200px !important;
+            max-width: none !important;
+            padding: 0 !important;
+        }
+
+        > .col-md-2,
+        > div:nth-child(2) {
+            flex: 0 0 auto !important;
+            width: 145px !important;
+            max-width: none !important;
+            padding: 0 !important;
+        }
+
+        > div:nth-child(3) {
+            flex: 2 1 240px !important;
+            padding: 0 !important;
+        }
+    }
+
+    // Select elements (Operator & Value dropdowns) with custom SVG chevron
+    select.o_input {
+        min-height: 36px !important;
+        height: 36px !important;
+        border-radius: var(--zg-radius-sm) !important;
+        border: 1px solid var(--zg-line) !important;
+        background-color: #FFFFFF !important;
+        font-size: 13px !important;
+        color: var(--zg-ink) !important;
+        padding: 6px 28px 6px 12px !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 10px center !important;
+        background-size: 12px 12px !important;
+        cursor: pointer !important;
+        width: 100% !important;
+        transition: all 0.15s ease !important;
+
+        &:hover {
+            border-color: #CBD5E1 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230F6B63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+        }
+
+        &:focus {
+            border-color: var(--zg-pri) !important;
+            box-shadow: var(--zg-focus-ring) !important;
+            outline: none !important;
+        }
+    }
+
+    // Text and list inputs
+    input.o_input,
+    .o_input:not(.o_model_field_selector):not(select) {
+        min-height: 36px !important;
+        border-radius: var(--zg-radius-sm) !important;
+        border: 1px solid var(--zg-line) !important;
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+        color: var(--zg-ink) !important;
+        width: 100% !important;
+        transition: all 0.15s ease !important;
+
+        &:hover {
+            border-color: #CBD5E1 !important;
+        }
+
+        &:focus {
+            border-color: var(--zg-pri) !important;
+            box-shadow: var(--zg-focus-ring) !important;
+            outline: none !important;
+        }
+    }
+
+    // Node Control Panel (Add nested rule, Delete rule)
+    .o_tree_editor_node .o_tree_editor_node_control_panel {
+        align-items: center !important;
+        gap: 4px !important;
+
+        > button {
+            opacity: 0.65 !important;
+            padding: 5px 7px !important;
+            border-radius: 6px !important;
+            border: none !important;
+            background: transparent !important;
+            transition: all 0.15s ease !important;
+            font-size: 13px !important;
+            line-height: 1 !important;
+
+            &:hover {
+                opacity: 1 !important;
+                background-color: #F1F5F9 !important;
+            }
+
+            i.fa-sitemap {
+                color: var(--zg-mut) !important;
+                font-size: 12.5px !important;
+            }
+            &:hover i.fa-sitemap {
+                color: var(--zg-pri) !important;
+            }
+
+            i.fa-plus {
+                color: var(--zg-pri) !important;
+                font-size: 12px !important;
+            }
+
+            i.fa-trash {
+                color: #94A3B8 !important;
+                font-size: 12.5px !important;
+            }
+            &:hover i.fa-trash {
+                color: var(--zg-red) !important;
+            }
+        }
+    }
+
+    // "New Rule" link
+    .o_tree_editor_row a[role="button"] {
+        color: var(--zg-pri) !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        text-decoration: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        padding: 5px 10px !important;
+        border-radius: 6px !important;
+        margin-top: 6px !important;
+        transition: all 0.15s ease !important;
+
+        &::before {
+            content: "+" !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+        }
+
+        &:hover {
+            background-color: var(--zg-mint) !important;
+            color: var(--zg-pri-hover) !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 5. Model Field Selector & Popover
+// ----------------------------------------------------------------------------
+.o_model_field_selector {
+    min-height: 36px !important;
+    height: 36px !important;
+    border-radius: var(--zg-radius-sm) !important;
+    border: 1px solid var(--zg-line) !important;
+    background: #FFFFFF !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    box-shadow: none !important;
+    transition: all 0.15s ease !important;
+    width: 100% !important;
+
+    &:hover {
+        border-color: #CBD5E1 !important;
+    }
+
+    &:focus,
+    &:focus-within {
+        border-color: var(--zg-pri) !important;
+        box-shadow: var(--zg-focus-ring) !important;
+    }
+
+    .o_model_field_selector_value {
+        display: flex !important;
+        align-items: center !important;
+        min-height: auto !important;
+
+        .o_model_field_selector_chain_part {
+            background: #F1F5F9 !important;
+            border: 1px solid var(--zg-line) !important;
+            border-radius: 6px !important;
+            padding: 2px 8px !important;
+            font-size: 12.5px !important;
+            font-weight: 500 !important;
+            color: var(--zg-ink) !important;
+            margin: 0 !important;
+        }
+
+        i.oi-chevron-right {
+            font-size: 10px !important;
+            color: #94A3B8 !important;
+            margin: 0 4px !important;
+        }
+    }
+}
+
+.o_model_field_selector_popover {
+    width: 19rem !important;
+    max-height: 48vh !important;
+    border-radius: var(--zg-radius-md) !important;
+    border: 1px solid var(--zg-line) !important;
+    box-shadow: 0 16px 36px rgba(22, 32, 46, 0.16) !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    font-family: var(--zg-font-family) !important;
+
+    .border-bottom {
+        border-color: var(--zg-line) !important;
+    }
+
+    // Popover Header
+    > div:first-child {
+        background: #F8FAFC !important;
+        padding: 10px 14px !important;
+
+        .o_model_field_selector_popover_title {
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: var(--zg-ink) !important;
+            padding: 0 !important;
+        }
+
+        .o_model_field_selector_popover_close,
+        .o_model_field_selector_popover_prev_page {
+            color: var(--zg-mut) !important;
+            font-size: 13px !important;
+            padding: 4px 6px !important;
+            border-radius: 6px !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+
+            &:hover {
+                color: var(--zg-pri) !important;
+                background: var(--zg-mint) !important;
+            }
+        }
+
+        .o_model_field_selector_popover_search {
+            margin-top: 8px !important;
+
+            input.o_input {
+                border-radius: 8px !important;
+                border: 1px solid var(--zg-line) !important;
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+                background-color: #FFFFFF !important;
+                width: 100% !important;
+                box-shadow: none !important;
+
+                &:focus {
+                    border-color: var(--zg-pri) !important;
+                    box-shadow: var(--zg-focus-ring) !important;
+                }
+            }
+        }
+    }
+
+    // Popover body list with sleek scrollbar
+    .o_model_field_selector_popover_body {
+        scrollbar-width: thin !important;
+        scrollbar-color: rgba(148, 163, 184, 0.4) transparent !important;
+
+        &::-webkit-scrollbar {
+            width: 5px !important;
+        }
+        &::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4) !important;
+            border-radius: 4px !important;
+        }
+
+        .o_model_field_selector_popover_page {
+            > .o_model_field_selector_popover_item {
+                border-bottom: 1px solid rgba(226, 232, 240, 0.6) !important;
+                transition: all 0.1s ease !important;
+
+                button.o_model_field_selector_popover_item_name {
+                    background: transparent !important;
+                    padding: 8px 12px !important;
+                    font-size: 13px !important;
+                    color: var(--zg-ink) !important;
+                    border: none !important;
+
+                    &:hover {
+                        background: #F8FAFC !important;
+                    }
+                }
+
+                .o_model_field_selector_popover_item_relation {
+                    background: transparent !important;
+                    border: none !important;
+                    padding: 0 10px !important;
+                    color: #94A3B8 !important;
+
+                    i.o_model_field_selector_popover_relation_icon {
+                        font-size: 10px !important;
+                        color: #94A3B8 !important;
+                        transition: transform 0.15s ease, color 0.15s ease !important;
+                    }
+
+                    &:hover {
+                        background: rgba(15, 107, 99, 0.08) !important;
+                        i.o_model_field_selector_popover_relation_icon {
+                            color: var(--zg-pri) !important;
+                        }
+                    }
+                }
+
+                &.active,
+                &:hover {
+                    background-color: #F8FAFC !important;
+
+                    button.o_model_field_selector_popover_item_name {
+                        color: var(--zg-pri) !important;
+                        font-weight: 500 !important;
+                    }
+                }
+
+                &.active {
+                    background-color: var(--zg-mint) !important;
+
+                    button.o_model_field_selector_popover_item_name {
+                        color: var(--zg-pri) !important;
+                        font-weight: 600 !important;
+                    }
+                }
+            }
+        }
+    }
+}

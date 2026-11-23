@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="zgil_theme.Home">
+        <div class="zg-home">
+            <div class="zg-home-container">
+                <!-- Greeting: minimal, no subtitle, description or counter -->
+                <h1 class="zg-home-greeting" t-esc="greeting"/>
+
+                <!-- Search box that filters modules in real time -->
+                <div class="zg-home-search-wrap">
+                    <input
+                        type="text"
+                        class="zg-home-search"
+                        placeholder="Search modules..."
+                        t-model="state.searchTerm"
+                        autofocus="autofocus"
+                    />
+                </div>
+
+                <!-- Auto-fill Grid of Horizontal Module Cards -->
+                <div class="zg-home-grid">
+                    <t t-foreach="filteredApps" t-as="app" t-key="app.id">
+                        <div
+                            class="zg-home-card"
+                            role="button"
+                            tabindex="0"
+                            t-on-click="() => this.openApp(app)"
+                            t-on-keydown="(e) => this.onKeydown(e, app)"
+                        >
+                            <!-- 48px Mint Tile: 24px SVG icon or webIconData fallback -->
+                            <div class="zg-home-tile">
+                                <t t-if="app.iconPath">
+                                    <svg viewBox="0 0 24 24">
+                                        <path t-att-d="app.iconPath"/>
+                                    </svg>
+                                </t>
+                                <t t-elif="app.webIconData">
+                                    <img t-att-src="app.webIconData" alt="App"/>
+                                </t>
+                            </div>
+
+                            <!-- Module Name (17px, font weight 600) -->
+                            <span class="zg-home-name" t-esc="app.name"/>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Empty State when filtering returns nothing -->
+                <t t-if="filteredApps.length === 0">
+                    <div class="zg-home-empty">
+                        No modules found
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

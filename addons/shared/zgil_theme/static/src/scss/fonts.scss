@@ -1,0 +1,9 @@
+@each $w in (400, 500, 600, 700) {
+    @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: $w;
+        font-display: swap;
+        src: url("/zgil_theme/static/src/fonts/Inter-#{$w}.woff2") format("woff2");
+    }
+}

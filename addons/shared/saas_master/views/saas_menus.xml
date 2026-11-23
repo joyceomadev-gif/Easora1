@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top Level Menu -->
+    <menuitem id="menu_saas_root"
+              name="Easorar SaaS"
+              web_icon="zgil_theme,static/description/icon.svg"
+              sequence="15"/>
+
+    <menuitem id="menu_saas_tenants"
+              name="Tenants"
+              parent="menu_saas_root"
+              action="action_saas_tenant"
+              sequence="10"/>
+
+    <menuitem id="menu_saas_contracts"
+              name="Contracts"
+              parent="menu_saas_root"
+              action="action_saas_contract"
+              sequence="20"/>
+
+    <menuitem id="menu_saas_plans"
+              name="Plans"
+              parent="menu_saas_root"
+              action="action_saas_plan"
+              sequence="30"/>
+
+    <menuitem id="menu_saas_config"
+              name="Configuration"
+              parent="menu_saas_root"
+              sequence="50"/>
+
+    <menuitem id="menu_saas_servers"
+              name="Host Servers"
+              parent="menu_saas_config"
+              action="action_saas_server"
+              sequence="10"/>
+
+    <menuitem id="menu_saas_jobs"
+              name="Audit Jobs"
+              parent="menu_saas_config"
+              action="action_saas_job"
+              sequence="20"/>
+</odoo>

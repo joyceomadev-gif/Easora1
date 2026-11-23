@@ -1,0 +1,602 @@
+{
+ "style": {
+  "tile_bg": "#E4F1EF",
+  "stroke": "#0F6B63",
+  "stroke_width": 1.8,
+  "viewbox": 24,
+  "tile_radius_ratio": 0.219
+ },
+ "menu_xmlids": {
+  "settings": [
+   "base.menu_administration"
+  ],
+  "apps": [
+   "base.menu_apps",
+   "base.menu_management"
+  ]
+ },
+ "icons": [
+  {
+   "key": "sales",
+   "label": "Sales",
+   "modules": [
+    "sale_management",
+    "sale"
+   ],
+   "glyph_path": "M3 17l6-6 4 4 8-8M15 7h6v6",
+   "tile_svg": "svg/tile/sales.svg",
+   "glyph_svg": "svg/glyph/sales.svg",
+   "tile_png_128": "png/tile-128/sales.png",
+   "tile_png_512": "png/tile-512/sales.png",
+   "glyph_png_256": "png/glyph-256/sales.png"
+  },
+  {
+   "key": "restaurant",
+   "label": "Restaurant",
+   "modules": [
+    "pos_restaurant"
+   ],
+   "glyph_path": "M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10",
+   "tile_svg": "svg/tile/restaurant.svg",
+   "glyph_svg": "svg/glyph/restaurant.svg",
+   "tile_png_128": "png/tile-128/restaurant.png",
+   "tile_png_512": "png/tile-512/restaurant.png",
+   "glyph_png_256": "png/glyph-256/restaurant.png"
+  },
+  {
+   "key": "invoicing",
+   "label": "Invoicing",
+   "modules": [
+    "account"
+   ],
+   "glyph_path": "M5 3h14v18H5zM8 7h8M8 11h2M12 11h2M8 15h2M12 15h2",
+   "tile_svg": "svg/tile/invoicing.svg",
+   "glyph_svg": "svg/glyph/invoicing.svg",
+   "tile_png_128": "png/tile-128/invoicing.png",
+   "tile_png_512": "png/tile-512/invoicing.png",
+   "glyph_png_256": "png/glyph-256/invoicing.png"
+  },
+  {
+   "key": "accounting",
+   "label": "Accounting",
+   "modules": [
+    "accountant"
+   ],
+   "glyph_path": "M4 20h16M7 20v-8M12 20V6M17 20v-5",
+   "tile_svg": "svg/tile/accounting.svg",
+   "glyph_svg": "svg/glyph/accounting.svg",
+   "tile_png_128": "png/tile-128/accounting.png",
+   "tile_png_512": "png/tile-512/accounting.png",
+   "glyph_png_256": "png/glyph-256/accounting.png"
+  },
+  {
+   "key": "crm",
+   "label": "CRM",
+   "modules": [
+    "crm"
+   ],
+   "glyph_path": "M3 4h18l-7 8v6l-4 2v-8z",
+   "tile_svg": "svg/tile/crm.svg",
+   "glyph_svg": "svg/glyph/crm.svg",
+   "tile_png_128": "png/tile-128/crm.png",
+   "tile_png_512": "png/tile-512/crm.png",
+   "glyph_png_256": "png/glyph-256/crm.png"
+  },
+  {
+   "key": "mrp2",
+   "label": "MRP II",
+   "modules": [
+    "mrp_workorder"
+   ],
+   "glyph_path": "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
+   "tile_svg": "svg/tile/mrp2.svg",
+   "glyph_svg": "svg/glyph/mrp2.svg",
+   "tile_png_128": "png/tile-128/mrp2.png",
+   "tile_png_512": "png/tile-512/mrp2.png",
+   "glyph_png_256": "png/glyph-256/mrp2.png"
+  },
+  {
+   "key": "website",
+   "label": "Website",
+   "modules": [
+    "website"
+   ],
+   "glyph_path": "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+   "tile_svg": "svg/tile/website.svg",
+   "glyph_svg": "svg/glyph/website.svg",
+   "tile_png_128": "png/tile-128/website.png",
+   "tile_png_512": "png/tile-512/website.png",
+   "glyph_png_256": "png/glyph-256/website.png"
+  },
+  {
+   "key": "inventory",
+   "label": "Inventory",
+   "modules": [
+    "stock"
+   ],
+   "glyph_path": "M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8",
+   "tile_svg": "svg/tile/inventory.svg",
+   "glyph_svg": "svg/glyph/inventory.svg",
+   "tile_png_128": "png/tile-128/inventory.png",
+   "tile_png_512": "png/tile-512/inventory.png",
+   "glyph_png_256": "png/glyph-256/inventory.png"
+  },
+  {
+   "key": "knowledge",
+   "label": "Knowledge",
+   "modules": [
+    "knowledge"
+   ],
+   "glyph_path": "M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11",
+   "tile_svg": "svg/tile/knowledge.svg",
+   "glyph_svg": "svg/glyph/knowledge.svg",
+   "tile_png_128": "png/tile-128/knowledge.png",
+   "tile_png_512": "png/tile-512/knowledge.png",
+   "glyph_png_256": "png/glyph-256/knowledge.png"
+  },
+  {
+   "key": "purchase",
+   "label": "Purchase",
+   "modules": [
+    "purchase"
+   ],
+   "glyph_path": "M3 4h2l2 12h11l2-8H7M9 20h.01M17 20h.01",
+   "tile_svg": "svg/tile/purchase.svg",
+   "glyph_svg": "svg/glyph/purchase.svg",
+   "tile_png_128": "png/tile-128/purchase.png",
+   "tile_png_512": "png/tile-512/purchase.png",
+   "glyph_png_256": "png/glyph-256/purchase.png"
+  },
+  {
+   "key": "pos",
+   "label": "Point of Sale",
+   "modules": [
+    "point_of_sale"
+   ],
+   "glyph_path": "M5 3h14v7H5zM7 10v11h10V10M9 14h6M9 17h6",
+   "tile_svg": "svg/tile/pos.svg",
+   "glyph_svg": "svg/glyph/pos.svg",
+   "tile_png_128": "png/tile-128/pos.png",
+   "tile_png_512": "png/tile-512/pos.png",
+   "glyph_png_256": "png/glyph-256/pos.png"
+  },
+  {
+   "key": "project",
+   "label": "Project",
+   "modules": [
+    "project"
+   ],
+   "glyph_path": "M4 4h16v16H4zM8 12l3 3 5-6",
+   "tile_svg": "svg/tile/project.svg",
+   "glyph_svg": "svg/glyph/project.svg",
+   "tile_png_128": "png/tile-128/project.png",
+   "tile_png_512": "png/tile-512/project.png",
+   "glyph_png_256": "png/glyph-256/project.png"
+  },
+  {
+   "key": "ecommerce",
+   "label": "eCommerce",
+   "modules": [
+    "website_sale"
+   ],
+   "glyph_path": "M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2",
+   "tile_svg": "svg/tile/ecommerce.svg",
+   "glyph_svg": "svg/glyph/ecommerce.svg",
+   "tile_png_128": "png/tile-128/ecommerce.png",
+   "tile_png_512": "png/tile-512/ecommerce.png",
+   "glyph_png_256": "png/glyph-256/ecommerce.png"
+  },
+  {
+   "key": "manufacturing",
+   "label": "Manufacturing",
+   "modules": [
+    "mrp"
+   ],
+   "glyph_path": "M3 21V10l6 4v-4l6 4V6h6v15z",
+   "tile_svg": "svg/tile/manufacturing.svg",
+   "glyph_svg": "svg/glyph/manufacturing.svg",
+   "tile_png_128": "png/tile-128/manufacturing.png",
+   "tile_png_512": "png/tile-512/manufacturing.png",
+   "glyph_png_256": "png/glyph-256/manufacturing.png"
+  },
+  {
+   "key": "email_marketing",
+   "label": "Email Marketing",
+   "modules": [
+    "mass_mailing"
+   ],
+   "glyph_path": "M3 6h18v12H3zM3 7l9 7 9-7",
+   "tile_svg": "svg/tile/email_marketing.svg",
+   "glyph_svg": "svg/glyph/email_marketing.svg",
+   "tile_png_128": "png/tile-128/email_marketing.png",
+   "tile_png_512": "png/tile-512/email_marketing.png",
+   "glyph_png_256": "png/glyph-256/email_marketing.png"
+  },
+  {
+   "key": "timesheets",
+   "label": "Timesheets",
+   "modules": [
+    "timesheet_grid",
+    "hr_timesheet"
+   ],
+   "glyph_path": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2",
+   "tile_svg": "svg/tile/timesheets.svg",
+   "glyph_svg": "svg/glyph/timesheets.svg",
+   "tile_png_128": "png/tile-128/timesheets.png",
+   "tile_png_512": "png/tile-512/timesheets.png",
+   "glyph_png_256": "png/glyph-256/timesheets.png"
+  },
+  {
+   "key": "expenses",
+   "label": "Expenses",
+   "modules": [
+    "hr_expense"
+   ],
+   "glyph_path": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
+   "tile_svg": "svg/tile/expenses.svg",
+   "glyph_svg": "svg/glyph/expenses.svg",
+   "tile_png_128": "png/tile-128/expenses.png",
+   "tile_png_512": "png/tile-512/expenses.png",
+   "glyph_png_256": "png/glyph-256/expenses.png"
+  },
+  {
+   "key": "studio",
+   "label": "Studio",
+   "modules": [
+    "web_studio"
+   ],
+   "glyph_path": "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4",
+   "tile_svg": "svg/tile/studio.svg",
+   "glyph_svg": "svg/glyph/studio.svg",
+   "tile_png_128": "png/tile-128/studio.png",
+   "tile_png_512": "png/tile-512/studio.png",
+   "glyph_png_256": "png/glyph-256/studio.png"
+  },
+  {
+   "key": "time_off",
+   "label": "Time Off",
+   "modules": [
+    "hr_holidays"
+   ],
+   "glyph_path": "M12 3a9 9 0 019 9H3a9 9 0 019-9zM12 12v8a2 2 0 004 0",
+   "tile_svg": "svg/tile/time_off.svg",
+   "glyph_svg": "svg/glyph/time_off.svg",
+   "tile_png_128": "png/tile-128/time_off.png",
+   "tile_png_512": "png/tile-512/time_off.png",
+   "glyph_png_256": "png/glyph-256/time_off.png"
+  },
+  {
+   "key": "recruitment",
+   "label": "Recruitment",
+   "modules": [
+    "hr_recruitment"
+   ],
+   "glyph_path": "M10 10a3 3 0 100-6 3 3 0 000 6M3 20c0-4 3-6 7-6M17 17a3 3 0 100-6 3 3 0 000 6M19.5 19.5L22 22",
+   "tile_svg": "svg/tile/recruitment.svg",
+   "glyph_svg": "svg/glyph/recruitment.svg",
+   "tile_png_128": "png/tile-128/recruitment.png",
+   "tile_png_512": "png/tile-512/recruitment.png",
+   "glyph_png_256": "png/glyph-256/recruitment.png"
+  },
+  {
+   "key": "field_service",
+   "label": "Field Service",
+   "modules": [
+    "industry_fsm"
+   ],
+   "glyph_path": "M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4",
+   "tile_svg": "svg/tile/field_service.svg",
+   "glyph_svg": "svg/glyph/field_service.svg",
+   "tile_png_128": "png/tile-128/field_service.png",
+   "tile_png_512": "png/tile-512/field_service.png",
+   "glyph_png_256": "png/glyph-256/field_service.png"
+  },
+  {
+   "key": "employees",
+   "label": "Employees",
+   "modules": [
+    "hr"
+   ],
+   "glyph_path": "M15 8a3 3 0 10-6 0 3 3 0 006 0M4 21c0-4 4-6 8-6s8 2 8 6",
+   "tile_svg": "svg/tile/employees.svg",
+   "glyph_svg": "svg/glyph/employees.svg",
+   "tile_png_128": "png/tile-128/employees.png",
+   "tile_png_512": "png/tile-512/employees.png",
+   "glyph_png_256": "png/glyph-256/employees.png"
+  },
+  {
+   "key": "farm",
+   "label": "Taghini Farm Management",
+   "modules": [
+    "chicken_farm_module"
+   ],
+   "glyph_path": "M5 19C5 10 10 5 20 4c0 10-5 15-14 15M5 19c2-5 5-8 9-10",
+   "tile_svg": "svg/tile/farm.svg",
+   "glyph_svg": "svg/glyph/farm.svg",
+   "tile_png_128": "png/tile-128/farm.png",
+   "tile_png_512": "png/tile-512/farm.png",
+   "glyph_png_256": "png/glyph-256/farm.png"
+  },
+  {
+   "key": "test_app",
+   "label": "Customer Test App",
+   "modules": [
+    "custom_module"
+   ],
+   "glyph_path": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+   "tile_svg": "svg/tile/test_app.svg",
+   "glyph_svg": "svg/glyph/test_app.svg",
+   "tile_png_128": "png/tile-128/test_app.png",
+   "tile_png_512": "png/tile-512/test_app.png",
+   "glyph_png_256": "png/glyph-256/test_app.png"
+  },
+  {
+   "key": "data_recycle",
+   "label": "Data Recycle",
+   "modules": [
+    "data_recycle"
+   ],
+   "glyph_path": "M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4",
+   "tile_svg": "svg/tile/data_recycle.svg",
+   "glyph_svg": "svg/glyph/data_recycle.svg",
+   "tile_png_128": "png/tile-128/data_recycle.png",
+   "tile_png_512": "png/tile-512/data_recycle.png",
+   "glyph_png_256": "png/glyph-256/data_recycle.png"
+  },
+  {
+   "key": "hr_performance",
+   "label": "HR Performance Management System",
+   "modules": [
+    "hr_performance_management"
+   ],
+   "glyph_path": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z",
+   "tile_svg": "svg/tile/hr_performance.svg",
+   "glyph_svg": "svg/glyph/hr_performance.svg",
+   "tile_png_128": "png/tile-128/hr_performance.png",
+   "tile_png_512": "png/tile-512/hr_performance.png",
+   "glyph_png_256": "png/glyph-256/hr_performance.png"
+  },
+  {
+   "key": "maintenance",
+   "label": "Maintenance",
+   "modules": [
+    "maintenance"
+   ],
+   "glyph_path": "M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z",
+   "tile_svg": "svg/tile/maintenance.svg",
+   "glyph_svg": "svg/glyph/maintenance.svg",
+   "tile_png_128": "png/tile-128/maintenance.png",
+   "tile_png_512": "png/tile-512/maintenance.png",
+   "glyph_png_256": "png/glyph-256/maintenance.png"
+  },
+  {
+   "key": "marketing_card",
+   "label": "Marketing Card",
+   "modules": [
+    "marketing_card"
+   ],
+   "glyph_path": "M3 6h18v12H3zM3 10h18M7 15h3",
+   "tile_svg": "svg/tile/marketing_card.svg",
+   "glyph_svg": "svg/glyph/marketing_card.svg",
+   "tile_png_128": "png/tile-128/marketing_card.png",
+   "tile_png_512": "png/tile-512/marketing_card.png",
+   "glyph_png_256": "png/glyph-256/marketing_card.png"
+  },
+  {
+   "key": "sign",
+   "label": "Sign",
+   "modules": [
+    "sign"
+   ],
+   "glyph_path": "M4 20h16M5 16l9-9 3 3-9 9H5z",
+   "tile_svg": "svg/tile/sign.svg",
+   "glyph_svg": "svg/glyph/sign.svg",
+   "tile_png_128": "png/tile-128/sign.png",
+   "tile_png_512": "png/tile-512/sign.png",
+   "glyph_png_256": "png/glyph-256/sign.png"
+  },
+  {
+   "key": "helpdesk",
+   "label": "Helpdesk",
+   "modules": [
+    "helpdesk"
+   ],
+   "glyph_path": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6M5.6 5.6l3.3 3.3M15.1 15.1l3.3 3.3M18.4 5.6l-3.3 3.3M8.9 15.1l-3.3 3.3",
+   "tile_svg": "svg/tile/helpdesk.svg",
+   "glyph_svg": "svg/glyph/helpdesk.svg",
+   "tile_png_128": "png/tile-128/helpdesk.png",
+   "tile_png_512": "png/tile-512/helpdesk.png",
+   "glyph_png_256": "png/glyph-256/helpdesk.png"
+  },
+  {
+   "key": "subscriptions",
+   "label": "Subscriptions",
+   "modules": [
+    "sale_subscription"
+   ],
+   "glyph_path": "M4 10V8a3 3 0 013-3h12l-3-3M20 14v2a3 3 0 01-3 3H5l3 3",
+   "tile_svg": "svg/tile/subscriptions.svg",
+   "glyph_svg": "svg/glyph/subscriptions.svg",
+   "tile_png_128": "png/tile-128/subscriptions.png",
+   "tile_png_512": "png/tile-512/subscriptions.png",
+   "glyph_png_256": "png/glyph-256/subscriptions.png"
+  },
+  {
+   "key": "quality",
+   "label": "Quality",
+   "modules": [
+    "quality_control"
+   ],
+   "glyph_path": "M9 12l2 2 4-4M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+   "tile_svg": "svg/tile/quality.svg",
+   "glyph_svg": "svg/glyph/quality.svg",
+   "tile_png_128": "png/tile-128/quality.png",
+   "tile_png_512": "png/tile-512/quality.png",
+   "glyph_png_256": "png/glyph-256/quality.png"
+  },
+  {
+   "key": "elearning",
+   "label": "eLearning",
+   "modules": [
+    "website_slides"
+   ],
+   "glyph_path": "M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5",
+   "tile_svg": "svg/tile/elearning.svg",
+   "glyph_svg": "svg/glyph/elearning.svg",
+   "tile_png_128": "png/tile-128/elearning.png",
+   "tile_png_512": "png/tile-512/elearning.png",
+   "glyph_png_256": "png/glyph-256/elearning.png"
+  },
+  {
+   "key": "planning",
+   "label": "Planning",
+   "modules": [
+    "planning"
+   ],
+   "glyph_path": "M4 6h16v14H4zM4 10h16M8 14h5M8 17h8M8 3v4M16 3v4",
+   "tile_svg": "svg/tile/planning.svg",
+   "glyph_svg": "svg/glyph/planning.svg",
+   "tile_png_128": "png/tile-128/planning.png",
+   "tile_png_512": "png/tile-512/planning.png",
+   "glyph_png_256": "png/glyph-256/planning.png"
+  },
+  {
+   "key": "events",
+   "label": "Events",
+   "modules": [
+    "event"
+   ],
+   "glyph_path": "M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM13 7v10",
+   "tile_svg": "svg/tile/events.svg",
+   "glyph_svg": "svg/glyph/events.svg",
+   "tile_png_128": "png/tile-128/events.png",
+   "tile_png_512": "png/tile-512/events.png",
+   "glyph_png_256": "png/glyph-256/events.png"
+  },
+  {
+   "key": "discuss",
+   "label": "Discuss",
+   "modules": [
+    "mail"
+   ],
+   "glyph_path": "M4 5h16v11H9l-5 4z",
+   "tile_svg": "svg/tile/discuss.svg",
+   "glyph_svg": "svg/glyph/discuss.svg",
+   "tile_png_128": "png/tile-128/discuss.png",
+   "tile_png_512": "png/tile-512/discuss.png",
+   "glyph_png_256": "png/glyph-256/discuss.png"
+  },
+  {
+   "key": "calendar",
+   "label": "Calendar",
+   "modules": [
+    "calendar"
+   ],
+   "glyph_path": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+   "tile_svg": "svg/tile/calendar.svg",
+   "glyph_svg": "svg/glyph/calendar.svg",
+   "tile_png_128": "png/tile-128/calendar.png",
+   "tile_png_512": "png/tile-512/calendar.png",
+   "glyph_png_256": "png/glyph-256/calendar.png"
+  },
+  {
+   "key": "contacts",
+   "label": "Contacts",
+   "modules": [
+    "contacts"
+   ],
+   "glyph_path": "M5 3h13v18H5zM9 9a2 2 0 104 0 2 2 0 00-4 0M8 16c0-2 2-3 3-3s3 1 3 3",
+   "tile_svg": "svg/tile/contacts.svg",
+   "glyph_svg": "svg/glyph/contacts.svg",
+   "tile_png_128": "png/tile-128/contacts.png",
+   "tile_png_512": "png/tile-512/contacts.png",
+   "glyph_png_256": "png/glyph-256/contacts.png"
+  },
+  {
+   "key": "settings",
+   "label": "Settings",
+   "modules": [
+    "base_setup"
+   ],
+   "glyph_path": "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",
+   "tile_svg": "svg/tile/settings.svg",
+   "glyph_svg": "svg/glyph/settings.svg",
+   "tile_png_128": "png/tile-128/settings.png",
+   "tile_png_512": "png/tile-512/settings.png",
+   "glyph_png_256": "png/glyph-256/settings.png"
+  },
+  {
+   "key": "apps",
+   "label": "Apps",
+   "modules": [],
+   "glyph_path": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+   "tile_svg": "svg/tile/apps.svg",
+   "glyph_svg": "svg/glyph/apps.svg",
+   "tile_png_128": "png/tile-128/apps.png",
+   "tile_png_512": "png/tile-512/apps.png",
+   "glyph_png_256": "png/glyph-256/apps.png"
+  },
+  {
+   "key": "dashboards",
+   "label": "Dashboards",
+   "modules": [
+    "spreadsheet_dashboard"
+   ],
+   "glyph_path": "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
+   "tile_svg": "svg/tile/dashboards.svg",
+   "glyph_svg": "svg/glyph/dashboards.svg",
+   "tile_png_128": "png/tile-128/dashboards.png",
+   "tile_png_512": "png/tile-512/dashboards.png",
+   "glyph_png_256": "png/glyph-256/dashboards.png"
+  },
+  {
+   "key": "approvals",
+   "label": "Approvals",
+   "modules": [
+    "approvals",
+    "purchase_approval"
+   ],
+   "glyph_path": "M9 4h6v3H9zM7 5H5v16h14V5h-2M9 14l2 2 4-4",
+   "tile_svg": "svg/tile/approvals.svg",
+   "glyph_svg": "svg/glyph/approvals.svg",
+   "tile_png_128": "png/tile-128/approvals.png",
+   "tile_png_512": "png/tile-512/approvals.png",
+   "glyph_png_256": "png/glyph-256/approvals.png"
+  },
+  {
+   "key": "payroll",
+   "label": "Payroll",
+   "modules": [
+    "hr_payroll"
+   ],
+   "glyph_path": "M12 3a9 9 0 100 18 9 9 0 000-18zM14.5 9.5c-.5-1-3-1.2-3.8-.2-.9 1.1.2 2 1.3 2.3 1.2.3 2.4 1 1.4 2.2-.9 1-3 .7-3.7-.4M12 7v1.5M12 15.5V17",
+   "tile_svg": "svg/tile/payroll.svg",
+   "glyph_svg": "svg/glyph/payroll.svg",
+   "tile_png_128": "png/tile-128/payroll.png",
+   "tile_png_512": "png/tile-512/payroll.png",
+   "glyph_png_256": "png/glyph-256/payroll.png"
+  },
+  {
+   "key": "home",
+   "label": "Home",
+   "modules": [],
+   "glyph_path": "M3 11l9-8 9 8M5 10v10h14V10",
+   "tile_svg": "svg/tile/home.svg",
+   "glyph_svg": "svg/glyph/home.svg",
+   "tile_png_128": "png/tile-128/home.png",
+   "tile_png_512": "png/tile-512/home.png",
+   "glyph_png_256": "png/glyph-256/home.png"
+  },
+  {
+   "key": "default",
+   "label": "Default (any other app)",
+   "modules": [],
+   "glyph_path": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+   "tile_svg": "svg/tile/default.svg",
+   "glyph_svg": "svg/glyph/default.svg",
+   "tile_png_128": "png/tile-128/default.png",
+   "tile_png_512": "png/tile-512/default.png",
+   "glyph_png_256": "png/glyph-256/default.png"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherits web.login_layout (shared across login, signup, and reset-password flows) -->
+    <template id="login_layout" inherit_id="web.login_layout" name="ZGIL Login Layout">
+        <!-- Attach custom theme scope class to the card container -->
+        <xpath expr="//div[contains(@t-attf-class, 'o_database_list')]" position="attributes">
+            <attribute name="t-attf-class" add="zg-auth" separator=" "/>
+        </xpath>
+
+        <!-- Replace default company logo with the branded Easorar mark & title -->
+        <xpath expr="//img[contains(@t-attf-src, 'company_logo')]" position="replace">
+            <span class="zg-brand">
+                <img src="/zgil_theme/static/src/img/zgil-mark.svg" alt="Easorar"/>
+                Easorar
+            </span>
+        </xpath>
+
+        <!-- Replace Odoo footer link with Jetsoft attribution -->
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <a href="https://jetsoft.com" target="_blank" class="text-decoration-none">
+                Powered by <strong>Jetsoft</strong>
+            </a>
+        </xpath>
+    </template>
+</odoo>

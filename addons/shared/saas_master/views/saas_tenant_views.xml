@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_saas_tenant_list" model="ir.ui.view">
+        <field name="name">saas.tenant.list</field>
+        <field name="model">saas.tenant</field>
+        <field name="arch" type="xml">
+            <list string="Tenant Instances">
+                <field name="name"/>
+                <field name="subdomain"/>
+                <field name="partner_id"/>
+                <field name="plan_id"/>
+                <field name="server_id"/>
+                <field name="url" widget="url"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'running'"
+                       decoration-warning="state in ('queued', 'provisioning', 'suspended')"
+                       decoration-danger="state in ('failed', 'deleted')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_saas_tenant_form" model="ir.ui.view">
+        <field name="name">saas.tenant.form</field>
+        <field name="model">saas.tenant</field>
+        <field name="arch" type="xml">
+            <form string="Customer Tenant Instance">
+                <header>
+                    <button name="action_queue_provision" string="Provision Instance" type="object"
+                            class="oe_highlight" invisible="state not in ('draft', 'failed')"/>
+                    <button name="action_login_sso" string="One-Click SSO Login" type="object"
+                            class="oe_highlight" invisible="state != 'running'"/>
+                    <button name="action_suspend" string="Suspend" type="object"
+                            invisible="state != 'running'"/>
+                    <button name="action_resume" string="Resume" type="object"
+                            invisible="state != 'suspended'"/>
+                    <button name="action_delete" string="Delete Instance" type="object"
+                            class="btn-danger" invisible="state in ('draft', 'deleted')"
+                            confirm="Are you sure you want to permanently delete this tenant container and database?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,queued,provisioning,running,suspended"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Tenant Organization"/>
+                        <h1><field name="name" placeholder="e.g. Taghini Farms"/></h1>
+                    </div>
+                    <group>
+                        <group string="Subscription Details">
+                            <field name="partner_id"/>
+                            <field name="plan_id"/>
+                            <field name="server_id"/>
+                            <field name="contract_id"/>
+                        </group>
+                        <group string="Instance Identity &amp; Routing">
+                            <field name="subdomain"/>
+                            <field name="tenant_id"/>
+                            <field name="url" widget="url"/>
+                        </group>
+                    </group>
+                    <group string="Infrastructure State">
+                        <group>
+                            <field name="db_name"/>
+                            <field name="container_id"/>
+                        </group>
+                        <group>
+                            <field name="admin_login"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_saas_tenant" model="ir.actions.act_window">
+        <field name="name">Tenant Instances</field>
+        <field name="res_model">saas.tenant</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

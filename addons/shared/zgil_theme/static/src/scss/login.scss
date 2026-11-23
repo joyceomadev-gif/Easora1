@@ -1,0 +1,199 @@
+/* ZGIL Theme - Auth & Database Manager */
+
+/* Scope Theme Variables to .zg-auth */
+.zg-auth {
+    font-family: var(--zg-font-family);
+    color: var(--zg-ink);
+}
+
+/* Page Background */
+html:has(.zg-auth), html:has(.zg-dbm),
+body:has(.zg-auth), body:has(.zg-dbm),
+#wrapwrap:has(.zg-auth), #wrapwrap:has(.zg-dbm) {
+    background-color: var(--zg-bg) !important;
+}
+
+/* Login Card Container */
+.zg-auth {
+    max-width: 420px !important;
+    width: 100%;
+    background: var(--zg-card) !important;
+    border: var(--zg-border) !important;
+    border-radius: var(--zg-radius-lg) !important;
+    box-shadow: 0 10px 32px rgba(22, 32, 46, 0.08) !important;
+    overflow: hidden;
+
+    .card-body {
+        padding: 36px 32px;
+    }
+
+    /* Dividers */
+    .border-bottom, .border-top {
+        border-color: var(--zg-line) !important;
+    }
+
+    /* Brand Header */
+    .zg-brand {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 20px;
+        color: var(--zg-ink);
+        text-decoration: none;
+
+        img {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+    }
+
+    /* Form Labels & Inputs */
+    .form-label {
+        font-size: var(--zg-font-label);
+        font-weight: 600;
+        color: var(--zg-ink);
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        height: 46px;
+        border: var(--zg-border);
+        border-radius: var(--zg-radius-sm);
+        font-size: var(--zg-font-body);
+        background: var(--zg-card);
+        color: var(--zg-ink);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:focus {
+            border-color: var(--zg-pri);
+            box-shadow: var(--zg-focus-ring);
+        }
+
+        &::placeholder {
+            color: #9ba3af;
+        }
+    }
+
+    /* Password Input & Toggle Button Group */
+    .input-group {
+        > .form-control {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+        }
+
+        > .btn {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-top-right-radius: var(--zg-radius-sm) !important;
+            border-bottom-right-radius: var(--zg-radius-sm) !important;
+            border-color: var(--zg-line) !important;
+            background: var(--zg-card);
+            color: var(--zg-mut);
+            padding: 0 14px;
+
+            &:hover {
+                background: #f8fafc;
+                color: var(--zg-ink);
+            }
+        }
+    }
+
+    /* Primary Buttons */
+    .btn-primary {
+        height: 46px;
+        border-radius: var(--zg-radius-sm);
+        background-color: var(--zg-pri) !important;
+        border-color: var(--zg-pri) !important;
+        font-weight: 600;
+        font-size: 15px;
+        transition: background-color 0.15s ease, transform 0.05s ease;
+
+        &:hover, &:focus {
+            background-color: var(--zg-pri-hover) !important;
+            border-color: var(--zg-pri-hover) !important;
+        }
+
+        &:active {
+            transform: scale(0.99);
+        }
+    }
+
+    /* Secondary / Outline Buttons */
+    .btn-secondary, .btn-outline-secondary {
+        height: 44px;
+        border-radius: var(--zg-radius-sm);
+        border: var(--zg-border);
+        background: var(--zg-card);
+        color: var(--zg-ink);
+        font-weight: 500;
+
+        &:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+    }
+
+    /* Links */
+    a {
+        color: var(--zg-pri);
+        text-decoration: none;
+        font-size: var(--zg-font-label);
+        font-weight: 500;
+        transition: color 0.15s ease;
+
+        &:hover {
+            color: var(--zg-pri-hover);
+            text-decoration: underline;
+        }
+
+        &.btn-link {
+            font-size: var(--zg-font-label);
+            color: var(--zg-mut);
+
+            &:hover {
+                color: var(--zg-pri);
+            }
+        }
+    }
+
+    /* Alerts */
+    .alert-danger {
+        background: #FBECEA;
+        border: 1px solid #F0C9C5;
+        color: var(--zg-red);
+        border-radius: var(--zg-radius-sm);
+        font-size: var(--zg-font-label);
+        padding: 10px 14px;
+    }
+
+    .alert-success {
+        background: #E8F5E9;
+        border: 1px solid #C8E6C9;
+        color: #2E7D32;
+        border-radius: var(--zg-radius-sm);
+        font-size: var(--zg-font-label);
+        padding: 10px 14px;
+    }
+
+    /* List group & Passkey login */
+    .list-group-item {
+        color: var(--zg-ink);
+        border-color: var(--zg-line);
+        border-radius: var(--zg-radius-sm) !important;
+        padding: 12px 14px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover, &.active {
+            background-color: var(--zg-mint);
+            border-color: rgba(15, 107, 99, 0.3);
+            color: var(--zg-pri);
+        }
+    }
+
+    .small, .text-muted {
+        color: var(--zg-mut) !important;
+    }
+}

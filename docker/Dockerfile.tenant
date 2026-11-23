@@ -1,0 +1,29 @@
+# Dedicated Customer Tenant Image - Hardened & Zero Control-Plane Exposure
+FROM odoo:19.0
+
+USER root
+
+# Copy production Odoo configuration
+COPY docker/odoo.conf /etc/odoo/odoo.conf
+RUN chown odoo:odoo /etc/odoo/odoo.conf && chmod 644 /etc/odoo/odoo.conf
+
+# Install hardened wait-for-psql supporting tenant database targeting
+COPY docker/wait-for-psql.py /usr/local/bin/wait-for-psql.py
+RUN chmod 755 /usr/local/bin/wait-for-psql.py
+
+# Setup addon paths
+RUN mkdir -p /opt/odoo/addons/shared /opt/odoo/addons/customers \
+    && chown -R odoo:odoo /opt/odoo/addons
+
+# Copy ONLY client-side and customer addons (NO saas_master!)
+COPY addons/shared/saas_client /opt/odoo/addons/shared/saas_client
+COPY addons/shared/zgil_theme /opt/odoo/addons/shared/zgil_theme
+COPY addons/customers /opt/odoo/addons/customers
+
+RUN chown -R odoo:odoo /opt/odoo/addons
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+USER odoo
+WORKDIR /opt/odoo

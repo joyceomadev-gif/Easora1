@@ -1,0 +1,772 @@
+// ============================================================================
+// Easorar by Jetsoft - Modern Form Views & Chatter Theme
+// ============================================================================
+
+.o_form_view {
+    background-color: var(--zg-bg) !important;
+
+    // ------------------------------------------------------------------------
+    // 1. Desktop Layout (Form Sheet + Aside Chatter Docked to Right Edge)
+    // ------------------------------------------------------------------------
+    width: 100% !important;
+
+    .o_form_renderer {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        align-items: stretch !important;
+    }
+
+    .o_form_sheet_bg {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+    }
+
+    .o-mail-Form-chatter,
+    .o-mail-ChatterContainer {
+        flex: 0 0 424px !important;
+        width: 424px !important;
+        min-width: 424px !important;
+        max-width: 424px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: var(--zg-bg) !important;
+        border-left: 1px solid var(--zg-line) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        &.o-aside {
+            flex: 0 0 424px !important;
+            width: 424px !important;
+            min-width: 424px !important;
+            max-width: 424px !important;
+        }
+
+        .o-mail-Chatter {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Form Sheet & Canvas (Uniform Width Match)
+    // ------------------------------------------------------------------------
+    .o_form_sheet_bg {
+        background-color: var(--zg-bg) !important;
+        padding: 16px 20px 32px 20px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+
+        // Statusbar above sheet
+        .o_form_statusbar {
+            background-color: #ffffff !important;
+            border: 1px solid var(--zg-line) !important;
+            border-radius: 14px !important; // 14px
+            padding: 8px 16px !important;
+            margin-bottom: 16px !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            min-height: 48px !important;
+            box-shadow: 0 1px 2px rgba(22, 32, 46, 0.03) !important;
+
+            // Statusbar action buttons (e.g. Confirm, Cancel, Reset)
+            .o_statusbar_buttons {
+                display: flex !important;
+                align-items: center !important;
+                gap: 8px !important;
+
+                .btn-primary {
+                    background-color: var(--zg-pri) !important;
+                    border: 1px solid var(--zg-pri) !important;
+                    color: #ffffff !important;
+                    border-radius: var(--zg-radius-sm) !important; // 10px
+                    font-size: 13px !important;
+                    font-weight: 600 !important;
+                    padding: 6px 16px !important;
+                    transition: all 0.15s ease !important;
+
+                    &:hover {
+                        background-color: var(--zg-pri-hover) !important;
+                        border-color: var(--zg-pri-hover) !important;
+                    }
+                }
+
+                .btn-secondary {
+                    background-color: #ffffff !important;
+                    border: 1px solid var(--zg-line) !important;
+                    color: var(--zg-ink) !important;
+                    border-radius: var(--zg-radius-sm) !important; // 10px
+                    font-size: 13px !important;
+                    font-weight: 500 !important;
+                    padding: 6px 14px !important;
+                    transition: all 0.15s ease !important;
+
+                    &:hover {
+                        background-color: var(--zg-mint) !important;
+                        border-color: #c4deda !important;
+                        color: var(--zg-pri) !important;
+                    }
+                }
+            }
+
+            // Pipeline stages / Statusbar items (clean status badges with stage dots)
+            .o_statusbar_status {
+                display: inline-flex !important;
+                flex-direction: row-reverse !important; // Ensures natural progression: Draft -> Posted
+                flex-wrap: nowrap !important; // Task 5: Keep pills strictly aligned on a single row
+                flex-shrink: 0 !important;
+                align-items: center !important;
+                gap: 8px !important;
+                margin-left: auto !important;
+                padding: 0 !important;
+                border: none !important;
+                background: transparent !important;
+                height: 32px !important;
+                max-height: 32px !important;
+
+                // CRITICAL: Preserve Bootstrap and Odoo d-none classes for mobile/overflow buttons
+                .d-none,
+                button.d-none {
+                    display: none !important;
+                }
+
+                .o_arrow_button:not(.d-none),
+                button.btn:not(.d-none) {
+                    position: relative !important;
+                    clip-path: none !important;
+                    -webkit-clip-path: none !important;
+                    border-radius: 20px !important;
+                    margin: 0 !important;
+                    padding: 0 14px !important;
+                    font-size: 12.5px !important;
+                    font-weight: 500 !important;
+                    border: 1px solid var(--zg-line) !important;
+                    color: #64748b !important;
+                    background-color: #f8fafc !important;
+                    box-shadow: none !important;
+                    cursor: default !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    height: 32px !important;
+                    min-height: 32px !important;
+                    max-height: 32px !important;
+                    line-height: 1 !important;
+                    transition: all 0.15s ease !important;
+
+                    // Status dot for inactive stages (hollow) - reset Odoo inset & clip-path
+                    &::before {
+                        content: "" !important;
+                        position: static !important;
+                        inset: auto !important;
+                        clip-path: none !important;
+                        -webkit-clip-path: none !important;
+                        display: inline-block !important;
+                        vertical-align: middle !important;
+                        width: 6px !important;
+                        height: 6px !important;
+                        border-radius: 50% !important;
+                        border: 1.5px solid #94a3b8 !important;
+                        background-color: transparent !important;
+                        margin-right: 6px !important;
+                        flex-shrink: 0 !important;
+                    }
+
+                    &::after {
+                        display: none !important;
+                        content: none !important;
+                    }
+
+                    &:hover:not(.o_arrow_button_current):not([aria-current="step"]) {
+                        background-color: #f1f5f9 !important;
+                        color: var(--zg-ink) !important;
+                    }
+
+                    // Active stage: Mint status badge with solid teal dot
+                    &.o_arrow_button_current,
+                    &.active,
+                    &[aria-current="step"] {
+                        background-color: var(--zg-mint) !important;
+                        border: 1px solid rgba(15, 107, 99, 0.28) !important;
+                        color: var(--zg-pri) !important;
+                        font-weight: 600 !important;
+                        box-shadow: 0 1px 3px rgba(15, 107, 99, 0.12) !important;
+
+                        &::before {
+                            content: "" !important;
+                            position: static !important;
+                            inset: auto !important;
+                            clip-path: none !important;
+                            -webkit-clip-path: none !important;
+                            display: inline-block !important;
+                            vertical-align: middle !important;
+                            width: 7px !important;
+                            height: 7px !important;
+                            border: none !important;
+                            border-radius: 50% !important;
+                            background-color: var(--zg-pri) !important;
+                            box-shadow: 0 0 0 2px rgba(15, 107, 99, 0.22) !important;
+                            margin-right: 6px !important;
+                            flex-shrink: 0 !important;
+                        }
+                    }
+                }
+            }
+        }
+
+        // The document card sheet - Matches statusbar width exactly
+        .o_form_sheet {
+            background-color: #ffffff !important;
+            border-radius: 14px !important; // 14px
+            border: 1px solid var(--zg-line) !important;
+            box-shadow: none !important;
+            padding: 28px !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            position: relative !important;
+            overflow: visible !important; // CRITICAL: Prevent PAID ribbon clipping
+
+            // Ensure inner tables, notebook, and groups expand to full sheet width
+            .o_group,
+            .o_notebook,
+            .o_list_renderer,
+            .o_list_table {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. Button Box / Smart Buttons (Inside Sheet only)
+    // ------------------------------------------------------------------------
+    .o_form_sheet .oe_button_box,
+    .o_form_sheet .o-form-buttonbox {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 20px !important;
+
+        .oe_stat_button,
+        .btn.oe_stat_button {
+            background-color: #ffffff !important;
+            border: 1px solid var(--zg-line) !important;
+            border-radius: var(--zg-radius-sm) !important; // 10px
+            padding: 6px 12px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            box-shadow: 0 1px 2px rgba(22, 32, 46, 0.04) !important;
+            transition: all 0.15s ease-in-out !important;
+            display: inline-flex !important;
+            align-items: center !important;
+
+            .o_stat_info {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                line-height: 1 !important;
+
+                .o_stat_value {
+                    color: var(--zg-pri) !important;
+                    font-weight: 700 !important;
+                    font-size: 14px !important;
+                    display: inline !important;
+                }
+
+                .o_stat_text {
+                    color: var(--zg-mut) !important;
+                    font-size: 12px !important;
+                    font-weight: 500 !important;
+                    display: inline !important;
+                }
+            }
+
+            i {
+                color: var(--zg-pri) !important;
+                font-size: 15px !important;
+                margin-right: 4px !important;
+            }
+
+            &:hover {
+                background-color: var(--zg-mint) !important;
+                border-color: #c4deda !important;
+                transform: translateY(-1px);
+                box-shadow: 0 3px 8px rgba(15, 107, 99, 0.10) !important;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Document Title & Headings
+    // ------------------------------------------------------------------------
+    .oe_title {
+        margin-bottom: 20px !important;
+
+        h1, .h1 {
+            font-size: 24px !important;
+            font-weight: 700 !important;
+            color: var(--zg-ink) !important;
+            letter-spacing: -0.02em !important;
+        }
+
+        .o_field_char input {
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            color: var(--zg-ink) !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. Form Labels & Form Groups
+    // ------------------------------------------------------------------------
+    .o_group {
+        margin-bottom: 16px !important;
+
+        .o_form_label {
+            font-family: var(--zg-font-family) !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: var(--zg-mut) !important;
+            margin-bottom: 4px !important;
+
+            &.o_form_label_help {
+                cursor: help;
+            }
+
+            &.o_required_modifier {
+                font-weight: 700 !important;
+                color: var(--zg-ink) !important;
+            }
+        }
+
+        .o_horizontal_separator {
+            color: var(--zg-pri) !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            margin: 20px 0 14px 0 !important;
+            border-bottom: 1.5px solid var(--zg-mint) !important;
+            padding-bottom: 6px !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. Input Fields, Dropdowns, Datepickers & Textareas
+    // ------------------------------------------------------------------------
+    .o_input,
+    input.o_input,
+    textarea.o_input,
+    select.o_input {
+        background-color: #ffffff !important;
+        border: 1px solid var(--zg-line) !important;
+        border-radius: var(--zg-radius-sm) !important; // 10px
+        color: var(--zg-ink) !important;
+        font-family: var(--zg-font-family) !important;
+        font-size: 13.5px !important;
+        padding: 6px 12px !important;
+        transition: all 0.15s ease-in-out !important;
+
+        &:focus {
+            border-color: var(--zg-pri) !important;
+            box-shadow: var(--zg-focus-ring) !important;
+            outline: none !important;
+        }
+
+        &::placeholder {
+            color: #9aa5b6 !important;
+            font-weight: 400 !important;
+        }
+    }
+
+    // Many2One autocomplete dropdowns
+    .o_field_many2one {
+        .o_input_dropdown {
+            position: relative !important;
+
+            .o_dropdown_button {
+                color: var(--zg-mut) !important;
+                font-size: 12px !important;
+                top: 50% !important;
+                transform: translateY(-50%) !important;
+                right: 10px !important;
+            }
+        }
+
+        .o_external_button {
+            color: var(--zg-pri) !important;
+            padding: 4px 6px !important;
+            border-radius: 6px !important;
+            transition: all 0.12s ease;
+
+            &:hover {
+                background-color: var(--zg-mint) !important;
+            }
+        }
+    }
+
+    // Date fields - consistent appearance between Invoice Date and Due Date (Task 8)
+    .o_field_date {
+        &[name="invoice_date"],
+        &[name="invoice_date_due"] {
+            display: inline-flex !important;
+            align-items: center !important;
+
+            .o_datepicker {
+                width: auto !important;
+
+                .o_datepicker_button.btn,
+                button.o_input {
+                    background-color: transparent !important;
+                    border: 1px solid transparent !important;
+                    color: var(--zg-ink) !important;
+                    font-size: 13.5px !important;
+                    font-weight: 500 !important;
+                    padding: 4px 8px !important;
+                    height: 30px !important;
+                    border-radius: 6px !important;
+                    transition: all 0.15s ease !important;
+
+                    &:hover, &:focus {
+                        background-color: #ffffff !important;
+                        border-color: var(--zg-line) !important;
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. Notebook / Tabs (.o_notebook)
+    // ------------------------------------------------------------------------
+    .o_notebook {
+        margin-top: 20px !important;
+
+        .nav.nav-tabs {
+            border-bottom: 2px solid var(--zg-line) !important;
+            gap: 4px !important;
+
+            .nav-item {
+                .nav-link {
+                    border: none !important;
+                    border-bottom: 2px solid transparent !important;
+                    background: transparent !important;
+                    color: var(--zg-mut) !important;
+                    font-family: var(--zg-font-family) !important;
+                    font-size: 13.5px !important;
+                    font-weight: 500 !important;
+                    padding: 8px 16px !important;
+                    margin-bottom: -2px !important;
+                    transition: all 0.15s ease !important;
+
+                    &:hover {
+                        color: var(--zg-pri) !important;
+                        border-bottom-color: #a3ccc7 !important;
+                    }
+
+                    &.active {
+                        color: var(--zg-pri) !important;
+                        font-weight: 600 !important;
+                        border-bottom: 2px solid var(--zg-pri) !important;
+                    }
+                }
+            }
+        }
+
+        .tab-content {
+            padding: 14px 0 !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. Embedded x2Many List View inside Notebook (No ugly scrollbars)
+    // ------------------------------------------------------------------------
+    .o_list_renderer {
+        scrollbar-width: thin !important;
+
+        &::-webkit-scrollbar {
+            height: 4px !important;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: #d1d5db !important;
+            border-radius: 4px !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 9. Chatter Modernization (.o-mail-Chatter)
+// ----------------------------------------------------------------------------
+.o-mail-Chatter {
+    background-color: var(--zg-bg) !important;
+    border-left: 1px solid var(--zg-line) !important;
+
+    // Top action bar inside chatter (Task 3: flex-wrap, no clipping)
+    .o-mail-Chatter-top {
+        background-color: #ffffff !important;
+        border-bottom: 1px solid var(--zg-line) !important;
+        padding: 8px 12px !important;
+
+        .o-mail-Chatter-topbar {
+            display: flex !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 6px !important;
+            overflow: visible !important;
+            scrollbar-width: none !important;
+
+            .o-mail-Chatter-topbarGrow {
+                flex-grow: 1 !important;
+                min-width: 0 !important;
+            }
+
+            // Buttons: Send message, Log note, Activity
+            .btn {
+                border-radius: var(--zg-radius-sm) !important; // 10px
+                font-family: var(--zg-font-family) !important;
+                font-size: 12px !important;
+                font-weight: 500 !important;
+                padding: 4px 10px !important;
+                min-height: 30px !important;
+                transition: all 0.15s ease !important;
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+
+                &.btn-primary,
+                &.active {
+                    background-color: var(--zg-pri) !important;
+                    border-color: var(--zg-pri) !important;
+                    color: #ffffff !important;
+                    font-weight: 600 !important;
+                }
+
+                &.btn-secondary {
+                    background-color: #ffffff !important;
+                    border: 1px solid var(--zg-line) !important;
+                    color: var(--zg-ink) !important;
+
+                    &:hover {
+                        background-color: var(--zg-mint) !important;
+                        color: var(--zg-pri) !important;
+                        border-color: #c4deda !important;
+                    }
+                }
+            }
+
+            // Attachments button with count badge (Task 3)
+            .o-mail-Chatter-attachment,
+            button:has(.fa-paperclip) {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 4px !important;
+                white-space: nowrap !important;
+
+                .badge {
+                    background-color: var(--zg-mint) !important;
+                    color: var(--zg-pri) !important;
+                    font-size: 11px !important;
+                    font-weight: 600 !important;
+                    padding: 2px 6px !important;
+                    border-radius: 8px !important;
+                }
+            }
+
+            // Utility buttons (Search, Attach, Followers)
+            .btn-link {
+                color: var(--zg-mut) !important;
+                padding: 4px 6px !important;
+                font-size: 12px !important;
+                white-space: nowrap !important;
+
+                &:hover {
+                    color: var(--zg-pri) !important;
+                }
+            }
+
+            .o-mail-Followers-button {
+                color: var(--zg-mut) !important;
+                font-weight: 500 !important;
+                font-size: 12px !important;
+                white-space: nowrap !important;
+
+                &:hover {
+                    color: var(--zg-pri) !important;
+                }
+            }
+        }
+    }
+
+    // Message Composer
+    .o-mail-Composer {
+        background-color: #ffffff !important;
+        border: 1px solid var(--zg-line) !important;
+        border-radius: var(--zg-radius-md) !important;
+        margin: 10px 12px !important;
+        padding: 10px !important;
+        box-shadow: 0 2px 8px rgba(22, 32, 46, 0.04) !important;
+
+        textarea {
+            border: none !important;
+            outline: none !important;
+            font-size: 13px !important;
+        }
+    }
+
+    // Thread Messages (Tasks 2 & 4)
+    .o-mail-Thread {
+        padding: 12px 14px !important;
+
+        .o-mail-Message {
+            background-color: #ffffff !important;
+            border: 1px solid var(--zg-line) !important;
+            border-radius: 12px !important;
+            padding: 10px 12px !important;
+            margin-bottom: 10px !important;
+            box-shadow: 0 1px 3px rgba(22, 32, 46, 0.03) !important;
+            transition: box-shadow 0.15s ease;
+
+            &:hover {
+                box-shadow: 0 3px 10px rgba(22, 32, 46, 0.06) !important;
+            }
+
+            // Internal log note
+            &.o-mail-Message-note {
+                background-color: #FCFDFD !important;
+                border-left: 3px solid #71B3AB !important;
+            }
+
+            .o-mail-Message-header {
+                font-size: 12px !important;
+
+                strong,
+                .o-mail-Message-author {
+                    color: var(--zg-ink) !important;
+                    font-weight: 600 !important;
+                    font-size: 12px !important;
+                }
+
+                .o-mail-Message-date {
+                    color: var(--zg-mut) !important;
+                    font-size: 11px !important;
+                }
+            }
+
+            .o-mail-Message-content,
+            .o-mail-Message-body,
+            .o-mail-Message-textContent {
+                color: var(--zg-ink) !important;
+                font-size: 13px !important;
+                line-height: 1.5 !important;
+                margin-top: 4px !important;
+
+                p {
+                    font-size: 13px !important;
+                    margin-bottom: 0 !important;
+                }
+            }
+
+            // Tracking values: wrap sensibly (old -> new on one line where it fits) (Task 4)
+            .o-mail-Message-tracking {
+                display: inline-flex !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 4px !important;
+                font-size: 12px !important;
+                line-height: 1.4 !important;
+
+                .o-mail-Message-trackingOld,
+                .o-mail-Message-trackingNew {
+                    font-size: 12px !important;
+                    white-space: nowrap !important;
+                }
+
+                .o-mail-Message-trackingSeparator {
+                    margin: 0 2px !important;
+                    font-size: 11px !important;
+                }
+
+                .o-mail-Message-trackingField {
+                    font-size: 11px !important;
+                    color: var(--zg-mut) !important;
+                }
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Easorar Settings Form View Tabs (.settings_tab)
+// ----------------------------------------------------------------------------
+.o_setting_container {
+    .settings_tab {
+        background-color: #ffffff !important;
+        border-right: 1px solid var(--zg-line, #E3E6EB) !important;
+        padding: 8px 6px !important;
+
+        .tab {
+            border-radius: 8px !important;
+            margin: 2px 0 !important;
+            height: 42px !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 12px !important;
+            color: var(--zg-nav, #34425A) !important;
+            font-weight: 500 !important;
+            font-size: 13.5px !important;
+            transition: all 0.15s ease !important;
+            box-shadow: none !important;
+
+            .icon {
+                width: 24px !important;
+                height: 24px !important;
+                min-width: 24px !important;
+                border-radius: 6px !important;
+                margin-right: 10px !important;
+                background-size: contain !important;
+                background-repeat: no-repeat !important;
+                background-position: center !important;
+            }
+
+            .app_name {
+                font-size: 13.5px !important;
+                font-weight: inherit !important;
+                color: inherit !important;
+            }
+
+            &:hover {
+                background-color: #F4F6F8 !important;
+                color: var(--zg-ink, #16202E) !important;
+            }
+
+            &.selected {
+                background-color: var(--zg-mint, #E4F1EF) !important;
+                color: var(--zg-pri, #0F6B63) !important;
+                font-weight: 600 !important;
+                box-shadow: none !important;
+                border-left: 3px solid var(--zg-pri, #0F6B63) !important;
+            }
+        }
+    }
+
+    .app_settings_block {
+        .settingSearchHeader .icon {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 8px !important;
+            object-fit: contain !important;
+            margin-right: 10px !important;
+        }
+    }
+}

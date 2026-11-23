@@ -1,0 +1,543 @@
+// ============================================================================
+// Easorar by Jetsoft - Modern List & Table Views Theme
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. Top-Level Standalone List View Container & Table Card
+// ----------------------------------------------------------------------------
+.o_action_manager > .o_action > .o_content,
+.o_list_view:not(.o_form_view .o_list_view):not(.o_field_x2many .o_list_view),
+.o_action_manager > .o_action > .o_content > .o_list_view {
+    background-color: var(--zg-bg) !important;
+
+    .o_list_renderer:not(.o_form_view .o_list_renderer):not(.o_field_x2many .o_list_renderer) {
+        background-color: var(--zg-bg) !important;
+        padding: 20px 24px !important;
+        box-sizing: border-box !important;
+
+        // Clean white card wrapper around standalone tables
+        > .o_list_table {
+            background-color: #ffffff !important;
+            border-radius: var(--zg-radius-md, 14px) !important; // 14px
+            border: 1px solid var(--zg-line) !important;
+            box-shadow: var(--zg-card-shadow) !important;
+            overflow: hidden !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            table-layout: fixed !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 2. Embedded Lists Inside Form Views (One2Many, Invoice Lines, Order Lines)
+// ----------------------------------------------------------------------------
+.o_form_view .o_list_renderer,
+.o_field_x2many .o_list_renderer,
+.o_notebook .o_list_renderer {
+    background-color: transparent !important;
+    padding: 0 !important;
+    margin: 8px 0 !important;
+    box-shadow: none !important;
+    overflow-x: hidden !important; // Task 6: Remove horizontal scrollbar
+    width: 100% !important;
+    max-width: 100% !important;
+
+    .o_list_table {
+        background-color: #ffffff !important;
+        border: 1px solid var(--zg-line) !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        border-collapse: collapse !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important; // Task 6: Fixed table layout to fit sheet exactly
+
+        thead tr th {
+            background-color: #F8FAFC !important;
+            padding: 8px 10px !important;
+            font-size: 11.5px !important;
+            border-bottom: 1px solid var(--zg-line) !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        tbody tr.o_data_row td {
+            padding: 8px 10px !important;
+            font-size: 13px !important;
+            border-bottom: 1px solid #F1F4F8 !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        tfoot tr td {
+            padding: 8px 10px !important;
+            font-size: 12.5px !important;
+        }
+
+        // Drag handle inside the first column (Task 6)
+        th.o_handle_cell,
+        td.o_handle_cell {
+            width: 30px !important;
+            min-width: 30px !important;
+            max-width: 30px !important;
+            padding: 0 4px !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+
+        // Optional columns toggle inside table edge (Task 6)
+        th.o_list_actions_header,
+        td.o_list_record_remove {
+            width: 34px !important;
+            min-width: 34px !important;
+            max-width: 34px !important;
+            padding: 0 4px !important;
+            text-align: center !important;
+            position: sticky !important;
+            right: 0 !important;
+            background-color: #F8FAFC !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 3. Shared Table Headers & Columns (thead)
+// ----------------------------------------------------------------------------
+.o_list_table {
+    thead {
+        background-color: #F8FAFC !important;
+        border-bottom: 1.5px solid var(--zg-line) !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 5 !important;
+
+        tr {
+            border-bottom: 1.5px solid var(--zg-line) !important;
+
+            th {
+                background-color: #F8FAFC !important;
+                color: var(--zg-mut) !important;
+                font-family: var(--zg-font-family) !important;
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.05em !important;
+                padding: 12px 16px;
+                border-top: none !important;
+                border-bottom: 1.5px solid var(--zg-line) !important;
+                vertical-align: middle !important;
+                transition: color 0.15s ease, background-color 0.15s ease;
+
+                &.o_list_record_selector {
+                    width: 48px !important;
+                    min-width: 48px !important;
+                    max-width: 48px !important;
+                    padding: 0 0 0 14px !important;
+                    text-align: left !important;
+                    vertical-align: middle !important;
+                }
+
+                &.o_column_sortable {
+                    cursor: pointer !important;
+
+                    &:hover {
+                        color: var(--zg-pri) !important;
+                        background-color: #F1F5F9 !important;
+                    }
+
+                    &.table-active {
+                        color: var(--zg-pri) !important;
+                        font-weight: 700 !important;
+                        background-color: #EEF4F3 !important;
+
+                        .o_list_sortable_icon {
+                            color: var(--zg-pri) !important;
+                        }
+                    }
+
+                    .o_list_sortable_icon {
+                        color: var(--zg-mut) !important;
+                        font-size: 11px !important;
+                        margin-left: 6px !important;
+                    }
+                }
+
+                // Right-aligned header for numeric columns
+                &.o_list_number_th,
+                .o_list_number_th {
+                    text-align: right !important;
+                }
+
+                // Handle column
+                &.o_handle_cell {
+                    width: 30px !important;
+                    min-width: 30px !important;
+                    max-width: 30px !important;
+                    padding: 0 4px !important;
+                    text-align: center !important;
+                }
+
+                // Optional columns gear header
+                &.o_list_actions_header {
+                    width: 36px !important;
+                    min-width: 36px !important;
+                    max-width: 36px !important;
+                    padding: 6px 4px !important;
+                    text-align: center !important;
+                    background-color: #F8FAFC !important;
+
+                    .o_optional_columns_dropdown_toggle {
+                        color: var(--zg-mut) !important;
+                        font-size: 14px !important;
+                        padding: 6px !important;
+                        border-radius: 6px !important;
+                        transition: all 0.15s ease;
+
+                        &:hover {
+                            color: var(--zg-pri) !important;
+                            background-color: var(--zg-mint) !important;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Table Rows & Body (tbody)
+    // ------------------------------------------------------------------------
+    tbody {
+        tr.o_data_row {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #EDF0F4 !important;
+            transition: background-color 0.12s ease-in-out !important;
+
+            &:last-child {
+                border-bottom: none !important;
+
+                td:first-child {
+                    border-bottom-left-radius: var(--zg-radius-md) !important;
+                }
+                td:last-child {
+                    border-bottom-right-radius: var(--zg-radius-md) !important;
+                }
+            }
+
+            // Hover state: subtle soft mint tint
+            &:hover {
+                background-color: #F4F9F8 !important;
+
+                td {
+                    background-color: #F4F9F8 !important;
+                }
+            }
+
+            // Selected row state
+            &.o_data_row_selected {
+                background-color: #EDF7F5 !important;
+
+                td {
+                    background-color: #EDF7F5 !important;
+                }
+
+                td:first-child {
+                    box-shadow: inset 4px 0 0 var(--zg-pri) !important;
+                }
+            }
+
+            // Cells
+            td {
+                padding: 12px 16px;
+                vertical-align: middle !important;
+                font-family: var(--zg-font-family) !important;
+                font-size: 13.5px !important;
+                color: var(--zg-ink) !important;
+                border-top: none !important;
+                border-bottom: 1px solid #EDF0F4 !important;
+
+                &.o_list_record_selector {
+                    width: 48px !important;
+                    min-width: 48px !important;
+                    max-width: 48px !important;
+                    padding: 0 0 0 14px !important;
+                    text-align: left !important;
+                    vertical-align: middle !important;
+                }
+
+                &.o_data_cell {
+                    font-weight: 400;
+
+                    &[name="name"],
+                    &[name="display_name"],
+                    &[name="partner_id"] {
+                        font-weight: 500 !important;
+                        color: var(--zg-ink) !important;
+                    }
+
+                    &.o_list_number {
+                        text-align: right !important;
+                        font-variant-numeric: tabular-nums !important;
+                        font-weight: 500 !important;
+                    }
+                }
+
+                // Delete button in editable rows
+                &.o_list_record_remove button {
+                    color: var(--zg-mut) !important;
+                    font-size: 13px !important;
+                    padding: 4px 6px !important;
+                    border-radius: 6px !important;
+                    transition: all 0.15s ease;
+
+                    &:hover {
+                        color: var(--zg-red) !important;
+                        background-color: #FDF2F1 !important;
+                    }
+                }
+            }
+        }
+
+        // Group headers
+        tr.o_group_header {
+            background-color: #F4F6F9 !important;
+            font-weight: 600 !important;
+            color: var(--zg-ink) !important;
+            border-bottom: 1px solid var(--zg-line) !important;
+
+            th, td {
+                padding: 10px 16px !important;
+                font-size: 13px !important;
+                background-color: #F4F6F9 !important;
+            }
+
+            .o_group_caret {
+                color: var(--zg-pri) !important;
+                font-size: 12px !important;
+                margin-right: 8px !important;
+            }
+
+            .o_group_count {
+                color: var(--zg-mut) !important;
+                font-size: 12px !important;
+                font-weight: 500 !important;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. Totals & Footer (tfoot)
+    // ------------------------------------------------------------------------
+    tfoot {
+        background-color: #F8FAFC !important;
+        border-top: 2px solid var(--zg-line) !important;
+
+        &:not(:has(span, button, input)) {
+            display: none !important;
+        }
+
+        tr td {
+            padding: 12px 16px;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            color: var(--zg-ink) !important;
+            background-color: #F8FAFC !important;
+            border-top: 2px solid var(--zg-line) !important;
+
+            &.o_list_number {
+                text-align: right !important;
+                font-variant-numeric: tabular-nums !important;
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 6. Checkbox Styling Across Lists
+// ----------------------------------------------------------------------------
+.o_list_record_selector {
+    .o-checkbox,
+    .form-check {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        min-height: 18px !important;
+
+        .form-check-label {
+            display: none !important;
+        }
+    }
+}
+
+.o_list_view .form-check-input,
+.o_list_table .form-check-input,
+.o_list_record_selector input[type="checkbox"],
+.o_list_record_selector .form-check-input {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    border-radius: 5px !important;
+    border: 1.5px solid var(--zg-chk-border, #C3CBD6) !important;
+    background-color: #ffffff !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    box-shadow: none !important;
+    transition: all 0.12s ease-in-out !important;
+
+    &:hover {
+        border-color: var(--zg-pri) !important;
+    }
+
+    &:focus {
+        border-color: var(--zg-pri) !important;
+        box-shadow: 0 0 0 2px rgba(15, 107, 99, 0.20) !important;
+        outline: none !important;
+    }
+
+    &:checked {
+        background-color: var(--zg-pri) !important;
+        border-color: var(--zg-pri) !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M5 10l3 3 7-7'/%3e%3c/svg%3e") !important;
+    }
+
+    &:indeterminate {
+        background-color: var(--zg-pri) !important;
+        border-color: var(--zg-pri) !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/%3e%3c/svg%3e") !important;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 7. Badges, Tags & Status Pills in Lists
+// ----------------------------------------------------------------------------
+.o_list_view,
+.o_list_table {
+    .badge,
+    .o_tag,
+    .o_field_badge,
+    .rounded-pill {
+        border-radius: 20px !important;
+        font-family: var(--zg-font-family) !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        padding: 4px 10px !important;
+        letter-spacing: 0.02em !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        box-shadow: none !important;
+
+        // Default neutral badge
+        &.bg-light,
+        &.bg-200,
+        &.text-bg-light,
+        &.text-bg-200 {
+            background-color: #EDF0F4 !important;
+            color: var(--zg-mut) !important;
+            border: 1px solid #DFE3E8 !important;
+        }
+
+        // Primary badge
+        &.bg-primary,
+        &.text-bg-primary {
+            background-color: var(--zg-mint) !important;
+            color: var(--zg-pri) !important;
+            border: 1px solid #CCE5E1 !important;
+        }
+
+        // Success badge
+        &.bg-success,
+        &.text-bg-success {
+            background-color: #E6F8F0 !important;
+            color: #107E54 !important;
+            border: 1px solid #B8EBD4 !important;
+        }
+
+        // Warning badge
+        &.bg-warning,
+        &.text-bg-warning {
+            background-color: var(--zg-warn-bg) !important;
+            color: var(--zg-warn-text) !important;
+            border: 1px solid var(--zg-warn-line) !important;
+        }
+
+        // Danger badge
+        &.bg-danger,
+        &.text-bg-danger {
+            background-color: #FDF2F1 !important;
+            color: var(--zg-red) !important;
+            border: 1px solid #F8D3D0 !important;
+        }
+
+        // Info badge
+        &.bg-info,
+        &.text-bg-info {
+            background-color: #EBF5FB !important;
+            color: #1A699B !important;
+            border: 1px solid #CFE5F5 !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 8. Avatar Icons in Table Rows
+// ----------------------------------------------------------------------------
+.o_list_table {
+    .o_field_many2one_avatar,
+    .o_m2o_avatar {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+
+        img,
+        .o_avatar {
+            border-radius: 6px !important;
+            box-shadow: 0 1px 2px rgba(22, 32, 46, 0.08) !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 9. Pivot Table Views & Horizontal Scrolling
+// ----------------------------------------------------------------------------
+.o_pivot_view,
+.o_view_controller:has(.o_pivot) {
+    div.o_pivot {
+        overflow-x: auto !important;
+        max-width: 100% !important;
+        scrollbar-width: thin !important;
+        scrollbar-color: rgba(148, 163, 184, 0.4) transparent !important;
+
+        &::-webkit-scrollbar {
+            height: 8px !important;
+        }
+        &::-webkit-scrollbar-track {
+            background: #F1F5F9 !important;
+            border-radius: 4px !important;
+        }
+        &::-webkit-scrollbar-thumb {
+            background-color: rgba(148, 163, 184, 0.4) !important;
+            border-radius: 4px !important;
+        }
+        &::-webkit-scrollbar-thumb:hover {
+            background-color: var(--zg-pri) !important;
+        }
+
+        > table {
+            margin-bottom: 14px !important;
+        }
+    }
+}

@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*$py.class
+*.dump
+*.sql
+*.tar.gz
+*.zip
+.vscode/
+.idea/
+volumes/
+backups/
+
+# Scratch / generated output, not source
+previews/
+redesign/
+tmp/

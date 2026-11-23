@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_saas_server_manager,saas.server.manager,model_saas_server,base.group_system,1,1,1,1
+access_saas_plan_manager,saas.plan.manager,model_saas_plan,base.group_system,1,1,1,1
+access_saas_tenant_manager,saas.tenant.manager,model_saas_tenant,base.group_system,1,1,1,1
+access_saas_contract_manager,saas.contract.manager,model_saas_contract,base.group_system,1,1,1,1
+access_saas_job_manager,saas.job.manager,model_saas_job,base.group_system,1,1,1,1
+access_saas_tenant_portal,saas.tenant.portal,model_saas_tenant,base.group_portal,1,0,0,0
+access_saas_contract_portal,saas.contract.portal,model_saas_contract,base.group_portal,1,0,0,0

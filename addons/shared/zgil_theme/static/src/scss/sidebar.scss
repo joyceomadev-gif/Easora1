@@ -1,0 +1,878 @@
+/* ============================================================================
+   Easorar by Jetsoft / ZGIL Theme - Sidebar (Specification Component 1)
+   - Width: 248px, full height, white, 1px right border #E3E6EB
+   - Top: 76px high, 36px mint tile with grid icon + app name (16/700)
+   - Sections: 42px items, radius 10px, 14/500, nav color (#34425A).
+               Active = mint bg (#E4F1EF), teal text (#0F6B63), 600.
+   - Bottom systray: pinned under 1px divider:
+       1. Messages (icon, label, teal count pill "7" at far right)
+       2. Activities (icon, label)
+       3. Company name "Taghini Foods Limited" bordered pill (radius 10) + chevron
+       4. User (32px mint circle avatar + Administrator 600)
+   ============================================================================ */
+
+body.o_web_client:not(.zg-home-active),
+body:not(.zg-home-active) {
+    display: flex !important;
+    flex-direction: row !important;
+    height: 100vh !important;
+    width: 100vw !important;
+    overflow: hidden !important;
+    font-family: var(--zg-font-family) !important;
+
+    // ------------------------------------------------------------------------
+    // 1. Sidebar Container (248px wide, full height, 1px right border)
+    // ------------------------------------------------------------------------
+    > header.o_navbar,
+    header.o_navbar {
+        width: 248px !important;
+        min-width: 248px !important;
+        max-width: 248px !important;
+        height: 100vh !important;
+        flex: 0 0 248px !important;
+        background-color: #ffffff !important;
+        border-right: 1px solid var(--zg-line) !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+        z-index: 100 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: relative !important;
+
+        .o_main_navbar {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 100vh !important;
+            max-height: 100vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 0 !important;
+            background-color: #ffffff !important;
+            border: none !important;
+            box-shadow: none !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+
+            // In Odoo, top bar elements are .o_navbar_apps_menu and .o_menu_brand
+            .o_navbar_apps_menu,
+            .zg-navbar-apps-menu {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                height: auto !important;
+                min-height: auto !important;
+                max-height: none !important;
+                padding: 14px 14px 10px 14px !important;
+                margin: 0 !important;
+                border-bottom: 1px solid var(--zg-line, #E3E6EB) !important;
+                background: transparent !important;
+                box-sizing: border-box !important;
+
+                // 1. Top-Left Dedicated Home Menu Button
+                .zg-nav-home-btn {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    gap: 10px !important;
+                    height: 38px !important;
+                    min-height: 38px !important;
+                    padding: 0 12px !important;
+                    margin: 0 0 10px 0 !important;
+                    border: 1px solid var(--zg-line, #E3E6EB) !important;
+                    border-radius: 8px !important;
+                    background-color: var(--zg-bg, #F4F5F7) !important;
+                    color: var(--zg-pri, #0F6B63) !important;
+                    font-size: 13.5px !important;
+                    font-weight: 600 !important;
+                    box-shadow: none !important;
+                    cursor: pointer !important;
+                    text-decoration: none !important;
+                    width: 100% !important;
+                    transition: all 0.15s ease !important;
+                    box-sizing: border-box !important;
+
+                    &:hover {
+                        background-color: var(--zg-mint, #E4F1EF) !important;
+                        border-color: var(--zg-pri, #0F6B63) !important;
+                        color: var(--zg-pri, #0F6B63) !important;
+                    }
+
+                    .zg-nav-home-icon {
+                        display: inline-flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        width: 20px !important;
+                        height: 20px !important;
+                        flex-shrink: 0 !important;
+
+                        svg {
+                            width: 18px !important;
+                            height: 18px !important;
+                            stroke: var(--zg-pri, #0F6B63) !important;
+                            stroke-width: 1.8 !important;
+                            stroke-linecap: round !important;
+                            stroke-linejoin: round !important;
+                            fill: none !important;
+                        }
+                    }
+
+                    .zg-nav-home-text {
+                        display: inline-block !important;
+                        font-size: 13.5px !important;
+                        font-weight: 600 !important;
+                        color: var(--zg-pri, #0F6B63) !important;
+                        letter-spacing: -0.01em !important;
+                        flex-grow: 1 !important;
+                        text-align: left !important;
+                    }
+
+                    .zg-nav-home-badge {
+                        font-size: 11px !important;
+                        font-weight: 500 !important;
+                        color: #64748B !important;
+                        background: #ffffff !important;
+                        padding: 1px 6px !important;
+                        border-radius: 4px !important;
+                        border: 1px solid #E2E8F0 !important;
+                        line-height: 1.2 !important;
+                    }
+                }
+
+                // 2. Active App Header (36px mint tile + App Name)
+                .zg-active-app-header {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    gap: 12px !important;
+                    height: 42px !important;
+                    padding: 2px 4px !important;
+                    margin: 0 !important;
+                    width: 100% !important;
+                    cursor: pointer !important;
+                    border-radius: 8px !important;
+                    transition: background-color 0.15s ease !important;
+                    box-sizing: border-box !important;
+
+                    &:hover {
+                        background-color: #F8FAFC !important;
+                    }
+
+                    .zg-active-app-tile {
+                        width: 36px !important;
+                        height: 36px !important;
+                        min-width: 36px !important;
+                        min-height: 36px !important;
+                        border-radius: 8px !important;
+                        background-color: var(--zg-mint, #E4F1EF) !important;
+                        display: inline-flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        flex-shrink: 0 !important;
+
+                        svg {
+                            width: 20px !important;
+                            height: 20px !important;
+                            stroke: var(--zg-pri, #0F6B63) !important;
+                            stroke-width: 1.8 !important;
+                            stroke-linecap: round !important;
+                            stroke-linejoin: round !important;
+                            fill: none !important;
+                        }
+
+                        img {
+                            width: 20px !important;
+                            height: 20px !important;
+                            object-fit: contain !important;
+                        }
+                    }
+
+                    .zg-active-app-name {
+                        font-size: 16px !important;
+                        font-weight: 700 !important;
+                        color: var(--zg-ink, #16202E) !important;
+                        letter-spacing: -0.01em !important;
+                        white-space: nowrap !important;
+                        overflow: hidden !important;
+                        text-overflow: ellipsis !important;
+                    }
+                }
+            }
+
+            // Hide core .o_menu_brand since we display .zg-active-app-name in .zg-active-app-header
+            .o_menu_brand {
+                display: none !important;
+            }
+
+            .o_navbar_breadcrumbs {
+                display: none !important;
+            }
+
+            // ----------------------------------------------------------------
+            // Active App Sections (Vertical List, 42px items, radius 10, 14/500)
+            // ----------------------------------------------------------------
+            .o_menu_sections {
+                flex: 1 1 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                width: 100% !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                gap: 4px !important;
+                padding: 4px 12px 12px 12px !important;
+                margin: 0 !important;
+                border: none !important;
+                box-sizing: border-box !important;
+
+                .o_nav_entry,
+                .dropdown-toggle,
+                button.dropdown-toggle,
+                a.dropdown-item,
+                a.o_menu_entry_lvl_1,
+                a.o_menu_entry_lvl_2 {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    width: 100% !important;
+                    height: 42px !important;
+                    min-height: 42px !important;
+                    max-height: 42px !important;
+                    padding: 0 12px !important;
+                    border-radius: 10px !important;
+                    font-size: 14px !important;
+                    font-weight: 500 !important;
+                    font-family: var(--zg-font-family) !important;
+                    color: var(--zg-nav) !important;
+                    background: transparent !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                    text-decoration: none !important;
+                    text-align: left !important;
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    transition: background-color 0.15s ease, color 0.15s ease !important;
+                    box-sizing: border-box !important;
+
+                    // Remove pseudo icons for clean typography matching spec
+                    &::before {
+                        display: none !important;
+                        content: none !important;
+                    }
+
+                    &::after {
+                        display: none !important;
+                        content: none !important;
+                    }
+
+                    span {
+                        color: inherit !important;
+                        font-weight: inherit !important;
+                        font-size: inherit !important;
+                    }
+
+                    &:hover, &:focus {
+                        background-color: #F4F6F8 !important;
+                        color: var(--zg-ink) !important;
+                    }
+
+                    // Active Section = mint bg (#E4F1EF), teal text (#0F6B63), 600 weight
+                    &.active,
+                    &.show,
+                    &[aria-expanded="true"],
+                    &:active {
+                        background-color: var(--zg-mint) !important;
+                        color: var(--zg-pri) !important;
+                        font-weight: 600 !important;
+                        border: none !important;
+
+                        span {
+                            color: var(--zg-pri) !important;
+                            font-weight: 600 !important;
+                        }
+                    }
+                }
+
+                .o_menu_sections_more {
+                    display: none !important;
+                }
+            }
+
+            // ----------------------------------------------------------------
+            // Bottom Systray: Pinned under 1px divider #E3E6EB
+            // ----------------------------------------------------------------
+            .o_menu_systray {
+                flex: 0 0 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 6px !important;
+                padding: 12px !important;
+                border-top: 1px solid var(--zg-line) !important;
+                width: 100% !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                box-sizing: border-box !important;
+
+                // Hide empty spacer/index nodes
+                > div:empty,
+                > div[data-index] {
+                    display: none !important;
+                }
+
+                .o_mobile_menu_toggle,
+                div:has(.o_mobile_menu_toggle),
+                .o_burger_menu_avatar {
+                    display: none !important;
+                }
+
+                > div,
+                > button {
+                    width: 100% !important;
+                    display: flex !important;
+                    align-items: center !important;
+                }
+
+                // General row button styles
+                .btn, button, .dropdown-toggle, .o_nav_entry {
+                    display: flex !important;
+                    align-items: center !important;
+                    width: 100% !important;
+                    height: 38px !important;
+                    min-height: 38px !important;
+                    padding: 0 10px !important;
+                    border-radius: 10px !important;
+                    color: var(--zg-nav) !important;
+                    background: transparent !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                    font-family: var(--zg-font-family) !important;
+                    font-size: 14px !important;
+                    font-weight: 500 !important;
+                    text-decoration: none !important;
+                    gap: 12px !important;
+                    transition: background-color 0.15s ease, color 0.15s ease !important;
+                    box-sizing: border-box !important;
+
+                    &:hover, &:focus {
+                        background-color: #F4F6F8 !important;
+                        color: var(--zg-ink) !important;
+
+                        i {
+                            color: var(--zg-ink) !important;
+                            background-color: var(--zg-ink) !important;
+                        }
+                    }
+
+                    i {
+                        font-size: 16px !important;
+                        color: var(--zg-mut) !important;
+                        width: 18px !important;
+                        text-align: center !important;
+                        flex-shrink: 0 !important;
+                    }
+                }
+
+                // 1. Messages Row (Icon + Label + Teal Count Pill "7" at far right)
+                .o-mail-DiscussSystray-class,
+                div:has(.fa-comments) {
+                    order: 1 !important;
+                    width: 100% !important;
+
+                    button {
+                        width: 100% !important;
+                        justify-content: flex-start !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        gap: 12px !important;
+                        height: 38px !important;
+                        padding: 0 10px !important;
+                        border-radius: 10px !important;
+                        color: var(--zg-nav) !important;
+
+                        &::after {
+                            content: "Messages" !important;
+                            display: inline-block !important;
+                            font-size: 14px !important;
+                            font-weight: 500 !important;
+                            color: var(--zg-nav) !important;
+                        }
+
+                        i.fa,
+                        i.fa-comments {
+                            width: 18px !important;
+                            height: 18px !important;
+                            min-width: 18px !important;
+                            min-height: 18px !important;
+                            display: inline-block !important;
+                            flex-shrink: 0 !important;
+                            margin: 0 !important;
+                            background-color: var(--zg-mut) !important;
+                            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E") no-repeat center / contain !important;
+                            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E") no-repeat center / contain !important;
+
+                            &::before {
+                                display: none !important;
+                                content: "" !important;
+                            }
+                        }
+
+                        .badge {
+                            margin-left: auto !important;
+                            order: 3 !important;
+                            background-color: var(--zg-pri) !important;
+                            color: #ffffff !important;
+                            font-size: 12px !important;
+                            font-weight: 600 !important;
+                            line-height: 16px !important;
+                            padding: 1px 7px !important;
+                            border-radius: 99px !important;
+                            transform: none !important;
+                        }
+                    }
+                }
+
+                // 2. Activities Row (Icon + Label)
+                > button:has(.fa-clock-o),
+                button:has(.fa-clock-o),
+                div:has(.fa-clock-o),
+                div:has(.fa-clock-o) button,
+                .o-mail-ActivityMenu,
+                button[aria-label="Activities"] {
+                    order: 2 !important;
+                    width: 100% !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    height: 38px !important;
+                    padding: 0 10px !important;
+                    border-radius: 10px !important;
+                    gap: 12px !important;
+                    color: var(--zg-nav) !important;
+
+                    &::after {
+                        content: "Activities" !important;
+                        display: inline-block !important;
+                        font-size: 14px !important;
+                        font-weight: 500 !important;
+                        color: var(--zg-nav) !important;
+                    }
+
+                    i.fa,
+                    i.fa-clock-o {
+                        width: 18px !important;
+                        height: 18px !important;
+                        min-width: 18px !important;
+                        min-height: 18px !important;
+                        display: inline-block !important;
+                        flex-shrink: 0 !important;
+                        margin: 0 !important;
+                        background-color: var(--zg-mut) !important;
+                        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") no-repeat center / contain !important;
+                        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") no-repeat center / contain !important;
+
+                        &::before {
+                            display: none !important;
+                            content: "" !important;
+                        }
+                    }
+                }
+
+                // 3. Company Switcher (Bordered pill, radius 10, chevron right)
+                .o_switch_company_menu {
+                    order: 3 !important;
+                    width: 100% !important;
+                    margin-top: 4px !important;
+
+                    button {
+                        width: 100% !important;
+                        height: 38px !important;
+                        padding: 0 12px !important;
+                        border-radius: 10px !important;
+                        border: 1px solid var(--zg-line) !important;
+                        background: #ffffff !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: space-between !important;
+                        box-shadow: none !important;
+
+                        i.fa-building {
+                            display: none !important;
+                        }
+
+                        span.oe_topbar_name {
+                            font-size: 13px !important;
+                            font-weight: 500 !important;
+                            color: var(--zg-ink) !important;
+                            white-space: nowrap !important;
+                            overflow: hidden !important;
+                            text-overflow: ellipsis !important;
+                            max-width: 180px !important;
+                        }
+
+                        &::after {
+                            display: inline-block !important;
+                            width: 0;
+                            height: 0;
+                            margin-left: auto !important;
+                            vertical-align: 0.255em;
+                            content: "" !important;
+                            border-top: 0.3em solid var(--zg-mut) !important;
+                            border-right: 0.3em solid transparent !important;
+                            border-bottom: 0 !important;
+                            border-left: 0.3em solid transparent !important;
+                        }
+
+                        &:hover {
+                            border-color: #ccd2db !important;
+                            background-color: #FAFBFC !important;
+                        }
+                    }
+                }
+
+                // 4. User Profile (32px mint circle with initial + Name 600)
+                .o_user_menu {
+                    order: 4 !important;
+                    width: 100% !important;
+                    margin-top: 2px !important;
+
+                    .o-mail-ImStatus {
+                        display: none !important;
+                    }
+
+                    button {
+                        width: 100% !important;
+                        height: 44px !important;
+                        padding: 0 4px !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: flex-start !important;
+                        gap: 10px !important;
+                        background: transparent !important;
+                        border: none !important;
+
+                        // 32px Mint Avatar Circle
+                        .position-relative {
+                            width: 32px !important;
+                            height: 32px !important;
+                            min-width: 32px !important;
+                            min-height: 32px !important;
+                            border-radius: 50% !important;
+                            background-color: var(--zg-mint) !important;
+                            display: flex !important;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            overflow: hidden !important;
+                            position: relative !important;
+
+                            .o_user_avatar {
+                                width: 32px !important;
+                                height: 32px !important;
+                                border-radius: 50% !important;
+                                object-fit: cover !important;
+                                border: none !important;
+                            }
+                        }
+
+                        small.oe_topbar_name {
+                            display: inline-flex !important;
+                            align-items: center !important;
+                            font-size: 14px !important;
+                            font-weight: 600 !important;
+                            color: var(--zg-ink) !important;
+                            margin-left: 2px !important;
+                            white-space: nowrap !important;
+                            overflow: hidden !important;
+                            text-overflow: ellipsis !important;
+                            line-height: normal !important;
+
+                            mark {
+                                display: none !important;
+                            }
+                        }
+
+                        &:hover {
+                            background-color: #F4F6F8 !important;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Main Content / Action Manager Area (Responsive to 248px sidebar)
+    // ------------------------------------------------------------------------
+    > .o_action_manager {
+        flex: 1 1 auto !important;
+        height: 100vh !important;
+        width: calc(100vw - 248px) !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        background-color: var(--zg-bg) !important;
+
+        .o_view_controller,
+        .o_form_view_container,
+        .o_form_view {
+            overflow: visible !important;
+        }
+
+        .o_content {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+
+            &:has(.o_pivot),
+            &:has(.o_pivot_view),
+            &:has(.o_graph_view) {
+                overflow-x: auto !important;
+            }
+        }
+    }
+}
+
+// When on ZGIL Home screen
+body.zg-home-active.o_web_client,
+body.zg-home-active {
+    display: flex !important;
+    flex-direction: column !important;
+
+    header.o_navbar {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: 48px !important;
+        flex: 0 0 48px !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--zg-line) !important;
+
+        .o_main_navbar {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            height: 48px !important;
+            width: 100% !important;
+            padding: 0 16px !important;
+        }
+    }
+
+    > .o_action_manager {
+        width: 100% !important;
+        height: calc(100vh - 48px) !important;
+        flex: 1 1 auto !important;
+        overflow-y: auto !important;
+    }
+}
+
+// Dropdown Menus floating styling
+.zg-sidebar-submenu,
+.dropdown-menu,
+.o-dropdown--menu {
+    background: #ffffff !important;
+    border: 1px solid var(--zg-line) !important;
+    border-radius: var(--zg-radius-md) !important;
+    box-shadow: 0 10px 30px rgba(22, 32, 46, 0.12) !important;
+    padding: 6px !important;
+    min-width: 190px !important;
+    margin-left: 6px !important;
+    z-index: 1050 !important;
+
+    .dropdown-item {
+        border-radius: var(--zg-radius-sm) !important;
+        padding: 8px 14px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        color: var(--zg-ink) !important;
+        text-transform: capitalize !important;
+
+        &:hover, &:focus {
+            background-color: var(--zg-mint) !important;
+            color: var(--zg-pri) !important;
+            font-weight: 600 !important;
+        }
+    }
+
+    .dropdown-header {
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        color: var(--zg-mut) !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        padding: 8px 14px 4px 14px !important;
+    }
+
+    .dropdown-divider {
+        border-color: var(--zg-line) !important;
+        margin: 4px 0 !important;
+    }
+}
+
+// ============================================================================
+// 7. Systray Popovers (Discuss / Messages & Activities)
+// ============================================================================
+.o-mail-DiscussSystray.dropdown-menu,
+.o_popover.o-mail-DiscussSystray,
+.o-mail-ActivityMenu .dropdown-menu,
+.dropdown-menu:has(.o-mail-ActivityGroup) {
+    min-width: 480px !important;
+    width: 490px !important;
+    max-width: 90vw !important;
+    border-radius: var(--zg-radius-md, 14px) !important;
+    border: 1px solid var(--zg-line, #E3E6EB) !important;
+    box-shadow: 0 10px 30px rgba(22, 32, 46, 0.12) !important;
+    background-color: #ffffff !important;
+    padding: 8px !important;
+    overflow-x: hidden !important;
+
+    .o-mail-MessagingMenu {
+        overflow-x: hidden !important;
+    }
+
+    // Top Header & Filter Tabs
+    .o-mail-MessagingMenu-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 6px 8px 10px 8px !important;
+        border-bottom: 1px solid var(--zg-line, #E3E6EB) !important;
+        margin-bottom: 6px !important;
+        gap: 6px !important;
+
+        .o-mail-MessagingMenu-headerFilter {
+            font-family: var(--zg-font-family) !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            color: var(--zg-mut, #55627A) !important;
+            padding: 5px 12px !important;
+            border-radius: 8px !important;
+            border: 1px solid transparent !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+            margin: 0 !important;
+
+            &:hover {
+                color: var(--zg-ink, #16202E) !important;
+                background-color: var(--zg-bg, #F4F5F7) !important;
+            }
+
+            &.o-active {
+                background-color: var(--zg-mint, #E4F1EF) !important;
+                color: var(--zg-pri, #0F6B63) !important;
+                border-color: var(--zg-pill-mint-border, #BFDCD8) !important;
+                font-weight: 600 !important;
+                box-shadow: none !important;
+            }
+        }
+
+        button:not(.o-mail-MessagingMenu-headerFilter) {
+            font-family: var(--zg-font-family) !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: var(--zg-pri, #0F6B63) !important;
+            text-decoration: none !important;
+            padding: 5px 10px !important;
+            border-radius: 8px !important;
+            white-space: nowrap !important;
+            transition: background-color 0.15s ease !important;
+            margin: 0 !important;
+
+            &:hover {
+                background-color: var(--zg-mint, #E4F1EF) !important;
+            }
+        }
+    }
+
+    // Scrollable List Container
+    .o-mail-MessagingMenu-list,
+    .o-mail-ActivityMenu-list {
+        padding: 2px 0 !important;
+        max-height: 440px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+
+        &::-webkit-scrollbar {
+            width: 6px !important;
+        }
+        &::-webkit-scrollbar-track {
+            background: transparent !important;
+        }
+        &::-webkit-scrollbar-thumb {
+            background-color: var(--zg-scroller, #D5DAE2) !important;
+            border-radius: 10px !important;
+        }
+    }
+
+    // Notification / Message Items
+    .o-mail-NotificationItem,
+    .o-mail-ActivityGroup {
+        border-radius: 10px !important;
+        padding: 10px 12px !important;
+        margin: 2px 4px !important;
+        border: none !important;
+        background: transparent !important;
+        overflow-x: hidden !important;
+        transition: background-color 0.15s ease !important;
+
+        &:hover,
+        &.active,
+        &:focus {
+            background-color: var(--zg-bg, #F4F5F7) !important;
+        }
+    }
+
+    // Typography
+    .o-mail-NotificationItem-name,
+    .o-mail-ActivityGroup-name {
+        font-family: var(--zg-font-family) !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        color: var(--zg-ink, #16202E) !important;
+    }
+
+    .o-mail-NotificationItem-text {
+        font-family: var(--zg-font-family) !important;
+        font-size: 12.5px !important;
+        color: var(--zg-mut, #55627A) !important;
+        line-height: 1.4 !important;
+    }
+
+    .o-mail-NotificationItem-line .small,
+    .o-mail-NotificationItem-line time {
+        font-family: var(--zg-font-family) !important;
+        font-size: 11.5px !important;
+        color: var(--zg-placeholder, #9AA5B8) !important;
+        font-weight: 500 !important;
+    }
+
+    // Counter badge & discuss pills
+    .o-mail-NotificationItem-counter,
+    .o-discuss-badge {
+        background-color: var(--zg-pri, #0F6B63) !important;
+        color: #ffffff !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        border-radius: 99px !important;
+        padding: 2px 6px !important;
+        min-width: 18px !important;
+        height: 18px !important;
+        box-shadow: none !important;
+    }
+
+    // Action buttons inside items (e.g. Install / Enable)
+    .o-mail-NotificationItem a.btn-primary {
+        background-color: var(--zg-pri, #0F6B63) !important;
+        border-color: var(--zg-pri, #0F6B63) !important;
+        color: #ffffff !important;
+        border-radius: 6px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        padding: 2px 8px !important;
+
+        &:hover {
+            background-color: var(--zg-pri-hover, #0c5750) !important;
+        }
+    }
+
+    // Avatars
+    .o_avatar {
+        border-radius: 8px !important;
+    }
+}

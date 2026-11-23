@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Local Host Server (Fix H1) -->
+        <record id="saas_server_default_local" model="saas.server">
+            <field name="name">Primary Local Docker Host</field>
+            <field name="agent_url">http://saas-agent:8000</field>
+            <field name="secret">easorar_saas_secret_key_2026</field>
+            <field name="server_type">local</field>
+            <field name="max_tenants">50</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Default SaaS Plans with bundled business modules -->
+        <record id="saas_plan_poultry" model="saas.plan">
+            <field name="name">Poultry Farm Management Pro</field>
+            <field name="code">PLAN-POULTRY</field>
+            <field name="price">49.00</field>
+            <field name="recurrence">monthly</field>
+            <field name="included_users">5</field>
+            <field name="max_users">25</field>
+            <field name="trial_days">14</field>
+            <field name="template_db">odoo_template_base</field>
+            <field name="module_names">custom_module</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="saas_plan_hr" model="saas.plan">
+            <field name="name">Project Management Suite</field>
+            <field name="code">PLAN-PROJECT</field>
+            <field name="price">39.00</field>
+            <field name="recurrence">monthly</field>
+            <field name="included_users">5</field>
+            <field name="max_users">20</field>
+            <field name="trial_days">14</field>
+            <field name="template_db">odoo_template_base</field>
+            <field name="module_names">project</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="saas_plan_standard" model="saas.plan">
+            <field name="name">Standard Business ERP</field>
+            <field name="code">PLAN-STD</field>
+            <field name="price">29.00</field>
+            <field name="recurrence">monthly</field>
+            <field name="included_users">3</field>
+            <field name="max_users">10</field>
+            <field name="trial_days">7</field>
+            <field name="template_db">odoo_template_base</field>
+            <field name="module_names">zgil_theme</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

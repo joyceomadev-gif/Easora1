@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="260" height="64">
+  <!-- Easorar Mark -->
+  <rect x="6" y="7" width="50" height="50" rx="13" fill="#0F6B63"/>
+  <path d="M20 22h22L20 42h22" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="21" r="3.8" fill="#E4F1EF"/>
+  <!-- Wordmark -->
+  <text x="72" y="44" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="36" font-weight="700" fill="#0F6B63" letter-spacing="-0.02em">Easorar</text>
+</svg>

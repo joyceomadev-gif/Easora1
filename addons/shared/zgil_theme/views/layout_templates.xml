@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Global Favicon & Title Override across all Odoo web layouts -->
+    <template id="layout" inherit_id="web.layout" name="Easorar Global Layout">
+        <xpath expr="//title" position="replace">
+            <title t-esc="(title and title.replace('Odoo', 'Easorar')) or 'Easorar'"/>
+        </xpath>
+        <xpath expr="//link[contains(@rel, 'icon')]" position="replace">
+            <link type="image/svg+xml" rel="icon" href="/zgil_theme/static/src/img/zgil-mark.svg"/>
+            <link type="image/x-icon" rel="shortcut icon" href="/zgil_theme/static/src/img/favicon.ico"/>
+            <link type="image/png" sizes="32x32" rel="icon" href="/zgil_theme/static/src/img/zgil-32.png"/>
+            <link type="image/png" sizes="16x16" rel="icon" href="/zgil_theme/static/src/img/zgil-16.png"/>
+            <link rel="apple-touch-icon" href="/zgil_theme/static/src/img/zgil-192.png"/>
+        </xpath>
+    </template>
+</odoo>

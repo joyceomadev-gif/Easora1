@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_saas_server_list" model="ir.ui.view">
+        <field name="name">saas.server.list</field>
+        <field name="model">saas.server</field>
+        <field name="arch" type="xml">
+            <list string="Host Servers">
+                <field name="name"/>
+                <field name="agent_url"/>
+                <field name="server_type"/>
+                <field name="current_tenants"/>
+                <field name="max_tenants"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'online'"
+                       decoration-warning="status == 'degraded'"
+                       decoration-danger="status == 'offline'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_saas_server_form" model="ir.ui.view">
+        <field name="name">saas.server.form</field>
+        <field name="model">saas.server</field>
+        <field name="arch" type="xml">
+            <form string="Host Server">
+                <header>
+                    <button name="action_ping_agent" string="Test Connection (Ping)" type="object" class="oe_highlight"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Server Name"/>
+                        <h1><field name="name" placeholder="e.g. Primary Host 01"/></h1>
+                    </div>
+                    <group>
+                        <group string="Connection Details">
+                            <field name="agent_url"/>
+                            <field name="secret" password="True"/>
+                            <field name="server_type"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Capacity">
+                            <field name="max_tenants"/>
+                            <field name="current_tenants"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Hosted Tenants">
+                            <field name="tenant_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="subdomain"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_saas_server" model="ir.actions.act_window">
+        <field name="name">Host Servers</field>
+        <field name="res_model">saas.server</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

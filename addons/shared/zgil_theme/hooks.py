@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+import base64
+import logging
+import os
+from odoo import tools
+
+_logger = logging.getLogger(__name__)
+
+
+def post_init_hook(env):
+    """Set ZGIL Home as the landing page for internal users, configure EasorarBot branding, and refresh menu cache."""
+    action = env.ref("zgil_theme.action_zgil_home", raise_if_not_found=False)
+    if action:
+        # Default for newly created users
+        env["ir.default"].set("res.users", "action_id", action.id)
+        # Set for existing internal users (share=False)
+        internal_users = env["res.users"].with_context(active_test=False).search([("share", "=", False)])
+        if internal_users:
+            internal_users.sudo().write({"action_id": action.id})
+
+    # Configure EasorarBot (replace OdooBot branding)
+    try:
+        partner_root = env.ref("base.partner_root", raise_if_not_found=False)
+        user_root = env.ref("base.user_root", raise_if_not_found=False)
+
+        image_path = os.path.join(os.path.dirname(__file__), "static", "src", "img", "zgil-192.png")
+        image_data = None
+        if os.path.exists(image_path):
+            with open(image_path, "rb") as f:
+                image_data = base64.b64encode(f.read())
+
+        if partner_root:
+            vals = {"name": "EasorarBot", "email": "easorarbot@example.com"}
+            if image_data:
+                vals["image_1920"] = image_data
+            partner_root.sudo().write(vals)
+
+        if user_root:
+            user_root.sudo().write({"name": "EasorarBot", "email": "easorarbot@example.com"})
+
+        # Update channels with OdooBot in name
+        if "discuss.channel" in env:
+            channels = env["discuss.channel"].sudo().search([("name", "ilike", "OdooBot")])
+            for ch in channels:
+                ch.write({"name": ch.name.replace("OdooBot", "EasorarBot")})
+
+        # Update bot onboarding messages
+        if "mail.message" in env:
+            msgs = env["mail.message"].sudo().search([("body", "ilike", "Odoo")])
+            for msg in msgs:
+                if "Odoo's" in msg.body or "OdooBot" in msg.body:
+                    new_body = (
+                        str(msg.body)
+                        .replace("Odoo's", "Easorar's")
+                        .replace("OdooBot", "EasorarBot")
+                        .replace("Odoo", "Easorar")
+                    )
+                    msg.write({"body": new_body})
+    except Exception as e:
+        _logger.warning("Could not customize EasorarBot: %s", e)
+
+    # Clear menu cache
+    try:
+        env.registry.clear_cache()
+    except Exception as e:
+        _logger.warning("Could not clear cache in post_init_hook: %s", e)
+
+
+def uninstall_hook(env):
+    """Reset menu cache upon uninstallation to restore default Odoo icons."""
+    try:
+        env.registry.clear_cache()
+    except Exception as e:
+        _logger.warning("Could not clear cache in uninstall_hook: %s", e)

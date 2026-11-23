@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Self-Service Signup Template -->
+    <template id="saas_signup_template" name="Easorar SaaS Signup">
+        <t t-call="web.layout">
+            <t t-set="title">Deploy Your Dedicated ERP — Easorar SaaS</t>
+            <div class="container py-5" style="max-width: 850px; font-family: 'Inter', sans-serif;">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold" style="color: #0F6B63;">Deploy Your Dedicated ERP Instance</h2>
+                    <p class="text-muted">Instant cloud provisioning, isolated database, and full access to business applications.</p>
+                </div>
+
+                <t t-if="errors">
+                    <div class="alert alert-danger mb-4">
+                        <ul class="mb-0">
+                            <li t-foreach="errors" t-as="err"><span t-esc="err"/></li>
+                        </ul>
+                    </div>
+                </t>
+
+                <form action="/saas/signup" method="post" class="card shadow border-0 p-4 rounded-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <!-- Step 1: Organization Details -->
+                    <h5 class="fw-bold mb-3" style="color: #0F6B63;">1. Company &amp; Contact Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Company / Organization Name</label>
+                            <input type="text" name="company_name" class="form-control form-control-lg" required="required"
+                                   placeholder="e.g. Taghini Farms Ltd" t-att-value="form_data.get('company_name', '')"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Contact Email (Admin Login)</label>
+                            <input type="email" name="contact_email" class="form-control form-control-lg" required="required"
+                                   placeholder="admin@yourcompany.com" t-att-value="form_data.get('contact_email', '')"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Admin Password</label>
+                            <input type="password" name="admin_password" class="form-control form-control-lg" required="required"
+                                   placeholder="Choose a secure password"/>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Choose Subdomain -->
+                    <h5 class="fw-bold mb-3" style="color: #0F6B63;">2. Choose Your Instance Subdomain</h5>
+                    <div class="mb-4">
+                        <div class="input-group input-group-lg">
+                            <input type="text" id="subdomain_input" name="subdomain" class="form-control" required="required"
+                                   placeholder="companyname" t-att-value="form_data.get('subdomain', '')"/>
+                            <span class="input-group-text bg-light text-muted">.localhost</span>
+                        </div>
+                        <div id="subdomain_feedback" class="form-text mt-2"></div>
+                    </div>
+
+                    <!-- Step 3: Choose Plan -->
+                    <h5 class="fw-bold mb-3" style="color: #0F6B63;">3. Select Your Subscription Plan</h5>
+                    <div class="row g-3 mb-4">
+                        <div t-foreach="plans" t-as="p" class="col-md-6">
+                            <label class="card h-100 p-3 border rounded-3 cursor-pointer shadow-sm position-relative">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold mb-0 text-dark"><span t-field="p.name"/></h6>
+                                    <input type="radio" name="plan_id" t-att-value="p.id" required="required" class="form-check-input"
+                                           t-att-checked="'checked' if p_index == 0 else None"/>
+                                </div>
+                                <div class="fs-4 fw-bold mb-2" style="color: #0F6B63;">
+                                    $<span t-esc="'%.2f' % p.price"/> <small class="fs-6 text-muted">/<span t-field="p.recurrence"/></small>
+                                </div>
+                                <p class="text-muted small mb-2">
+                                    Includes <strong class="text-dark"><span t-field="p.included_users"/> users</strong> &amp;bull; 
+                                    <strong class="text-dark"><span t-field="p.trial_days"/> days trial</strong>
+                                </p>
+                                <span class="badge bg-light text-dark text-start py-2 px-2 text-wrap">
+                                    Modules: <span t-field="p.module_names"/>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn_submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold"
+                            style="background-color: #0F6B63; border-color: #0F6B63;">
+                        Deploy Instance Now &amp;rarr;
+                    </button>
+                </form>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const input = document.getElementById('subdomain_input');
+                        const feedback = document.getElementById('subdomain_feedback');
+                        let timeout = null;
+
+                        input.addEventListener('input', function() {
+                            clearTimeout(timeout);
+                            const val = input.value.trim().toLowerCase();
+                            input.value = val.replace(/[^a-z0-9-]/g, '');
+
+                            if (val.length &lt; 3) {
+                                feedback.innerHTML = '&lt;span class="text-muted"&gt;Must be at least 3 characters.&lt;/span&gt;';
+                                return;
+                            }
+
+                            timeout = setTimeout(() =&gt; {
+                                fetch('/saas/check_subdomain', {
+                                    method: 'POST',
+                                    headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({jsonrpc: '2.0', method: 'call', params: {subdomain: val}})
+                                })
+                                .then(res =&gt; res.json())
+                                .then(data =&gt; {
+                                    const result = data.result;
+                                    if (result.available) {
+                                        feedback.innerHTML = '&lt;span class="text-success fw-semibold"&gt;&amp;check; ' + result.reason + '&lt;/span&gt;';
+                                    } else {
+                                        feedback.innerHTML = '&lt;span class="text-danger fw-semibold"&gt;&amp;times; ' + result.reason + '&lt;/span&gt;';
+                                    }
+                                });
+                            }, 300);
+                        });
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+
+    <!-- Provisioning Progress Screen -->
+    <template id="saas_provisioning_progress_template" name="Provisioning Progress">
+        <t t-call="web.layout">
+            <t t-set="title">Deploying Your Instance — Easorar SaaS</t>
+            <div class="container py-5 text-center" style="max-width: 600px; font-family: 'Inter', sans-serif;">
+                <div class="card shadow border-0 p-5 rounded-4">
+                    <div id="spinner_block" class="mb-4">
+                        <div class="spinner-border text-primary" style="width: 4rem; height: 4rem; color: #0F6B63 !important;" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+
+                    <h3 id="progress_title" class="fw-bold mb-2" style="color: #0F6B63;">Provisioning Your ERP...</h3>
+                    <p id="progress_subtitle" class="text-muted mb-4">
+                        Setting up isolated container, database, and Traefik routing for 
+                        <code><span t-field="tenant.subdomain"/>.localhost</code>.
+                    </p>
+
+                    <div class="list-group text-start mb-4">
+                        <div class="list-group-item d-flex align-items-center">
+                            <span class="badge bg-success rounded-pill me-3">&amp;check;</span>
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Database Template Cloned</h6>
+                                <small class="text-muted">Isolated PostgreSQL database instantiated</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item d-flex align-items-center">
+                            <span class="badge bg-success rounded-pill me-3">&amp;check;</span>
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Dedicated Odoo Container Started</h6>
+                                <small class="text-muted">Bound with memory quota and security rules</small>
+                            </div>
+                        </div>
+                        <div id="step_routing" class="list-group-item d-flex align-items-center">
+                            <span id="badge_routing" class="badge bg-primary rounded-pill me-3">&amp;bull;</span>
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Traefik Reverse Proxy Mapping</h6>
+                                <small class="text-muted">Connecting subdomain route &amp; initializing web client</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="action_container" class="d-none">
+                        <a id="btn_launch" href="#" class="btn btn-lg btn-success w-100 py-3 fw-bold shadow">
+                            Launch My Instance Now &amp;rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const accessToken = "<t t-esc="tenant.access_token"/>";
+                        const interval = setInterval(() =&gt; {
+                            fetch('/saas/tenant_status/' + accessToken, {
+                                method: 'POST',
+                                headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify({jsonrpc: '2.0', method: 'call', params: {}})
+                            })
+                            .then(res =&gt; res.json())
+                            .then(data =&gt; {
+                                const info = data.result;
+                                if (info &amp;&amp; info.state === 'running') {
+                                    clearInterval(interval);
+                                    document.getElementById('spinner_block').classList.add('d-none');
+                                    document.getElementById('progress_title').innerText = "Your Instance is Ready!";
+                                    document.getElementById('progress_subtitle').innerText = "Redirecting you to your new ERP instance...";
+                                    document.getElementById('badge_routing').className = "badge bg-success rounded-pill me-3";
+                                    document.getElementById('badge_routing').innerHTML = "&amp;check;";
+                                    
+                                    const actionBlock = document.getElementById('action_container');
+                                    const launchBtn = document.getElementById('btn_launch');
+                                    actionBlock.classList.remove('d-none');
+                                    launchBtn.href = info.url || ('http://' + info.subdomain + '.localhost');
+
+                                    // Auto redirect after 2 seconds
+                                    setTimeout(() =&gt; {
+                                        window.location.href = launchBtn.href;
+                                    }, 2000);
+                                } else if (info &amp;&amp; info.state === 'failed') {
+                                    clearInterval(interval);
+                                    document.getElementById('spinner_block').classList.add('d-none');
+                                    document.getElementById('progress_title').innerText = "Provisioning Delayed";
+                                    document.getElementById('progress_title').style.color = "#DC3545";
+                                    document.getElementById('progress_subtitle').innerText = "Our automated agent is finalizing background tasks. You can access it shortly from your portal.";
+                                }
+                            });
+                        }, 2500);
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Landing Client Action for Internal Users -->
+    <record id="action_zgil_home" model="ir.actions.client">
+        <field name="name">Home</field>
+        <field name="tag">zgil_home</field>
+        <field name="path">home</field>
+        <field name="target">main</field>
+    </record>
+</odoo>

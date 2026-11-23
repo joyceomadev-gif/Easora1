@@ -1,0 +1,332 @@
+/* ZGIL Unified Application Typography (Inter) */
+
+// 1. Root & Universal Font Family
+:root {
+    --zg-font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --zg-font-greeting: 28px;
+    --zg-font-h2: 20px;
+    --zg-font-card: 17px;
+    --zg-font-sub: 15px;
+    --zg-font-body: 14px;
+    --zg-font-label: 13px;
+    --zg-font-small: 12px;
+}
+
+html, body, .o_web_client {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-body) !important;
+    font-weight: 400 !important;
+    color: var(--zg-ink) !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    text-rendering: optimizeLegibility !important;
+}
+
+// 2. Uniform Headings
+h1, .h1 {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-greeting) !important;
+    font-weight: 700 !important;
+    color: var(--zg-ink) !important;
+    letter-spacing: -0.4px !important;
+    line-height: 1.25 !important;
+}
+
+h2, .h2 {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-h2) !important;
+    font-weight: 600 !important;
+    color: var(--zg-ink) !important;
+    letter-spacing: -0.2px !important;
+    line-height: 1.3 !important;
+}
+
+h3, .h3 {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-card) !important;
+    font-weight: 600 !important;
+    color: var(--zg-ink) !important;
+    line-height: 1.35 !important;
+}
+
+h4, .h4, h5, .h5, h6, .h6 {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-sub) !important;
+    font-weight: 600 !important;
+    color: var(--zg-ink) !important;
+}
+
+// 3. Control Panel & Breadcrumbs
+.o_control_panel {
+    font-family: var(--zg-font-family) !important;
+
+    .breadcrumb,
+    .breadcrumb-item,
+    .o_breadcrumb_title {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-sub) !important;
+        font-weight: 600 !important;
+        color: var(--zg-ink) !important;
+        text-transform: capitalize !important;
+    }
+
+    .breadcrumb-item a {
+        color: var(--zg-mut) !important;
+        font-weight: 500 !important;
+        text-decoration: none !important;
+
+        &:hover {
+            color: var(--zg-pri) !important;
+        }
+    }
+
+    // Search bar & filters
+    .o_searchview {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-body) !important;
+
+        .o_searchview_input {
+            font-family: var(--zg-font-family) !important;
+            font-size: var(--zg-font-body) !important;
+            font-weight: 400 !important;
+            color: var(--zg-ink) !important;
+        }
+
+        .o_searchview_facet {
+            font-family: var(--zg-font-family) !important;
+            font-size: var(--zg-font-label) !important;
+            font-weight: 500 !important;
+        }
+    }
+}
+
+// 4. Buttons (Uniform Sizes, Weights, and Capitalization)
+.btn:not(.fa):not(.oi):not([class*="fa-"]):not([class*="oi-"]):not(.o_searchview_facet_label),
+button:not(.fa):not(.oi):not([class*="fa-"]):not([class*="oi-"]):not(.o_searchview_facet_label),
+input[type="button"],
+input[type="submit"] {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-body) !important;
+    font-weight: 500 !important;
+    letter-spacing: normal !important;
+    border-radius: var(--zg-radius-sm) !important;
+
+    &.btn-primary {
+        font-weight: 600 !important;
+        background-color: var(--zg-pri) !important;
+        border-color: var(--zg-pri) !important;
+        color: #ffffff !important;
+
+        &:hover, &:focus {
+            background-color: var(--zg-pri-hover) !important;
+            border-color: var(--zg-pri-hover) !important;
+        }
+    }
+
+    &.btn-secondary,
+    &.btn-default,
+    &.btn-light {
+        color: var(--zg-ink) !important;
+        font-weight: 500 !important;
+    }
+
+    &.btn-sm {
+        font-size: var(--zg-font-label) !important;
+        font-weight: 500 !important;
+    }
+
+    &.btn-lg {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+    }
+}
+
+// 4b. Preserve Icon Fonts on Icon Buttons (FontAwesome & Odoo UI Icons)
+.fa,
+.btn.fa,
+button.fa {
+    font-family: 'FontAwesome' !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    text-transform: none !important;
+}
+
+.oi,
+.btn.oi,
+button.oi {
+    font-family: 'odoo_ui_icons' !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    text-transform: none !important;
+}
+
+// When FontAwesome icons have Odoo utility classes (like .oi-fw), FontAwesome must win
+.fa {
+    &.oi-fw,
+    &[class*="oi-"] {
+        font-family: 'FontAwesome' !important;
+    }
+}
+
+// When Odoo UI icons have FontAwesome utility classes (like .fa-flip-horizontal, .fa-spin), odoo_ui_icons must win
+.oi {
+    &[class*="fa-"] {
+        font-family: 'odoo_ui_icons' !important;
+    }
+}
+
+// 5. Form Views (Labels, Inputs, Values)
+.o_form_view {
+    font-family: var(--zg-font-family) !important;
+
+    // Field Labels: 13px, weight 600, muted color, normalized capitalisation (no yelling uppercase)
+    .o_form_label,
+    label {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-label) !important;
+        font-weight: 600 !important;
+        color: var(--zg-mut) !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+    }
+
+    // Inputs & widgets
+    .o_input,
+    input.o_input,
+    textarea.o_input,
+    select.o_input {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-body) !important;
+        font-weight: 400 !important;
+        color: var(--zg-ink) !important;
+        border-radius: var(--zg-radius-sm) !important;
+        border-color: var(--zg-line) !important;
+
+        &:focus {
+            border-color: var(--zg-pri) !important;
+            box-shadow: var(--zg-focus-ring) !important;
+        }
+    }
+
+    // Notebook tabs
+    .nav-tabs .nav-link {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-body) !important;
+        font-weight: 500 !important;
+        color: var(--zg-mut) !important;
+        text-transform: none !important;
+
+        &.active, &:hover {
+            font-weight: 600 !important;
+            color: var(--zg-pri) !important;
+        }
+    }
+
+    // Form title
+    .oe_title h1,
+    .o_form_sheet h1 {
+        font-family: var(--zg-font-family) !important;
+        font-size: 24px !important;
+        font-weight: 700 !important;
+        color: var(--zg-ink) !important;
+        letter-spacing: -0.3px !important;
+    }
+}
+
+// 6. List Views (Tables)
+table.o_list_table {
+    font-family: var(--zg-font-family) !important;
+
+    // Table Header: 13px, weight 600, normalized capitalization
+    thead th {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-label) !important;
+        font-weight: 600 !important;
+        color: var(--zg-mut) !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+    }
+
+    // Table Body: 14px, weight 400/500
+    tbody td {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-body) !important;
+        font-weight: 400 !important;
+        color: var(--zg-ink) !important;
+
+        &.o_list_number,
+        &.o_list_monetary {
+            font-feature-settings: "tnum" 1 !important; // Tabular numbers for clean financial alignment
+            font-weight: 500 !important;
+        }
+    }
+}
+
+// 7. Kanban Views
+.o_kanban_view {
+    font-family: var(--zg-font-family) !important;
+
+    .o_kanban_record_title {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-sub) !important;
+        font-weight: 600 !important;
+        color: var(--zg-ink) !important;
+    }
+
+    .o_kanban_record_subtitle {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-label) !important;
+        font-weight: 400 !important;
+        color: var(--zg-mut) !important;
+    }
+}
+
+// 8. Badges & Status Pills
+.badge,
+.o_field_badge {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-small) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px !important;
+    border-radius: var(--zg-radius-sm) !important;
+    text-transform: none !important;
+}
+
+// 9. Modals & Dialogs
+.modal-dialog {
+    font-family: var(--zg-font-family) !important;
+
+    .modal-content {
+        border-radius: var(--zg-radius-lg) !important;
+    }
+
+    .modal-title {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-card) !important;
+        font-weight: 700 !important;
+        color: var(--zg-ink) !important;
+        letter-spacing: -0.2px !important;
+    }
+
+    .modal-body {
+        font-family: var(--zg-font-family) !important;
+        font-size: var(--zg-font-body) !important;
+        font-weight: 400 !important;
+        color: var(--zg-ink) !important;
+    }
+}
+
+// 10. Sidebar & Navigation Font Alignment
+.zg-nav-home-text,
+.o_menu_brand {
+    font-family: var(--zg-font-family) !important;
+    text-transform: capitalize !important;
+}
+
+.o_menu_sections .o_nav_entry,
+.o_menu_sections .dropdown-toggle {
+    font-family: var(--zg-font-family) !important;
+    font-size: var(--zg-font-body) !important;
+    font-weight: 500 !important;
+    text-transform: capitalize !important;
+}

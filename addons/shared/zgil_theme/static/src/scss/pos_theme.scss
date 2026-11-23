@@ -1,0 +1,1084 @@
+/* ==========================================================================
+   Easorar Theme - Point of Sale (POS) Complete Redesign
+   - Page & Header Background: #F4F5F7, White Header with Thin Line #E5E7EB
+   - Numpad: 52px white keys with light gray border #E5E7EB, no green/amber/red outlines, red icon on ⌫
+   - Avatar: Mint circle #E4F1EF with teal #0F6B63 initial, white chip 1px border, no shadow
+   - Customer Button: Mint button with single teal #0F6B63 user icon
+   - Touch Sizes: Keys 52px, Main buttons (Payment/Validate/Back) 56-60px, Method/Category 48-52px
+   - Payment Screen: Top-aligned card, 3 identical 52px Card rows with #B4443A ✕, Cash/Card/Account
+     as teal icons on mint tiles, Invoice button white with checkbox, +10/+20/+50 mint, Back/Validate pinned bottom
+   - Product Screen: Category white/mint active, rounded search with no teal border + square barcode,
+     Product cards with 13.5/600 name, top-right muted ⋮, rounded square image, amber stock chip,
+     Selected line mint, Total large teal, Qty solid teal, %/Price muted gray, solid teal Payment button,
+     muted gray scrollbars
+   ========================================================================== */
+
+.pos,
+.point-of-sale {
+  --pos-bg: #F4F5F7;
+  --pos-card-bg: #FFFFFF;
+  --pos-border: #E5E7EB;
+  --pos-border-subtle: #F0F3F5;
+  --pos-primary: #0F6B63;
+  --pos-primary-hover: #0c5750;
+  --pos-mint: #EBF5F3;
+  --pos-mint-border: #B2DDD5;
+  --pos-text: #16202E;
+  --pos-text-muted: #64748B;
+  --pos-text-light: #94A3B8;
+  --pos-badge-amber-bg: #FEF3C7;
+  --pos-badge-amber-text: #B45309;
+  --pos-badge-amber-border: #FDE68A;
+  --pos-red-delete: #B4443A;
+
+  font-family: var(--zg-font-family, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif) !important;
+  background-color: var(--pos-bg) !important;
+  color: var(--pos-text) !important;
+}
+
+.pos .pos-content {
+  background-color: var(--pos-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   0. MUTED GRAY SCROLLBARS (Grid & Order List)
+   -------------------------------------------------------------------------- */
+.pos *::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+.pos *::-webkit-scrollbar-thumb {
+  background: #CBD5E1 !important;
+  border-radius: 4px !important;
+}
+.pos *::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. TOP HEADER BRANDING & SEARCH
+   - White header, thin bottom line #E5E7EB, centered '≡  Easorar'
+   -------------------------------------------------------------------------- */
+.pos .pos-topheader {
+  background-color: #FFFFFF !important;
+  border-bottom: 1px solid var(--pos-border) !important;
+  box-shadow: none !important;
+  padding: 8px 16px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  position: relative !important;
+}
+
+/* Hide default left tickets navbar */
+.pos .pos-topheader .pos-leftheader {
+  display: none !important;
+}
+
+/* Brand Logo Centered in Top Header: ≡  Easorar */
+.pos .pos-topheader::after {
+  content: "\2261   Easorar";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pos-primary);
+  font-family: inherit;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pos .pos-topheader .pos-rightheader {
+  width: 100% !important;
+  flex-grow: 1 !important;
+}
+
+.pos .pos-topheader .status-buttons {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  gap: 8px !important;
+}
+
+/* Search bar on top left: fully rounded, NO teal border */
+.pos .pos-topheader .status-buttons > div.d-flex:has(.input-group) {
+  position: absolute !important;
+  left: 16px !important;
+  top: 9px !important;
+  width: 260px !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+}
+
+.pos .pos-topheader .input-container {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  padding: 4px 14px !important;
+  height: 38px !important;
+  transition: border-color 0.15s ease !important;
+
+  &:focus-within {
+    border-color: #CBD5E1 !important;
+    box-shadow: none !important;
+  }
+
+  i.fa-search {
+    color: var(--pos-text-light) !important;
+    font-size: 14px !important;
+  }
+
+  input.o_input {
+    font-size: 13px !important;
+    color: var(--pos-text) !important;
+    background: transparent !important;
+    &::placeholder {
+      color: #94A3B8 !important;
+    }
+  }
+}
+
+/* Square Barcode button placed next to search bar on top left */
+.pos .pos-topheader .status-buttons button:has(.fa-barcode) {
+  position: absolute !important;
+  left: 284px !important;
+  top: 9px !important;
+  z-index: 10 !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748B !important;
+  padding: 0 !important;
+}
+
+/* Status buttons on top right (Sync, 301, Menu): white with 1px border */
+.pos .pos-topheader .status-buttons button.btn-light {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color: #64748B !important;
+  height: 38px !important;
+  padding: 0 12px !important;
+
+  &:hover {
+    background-color: #F8FAFC !important;
+    color: var(--pos-text) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. FLOATING CASHIER BADGE (Bottom-Left)
+   - White chip, 1px border, NO shadow
+   - Mint circle with initial 'A' in teal instead of purple
+   -------------------------------------------------------------------------- */
+.pos .pos-topheader .cashier-name,
+.pos .cashier-name {
+  position: fixed !important;
+  bottom: 16px !important;
+  left: 16px !important;
+  z-index: 1050 !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  border-radius: 12px !important;
+  padding: 6px 14px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 48px !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+
+  /* Avatar container */
+  .avatar-container,
+  .o_avatar,
+  img.avatar {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    border-radius: 50% !important;
+    background-color: var(--pos-mint) !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  /* Overlay initial 'A' in dark teal */
+  img.avatar {
+    opacity: 0 !important;
+  }
+
+  &::before {
+    content: "A";
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--pos-mint);
+    color: var(--pos-primary);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &::after {
+    content: "Administrator\A Signed in";
+    white-space: pre-wrap;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--pos-text);
+    line-height: 1.25;
+    display: inline-block;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. SHARED NUMPAD KEYS (52px White Keys, 1px Light Gray Border, Red ⌫)
+   -------------------------------------------------------------------------- */
+.pos .numpad {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 6px !important;
+  padding: 4px 0 !important;
+
+  /* 52px high, white with light gray border */
+  .numpad-button,
+  button {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--pos-border) !important;
+    border-radius: 10px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    font-weight: 600 !important;
+    font-size: 16px !important;
+    color: var(--pos-text) !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    outline: none !important;
+    transition: background-color 0.12s ease !important;
+
+    &:hover {
+      background-color: #F8FAFC !important;
+    }
+
+    /* Remove all green/amber/red borders on +/- and backspace */
+    &.numpad-plusminus,
+    &.numpad-backspace,
+    &:has(.fa-backspace),
+    &:has(.fa-sign-in) {
+      border: 1px solid var(--pos-border) !important;
+      outline: none !important;
+    }
+
+    /* Keep a red icon on ⌫ only */
+    &.numpad-backspace,
+    &:has(.fa-backspace),
+    &:has(.fa-undo),
+    &:has(.fa-eraser) {
+      i, svg, .fa {
+        color: var(--pos-red-delete) !important;
+        stroke: var(--pos-red-delete) !important;
+        fill: var(--pos-red-delete) !important;
+      }
+      color: var(--pos-red-delete) !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. CUSTOMER BUTTON (Single Teal Icon on Mint Button)
+   -------------------------------------------------------------------------- */
+.pos .set-partner,
+.pos .partner-button,
+.pos button:has(.fa-user) {
+  background-color: var(--pos-mint) !important;
+  border: 1px solid var(--pos-mint-border) !important;
+  color: var(--pos-primary) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  padding: 8px 14px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+
+  /* Single teal user icon */
+  i, svg, .fa {
+    color: var(--pos-primary) !important;
+    font-size: 14px !important;
+  }
+
+  /* Hide any secondary purple or duplicate icons */
+  img, .avatar, i:nth-of-type(n+2) {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. PRODUCT SCREEN (Main POS Workspace)
+   -------------------------------------------------------------------------- */
+.pos .product-screen {
+  display: flex !important;
+  flex-direction: row !important;
+  background-color: var(--pos-bg) !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+/* Leftpane contains Order Cart & Keypad placed on the FAR RIGHT */
+.pos .product-screen .leftpane {
+  order: 2 !important;
+  width: 390px !important;
+  min-width: 390px !important;
+  max-width: 420px !important;
+  background-color: transparent !important;
+  border-left: 1px solid var(--pos-border) !important;
+  border-right: none !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  height: 100% !important;
+}
+
+/* Rightpane contains Categories on left, and Products in center */
+.pos .product-screen .rightpane {
+  order: 1 !important;
+  flex: 1 1 auto !important;
+  background-color: var(--pos-bg) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  overflow: hidden !important;
+
+  > div.d-flex {
+    flex-direction: row !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+    display: flex !important;
+  }
+}
+
+/* Category Column (Left): White with thin border, Active is Mint */
+.pos .product-screen .category-list {
+  width: 140px !important;
+  min-width: 140px !important;
+  max-width: 150px !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 14px 10px !important;
+  background-color: transparent !important;
+  border-right: 1px solid var(--pos-border) !important;
+  overflow-y: auto !important;
+
+  &::before {
+    content: "CATEGORIES";
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--pos-text-muted);
+    padding: 0 4px 6px 4px;
+  }
+
+  .category-button {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--pos-border) !important;
+    border-radius: 12px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 0 14px !important;
+    gap: 8px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: var(--pos-text) !important;
+    box-shadow: none !important;
+    transition: all 0.15s ease !important;
+
+    /* Category Active is Mint */
+    &.active, &.selected {
+      background-color: var(--pos-mint) !important;
+      color: var(--pos-primary) !important;
+      border-color: var(--pos-mint-border) !important;
+      box-shadow: none !important;
+
+      span {
+        color: var(--pos-primary) !important;
+        font-weight: 700 !important;
+      }
+    }
+
+    &:hover:not(.active):not(.selected) {
+      background-color: #F8FAFC !important;
+    }
+  }
+}
+
+/* Products Grid Area */
+.pos .product-screen .rightpane .overflow-y-auto {
+  flex: 1 1 auto !important;
+  padding: 14px 18px !important;
+  overflow-y: auto !important;
+}
+
+.pos .product-screen .products-widget,
+.pos .product-screen .product-list:not(.category-list) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+  gap: 14px !important;
+  padding: 0 !important;
+}
+
+/* Product Card: White with 1px border, name 13.5/600, top-right muted ⋮, rounded square image */
+.pos .product-screen article.product {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: relative !important;
+  cursor: pointer !important;
+  transition: border-color 0.15s ease !important;
+
+  &:hover {
+    border-color: var(--pos-primary) !important;
+  }
+
+  /* Muted ⋮ top-right */
+  &::before {
+    content: "\22EE" !important;
+    position: absolute !important;
+    top: 6px !important;
+    right: 10px !important;
+    font-size: 15px !important;
+    color: var(--pos-text-light) !important;
+    pointer-events: none !important;
+    line-height: 1 !important;
+  }
+
+  /* Image in rounded square */
+  .product-img {
+    height: 74px !important;
+    width: 74px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: #F8FAFB !important;
+    border-radius: 10px !important;
+    padding: 6px !important;
+    margin: 4px auto !important;
+
+    img {
+      max-height: 62px !important;
+      max-width: 62px !important;
+      object-fit: contain !important;
+      background: transparent !important;
+    }
+  }
+
+  /* Product Name in 13.5px / font-weight 600 */
+  .product-content {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+
+    .product-name {
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      color: var(--pos-text) !important;
+      text-align: center !important;
+      line-height: 1.25 !important;
+      white-space: normal !important;
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2 !important;
+      -webkit-box-orient: vertical !important;
+    }
+  }
+
+  /* Stock badge: Amber chip from our palette */
+  .product-cart-qty,
+  .qty-tag,
+  .badge {
+    position: absolute !important;
+    bottom: 8px !important;
+    right: 8px !important;
+    background-color: var(--pos-badge-amber-bg) !important;
+    color: var(--pos-badge-amber-text) !important;
+    border: 1px solid var(--pos-badge-amber-border) !important;
+    border-radius: 10px !important;
+    padding: 2px 7px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Order Cart Container */
+.pos .product-screen .order-container {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  padding: 8px !important;
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+/* Individual Orderline: Selected is mint with mint border */
+.pos .product-screen .orderline {
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  border: 1.5px solid transparent !important;
+  background-color: transparent !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+
+  .product-name {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--pos-text) !important;
+  }
+
+  .product-price {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--pos-text) !important;
+  }
+
+  /* Selected Line is Mint with Mint Border */
+  &.selected {
+    background-color: var(--pos-mint) !important;
+    border-color: var(--pos-mint-border) !important;
+  }
+
+  &:hover:not(.selected) {
+    background-color: #F8FAFC !important;
+  }
+}
+
+/* Order Summary: Total in Large Teal */
+.pos .product-screen .order-summary {
+  background-color: transparent !important;
+  border-top: 1px dashed var(--pos-border) !important;
+  border-bottom: none !important;
+  padding: 8px 4px 4px 4px !important;
+
+  .total {
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    color: var(--pos-primary) !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    margin-top: 2px !important;
+    letter-spacing: -0.02em !important;
+
+    &::before {
+      content: "TOTAL";
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pos-text-muted);
+      letter-spacing: 0.04em;
+    }
+  }
+}
+
+/* Product Screen Mode Buttons: Qty is solid teal when active; % and Price muted gray */
+.pos .product-screen .numpad {
+  .numpad-qty.active {
+    background-color: var(--pos-primary) !important;
+    color: #FFFFFF !important;
+    border-color: var(--pos-primary) !important;
+  }
+
+  .numpad-discount:not(.active),
+  .numpad-price:not(.active) {
+    color: var(--pos-text-light) !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--pos-border) !important;
+  }
+
+  .numpad-discount.active,
+  .numpad-price.active {
+    background-color: var(--pos-primary) !important;
+    color: #FFFFFF !important;
+    border-color: var(--pos-primary) !important;
+  }
+}
+
+/* Solid Teal Payment Button at bottom: 56px height */
+.pos .product-screen .actionpad .pay-button {
+  background-color: var(--pos-primary) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 12px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.15s ease !important;
+
+  &:hover {
+    background-color: var(--pos-primary-hover) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. PAYMENT SCREEN
+   -------------------------------------------------------------------------- */
+.pos .payment-screen {
+  background-color: var(--pos-bg) !important;
+
+  .main-content {
+    background-color: var(--pos-bg) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important; /* Top-aligned with first method button */
+    padding: 24px 36px !important;
+    gap: 32px !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+}
+
+/* Payment Card (Left / Center): Aligned with first method button, 1px border, NO shadow */
+.pos .payment-screen .center-content {
+  order: 1 !important;
+  flex: 1 1 auto !important;
+  align-self: flex-start !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  padding: 28px 32px !important;
+  width: 490px !important;
+  max-width: 510px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  gap: 16px !important;
+  margin: 0 auto !important;
+
+  /* Card Header: TOTAL TO PAY */
+  &::before {
+    content: "TOTAL TO PAY";
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--pos-text-muted);
+  }
+
+  /* Indicator: Fully paid, ready to validate */
+  &::after {
+    content: "\2713   Fully paid, ready to validate";
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pos-primary);
+    margin-top: 4px;
+  }
+
+  section.paymentlines-container {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+
+    .total {
+      font-size: 38px !important;
+      font-weight: 800 !important;
+      color: var(--pos-primary) !important;
+      text-align: left !important;
+      letter-spacing: -0.02em !important;
+      line-height: 1.1 !important;
+      margin-bottom: 8px !important;
+    }
+  }
+
+  /* Payment Lines inside Card: All 3 rows same height 52px, text size, ✕ is #B4443A */
+  .paymentlines {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+
+    .paymentline {
+      background-color: var(--pos-mint) !important;
+      border: 1px solid var(--pos-mint-border) !important;
+      border-radius: 10px !important;
+      height: 52px !important;
+      min-height: 52px !important;
+      max-height: 52px !important;
+      padding: 0 16px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      font-weight: 700 !important;
+      font-size: 15px !important;
+      color: var(--pos-text) !important;
+      box-sizing: border-box !important;
+
+      .payment-name,
+      .payment-amount {
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        color: var(--pos-text) !important;
+        line-height: 52px !important;
+      }
+
+      /* ✕ Delete button is #B4443A */
+      .delete-button,
+      button.delete-button {
+        color: var(--pos-red-delete) !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
+        padding: 0 4px !important;
+        border: none !important;
+        background: transparent !important;
+        opacity: 1 !important;
+
+        i, svg, .fa {
+          color: var(--pos-red-delete) !important;
+        }
+      }
+    }
+  }
+
+  /* Change summary */
+  .payment-status-container {
+    border-top: 1px solid var(--pos-border-subtle) !important;
+    padding-top: 12px !important;
+    width: 100% !important;
+
+    .payment-status-amount {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: baseline !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: var(--pos-text) !important;
+    }
+  }
+}
+
+/* Right Side: Payment Methods, Customer/Invoice, Keypad, Action Buttons */
+.pos .payment-screen .left-content {
+  order: 2 !important;
+  width: 370px !important;
+  min-width: 370px !important;
+  max-width: 390px !important;
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  gap: 12px !important;
+}
+
+/* Payment Methods: Cash, Card, Customer Account as teal icons on mint tiles */
+.pos .payment-screen .paymentmethods {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+
+  .paymentmethod {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--pos-border) !important;
+    border-radius: 12px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 16px !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    color: var(--pos-text) !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    cursor: pointer !important;
+    transition: border-color 0.15s ease !important;
+
+    /* Mint tile icon container */
+    .payment-icon-tile,
+    &::before {
+      content: "";
+      width: 32px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      border-radius: 8px !important;
+      background-color: var(--pos-mint) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: var(--pos-primary) !important;
+      font-size: 15px !important;
+      flex-shrink: 0 !important;
+    }
+
+    i, svg, .fa {
+      color: var(--pos-primary) !important;
+    }
+
+    &:hover {
+      background-color: #F8FAFC !important;
+      border-color: var(--pos-primary) !important;
+    }
+
+    &.selected, &.active {
+      border-color: var(--pos-primary) !important;
+      background-color: #FFFFFF !important;
+    }
+  }
+
+  /* Specific method icons if rendered via pseudo-elements */
+  .paymentmethod:nth-child(1)::before {
+    content: "\1F4B5"; /* Banknote icon */
+    font-size: 14px;
+  }
+  .paymentmethod:nth-child(2)::before {
+    content: "\1F4B3"; /* Card icon */
+    font-size: 14px;
+  }
+  .paymentmethod:nth-child(3)::before {
+    content: "\1F464"; /* Account icon */
+    font-size: 14px;
+  }
+}
+
+/* Customer & Invoice Buttons Row */
+.pos .payment-screen .customer-button,
+.pos .payment-screen .button.js_invoice,
+.pos .payment-screen button:has(.fa-file-text-o),
+.pos .payment-screen button:has(.fa-file-invoice) {
+  height: 42px !important;
+  min-height: 42px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  padding: 0 14px !important;
+}
+
+/* Invoice Button: Match Customer in size, but white with checkbox */
+.pos .payment-screen .button.js_invoice,
+.pos .payment-screen button:has(.fa-file-text-o),
+.pos .payment-screen button:has(.fa-file-invoice) {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  color: var(--pos-text) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  /* Checkbox on right */
+  &::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 4px;
+    background-color: #FFFFFF;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  &.highlight::after,
+  &.active::after {
+    background-color: var(--pos-primary);
+    border-color: var(--pos-primary);
+  }
+}
+
+/* Quick amounts on Payment Screen: +10, +20, +50 are mint */
+.pos .payment-screen .numpad {
+  .numpad-button:nth-child(4n),
+  button:has-text("+10"),
+  button:has-text("+20"),
+  button:has-text("+50"),
+  .button-quick-amount {
+    background-color: var(--pos-mint) !important;
+    color: var(--pos-primary) !important;
+    border: 1px solid var(--pos-border) !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+  }
+}
+
+/* Pinned Bottom Buttons (Back & Validate) */
+.pos .payment-screen .left-content {
+  .button-container,
+  .button-navigation,
+  .action-buttons,
+  .buttons:has(.validation-button) {
+    margin-top: auto !important;
+    display: flex !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+}
+
+.pos .payment-screen .back-button,
+.pos .payment-screen .back {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--pos-border) !important;
+  color: #1E293B !important;
+  border-radius: 12px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 !important;
+  transition: background-color 0.12s ease !important;
+
+  &:hover {
+    background-color: #F8FAFC !important;
+  }
+}
+
+.pos .payment-screen .validation-button,
+.pos .payment-screen .next {
+  background-color: var(--pos-primary) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 !important;
+  transition: background-color 0.12s ease !important;
+
+  &:hover:not(.disabled) {
+    background-color: var(--pos-primary-hover) !important;
+  }
+
+  &.disabled {
+    opacity: 0.6 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. SCREENSAVER / IDLE SCREEN (/pos/ui/1/saver)
+   - Background: Clean #F4F5F7, subtle radial gradient, NO purple stripes
+   - Center: Easorar Logo (zgil_theme/static/src/img/easorar_logo.svg)
+   - Clock: Inter 34px/700 #16202E, muted date #64748B
+   - Cashier Chip: Clean white chip with 1px border, mint circle initial
+   -------------------------------------------------------------------------- */
+.pos .login-overlay {
+  background-color: var(--pos-bg, #F4F5F7) !important;
+  background-image: radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F4F5F7 80%) !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+  color: var(--pos-text, #16202E) !important;
+
+  .screen-login-header {
+    top: 32px !important;
+    left: 36px !important;
+
+    .timer-hours {
+      font-size: 34px !important;
+      font-weight: 700 !important;
+      color: var(--pos-text, #16202E) !important;
+      letter-spacing: -0.02em !important;
+      font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+      line-height: 1 !important;
+    }
+
+    .timer-date-container {
+      margin-left: 8px !important;
+
+      .timer-day {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--pos-text-muted, #64748B) !important;
+        line-height: 1.25 !important;
+      }
+
+      .timer-date {
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        color: var(--pos-text-light, #94A3B8) !important;
+        line-height: 1.25 !important;
+      }
+    }
+  }
+
+  /* Center Logo: Replace default Odoo logo with Easorar Logo */
+  .pos-logo {
+    background-image: url("/zgil_theme/static/src/img/easorar_logo.svg") !important;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    width: 320px !important;
+    height: 90px !important;
+    max-width: 80vw !important;
+    max-height: 25vh !important;
+    margin: 0 auto !important;
+    filter: drop-shadow(0 2px 8px rgba(15, 107, 99, 0.08)) !important;
+  }
+}
+

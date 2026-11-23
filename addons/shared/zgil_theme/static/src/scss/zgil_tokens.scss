@@ -1,0 +1,50 @@
+// ZGIL Design Tokens
+
+:root {
+    // Colors
+    --zg-pri: #0F6B63;
+    --zg-pri-hover: #0c5750;
+    --zg-mint: #E4F1EF;
+    --zg-bg: #F4F5F7;
+    --zg-card: #FFFFFF;
+    --zg-ink: #16202E;
+    --zg-mut: #55627A;
+    --zg-placeholder: #9AA5B8;
+    --zg-disabled: #B9C1CD;
+    --zg-line: #E3E6EB;
+    --zg-nav: #34425A;
+    --zg-chk-border: #C3CBD6;
+    --zg-scroller: #D5DAE2;
+    --zg-red: #B4443A;
+    --zg-red-hover: #9b3930;
+    --zg-danger-tint: #FBECEA;
+
+    // Warning / Amber
+    --zg-warn-bg: #FFF6E0;
+    --zg-warn-line: #F1DFA8;
+    --zg-warn-text: #8A5A00;
+
+    // Status Pills
+    --zg-pill-neutral: #EEF1F5;
+    --zg-pill-mint-border: #BFDCD8;
+
+    // Typography
+    --zg-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --zg-font-greeting: 28px;
+    --zg-font-card: 17px;
+    --zg-font-body: 14px;
+    --zg-font-label: 13px;
+
+    // Border Radius
+    --zg-radius-sm: 8px;
+    --zg-radius-btn: 10px; // Inputs, buttons, icon tiles
+    --zg-radius-md: 14px;  // Cards, sheets
+    --zg-radius-lg: 16px;  // Login card, modals
+    --zg-radius-pill: 99px; // Search, status pills
+
+    // Borders & Focus Ring
+    --zg-border: 1px solid var(--zg-line);
+    --zg-focus-ring: 0 0 0 3px rgba(15, 107, 99, 0.18);
+    --zg-card-shadow: 0 2px 8px rgba(22, 32, 46, 0.04);
+    --zg-card-shadow-hover: 0 6px 20px rgba(15, 107, 99, 0.10);
+}

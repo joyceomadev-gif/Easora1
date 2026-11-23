@@ -1,0 +1,369 @@
+// ============================================================================
+// Easorar by Jetsoft - Left Filter Panel (Search Panel) Theme
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. Search Panel Main Container (260px wide, 1px right border, padding 18/14)
+// ----------------------------------------------------------------------------
+.o_search_panel {
+    width: 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    flex: 0 0 260px !important;
+    height: 100% !important;
+    background-color: var(--zg-card) !important;
+    border-right: 1px solid var(--zg-line) !important;
+    padding: 18px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    overflow-y: auto !important;
+    position: relative !important;
+    font-family: var(--zg-font-family) !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+
+    // Remove Odoo default bottom spacing/padding overrides
+    &.pb-5 {
+        padding-bottom: 18px !important;
+    }
+
+    // Hide Odoo default resize drag bar to lock 260px consistency
+    .o_search_panel_resize {
+        display: none !important;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collapse / Fold Toggle Button (28px square, border 1px #E3E6EB, radius 8px)
+    // ------------------------------------------------------------------------
+    > button.btn,
+    button.position-absolute,
+    .o_search_panel_collapse_btn {
+        position: absolute !important;
+        top: 18px !important;
+        right: 14px !important;
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
+        max-width: 28px !important;
+        max-height: 28px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 1px solid var(--zg-line) !important;
+        border-radius: var(--zg-radius-sm, 8px) !important;
+        background: var(--zg-card) !important;
+        color: var(--zg-mut) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: none !important;
+        z-index: 10 !important;
+        cursor: pointer !important;
+
+        i, span {
+            font-size: 13px !important;
+            color: var(--zg-mut) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        i.oi,
+        .oi {
+            font-family: 'odoo_ui_icons' !important;
+        }
+
+        &:hover {
+            background-color: #F8F9FA !important;
+            border-color: var(--zg-line) !important;
+            color: var(--zg-ink) !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Section Groups (APPS, CATEGORIES, FARM)
+    // ------------------------------------------------------------------------
+    .o_search_panel_section {
+        display: flex !important;
+        flex-direction: column !important;
+        margin-bottom: 0 !important;
+
+        // Group Header Row (36px high, uppercase muted 11px/700)
+        .o_search_panel_section_header {
+            height: 36px !important;
+            min-height: 36px !important;
+            max-height: 36px !important;
+            padding: 0 32px 0 0 !important; // Prevent text overlap with 28px collapse button
+            margin: 0 0 8px 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.08em !important;
+            color: var(--zg-mut) !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+
+            // Teal Group Header Icon (Override text-warning / default colors)
+            .o_search_panel_section_icon,
+            i,
+            svg {
+                color: var(--zg-pri) !important;
+                font-size: 15px !important;
+                margin-right: 8px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+
+            b, span {
+                color: var(--zg-mut) !important;
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.08em !important;
+                text-transform: uppercase !important;
+                white-space: nowrap !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+            }
+        }
+
+        .list-group {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 2px !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. Multi-Select Rows with Checkboxes (Broiler Batches / Filters)
+    // ------------------------------------------------------------------------
+    .o_search_panel_filter_value {
+        height: 40px !important;
+        min-height: 40px !important;
+        max-height: 40px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 4px !important;
+        margin-bottom: 2px !important;
+        border-radius: 8px !important;
+        border: none !important;
+        background: transparent !important;
+        cursor: pointer !important;
+        transition: background-color 0.15s ease !important;
+
+        &:hover {
+            background-color: #F8F9FA !important;
+        }
+
+        .form-check {
+            padding-left: 0 !important;
+            margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 100% !important;
+
+            // 18px Checkbox (Radius 5px, Border #C3CBD6)
+            .form-check-input {
+                position: static !important;
+                float: none !important;
+                width: 18px !important;
+                height: 18px !important;
+                min-width: 18px !important;
+                min-height: 18px !important;
+                border-radius: 5px !important;
+                border: 1.5px solid var(--zg-chk-border) !important;
+                background-color: #FFFFFF !important;
+                margin: 0 10px 0 0 !important;
+                cursor: pointer !important;
+                box-shadow: none !important;
+                flex-shrink: 0 !important;
+
+                &:checked {
+                    background-color: var(--zg-pri) !important;
+                    border-color: var(--zg-pri) !important;
+                }
+
+                &:focus {
+                    box-shadow: 0 0 0 2px rgba(15, 107, 99, 0.2) !important;
+                }
+            }
+
+            .o_search_panel_label {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                flex: 1 !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                cursor: pointer !important;
+
+                // Ellipsis Label
+                .o_search_panel_label_title {
+                    font-size: 14px !important;
+                    font-weight: 500 !important;
+                    color: var(--zg-ink) !important;
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    flex: 1 !important;
+                }
+
+                // Count Pill Badge (99px radius, #EEF1F5)
+                .o_search_panel_counter {
+                    background: var(--zg-pill-neutral) !important;
+                    color: var(--zg-mut) !important;
+                    font-size: 12px !important;
+                    font-weight: 600 !important;
+                    border-radius: 99px !important;
+                    padding: 2px 8px !important;
+                    margin-left: 8px !important;
+                    margin-right: 0 !important;
+                    border: none !important;
+                    line-height: 16px !important;
+                    flex-shrink: 0 !important;
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Single-Select Category Rows (Apps Screen / Categories)
+    // ------------------------------------------------------------------------
+    .o_search_panel_category_value {
+        padding: 0 !important;
+        margin-bottom: 2px !important;
+        border: none !important;
+        background: transparent !important;
+
+        header,
+        .list-group-item-action {
+            height: 34px !important;
+            min-height: 34px !important;
+            max-height: 34px !important;
+            padding: 0 10px !important;
+            border-radius: 8px !important;
+            border: none !important;
+            background: transparent !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            color: var(--zg-ink) !important;
+            cursor: pointer !important;
+            transition: background-color 0.15s ease !important;
+
+            &:hover {
+                background-color: #F8F9FA !important;
+            }
+
+            // Selected State: Mint bg, teal text, 600 weight
+            &.active,
+            &.o_selected,
+            &.o_search_panel_category_value_active {
+                background-color: var(--zg-mint) !important;
+                color: var(--zg-pri) !important;
+                font-weight: 600 !important;
+                border-color: transparent !important;
+
+                .o_search_panel_label,
+                .o_search_panel_label_title,
+                span, b {
+                    color: var(--zg-pri) !important;
+                    font-weight: 600 !important;
+                }
+
+                .o_search_panel_counter {
+                    color: var(--zg-pri) !important;
+                    font-weight: 600 !important;
+                }
+            }
+
+            .o_search_panel_label {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                width: 100% !important;
+                margin: 0 !important;
+                cursor: pointer !important;
+
+                .o_search_panel_label_title {
+                    font-size: 14px !important;
+                    color: inherit !important;
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    flex: 1 !important;
+                }
+
+                .o_search_panel_counter {
+                    font-size: 13px !important;
+                    color: var(--zg-mut) !important;
+                    font-weight: 400 !important;
+                    background: transparent !important;
+                    padding: 0 !important;
+                    margin-left: 8px !important;
+                }
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 5. Collapsed Sidebar State
+// ----------------------------------------------------------------------------
+.o_search_panel_sidebar {
+    background-color: var(--zg-card) !important;
+    border-right: 1px solid var(--zg-line) !important;
+
+    .o_search_panel_section_icon {
+        color: var(--zg-pri) !important;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 6. View Container With Search Panel (Fill space & Inset List Card)
+// ----------------------------------------------------------------------------
+.o_component_with_search_panel,
+.o_controller_with_searchpanel {
+    display: flex !important;
+    flex-direction: row !important;
+    height: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    background-color: var(--zg-bg) !important;
+
+    .o_renderer_with_searchpanel,
+    .o_renderer,
+    .o_list_renderer {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: calc(100% - 260px) !important;
+        height: 100% !important;
+        background-color: var(--zg-bg) !important;
+        padding: 20px 24px !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+
+        .o_list_table {
+            background-color: #ffffff !important;
+            border-radius: var(--zg-radius-md, 14px) !important;
+            border: 1px solid var(--zg-line) !important;
+            box-shadow: var(--zg-card-shadow) !important;
+            overflow: hidden !important;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            table-layout: fixed !important;
+            margin: 0 !important;
+        }
+    }
+}

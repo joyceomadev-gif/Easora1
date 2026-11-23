@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_saas_plan_list" model="ir.ui.view">
+        <field name="name">saas.plan.list</field>
+        <field name="model">saas.plan</field>
+        <field name="arch" type="xml">
+            <list string="Subscription Plans">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="price"/>
+                <field name="recurrence"/>
+                <field name="included_users"/>
+                <field name="max_users"/>
+                <field name="trial_days"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_saas_plan_form" model="ir.ui.view">
+        <field name="name">saas.plan.form</field>
+        <field name="model">saas.plan</field>
+        <field name="arch" type="xml">
+            <form string="Subscription Plan">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Plan Name"/>
+                        <h1><field name="name" placeholder="e.g. Poultry Farm Pro"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pricing &amp; Terms">
+                            <field name="code"/>
+                            <field name="price"/>
+                            <field name="recurrence"/>
+                            <field name="trial_days"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Limits &amp; Provisioning">
+                            <field name="included_users"/>
+                            <field name="max_users"/>
+                            <field name="template_db"/>
+                            <field name="module_names"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_saas_plan" model="ir.actions.act_window">
+        <field name="name">Subscription Plans</field>
+        <field name="res_model">saas.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

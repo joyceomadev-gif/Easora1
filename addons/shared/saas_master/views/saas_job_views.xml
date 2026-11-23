@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_saas_job_list" model="ir.ui.view">
+        <field name="name">saas.job.list</field>
+        <field name="model">saas.job</field>
+        <field name="arch" type="xml">
+            <list string="Audit &amp; Provisioning Jobs">
+                <field name="create_date" string="Queued At"/>
+                <field name="tenant_id"/>
+                <field name="server_id"/>
+                <field name="action"/>
+                <field name="attempts"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'done'"
+                       decoration-info="status == 'pending'"
+                       decoration-warning="status == 'running'"
+                       decoration-danger="status == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_saas_job_form" model="ir.ui.view">
+        <field name="name">saas.job.form</field>
+        <field name="model">saas.job</field>
+        <field name="arch" type="xml">
+            <form string="Audit &amp; Provisioning Job">
+                <header>
+                    <button name="action_retry" string="Retry Job" type="object"
+                            class="oe_highlight" invisible="status not in ('failed', 'running')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="pending,running,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Job Info">
+                            <field name="tenant_id" readonly="1"/>
+                            <field name="server_id" readonly="1"/>
+                            <field name="action" readonly="1"/>
+                            <field name="attempts" readonly="1"/>
+                        </group>
+                        <group string="Timestamps">
+                            <field name="create_date" string="Queued At" readonly="1"/>
+                            <field name="write_date" string="Last Updated" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Diagnostics &amp; Error" invisible="not last_error">
+                        <field name="last_error" readonly="1"/>
+                    </group>
+                    <group string="Job Payload" invisible="not payload">
+                        <field name="payload" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_saas_job" model="ir.actions.act_window">
+        <field name="name">Audit &amp; Provisioning Jobs</field>
+        <field name="res_model">saas.job</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,264 @@
+/* ZGIL Database Manager Theme */
+
+@each-font {
+    @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 400;
+        src: url("/zgil_theme/static/src/fonts/Inter-400.woff2") format("woff2");
+    }
+    @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 500;
+        src: url("/zgil_theme/static/src/fonts/Inter-500.woff2") format("woff2");
+    }
+    @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 600;
+        src: url("/zgil_theme/static/src/fonts/Inter-600.woff2") format("woff2");
+    }
+    @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 700;
+        src: url("/zgil_theme/static/src/fonts/Inter-700.woff2") format("woff2");
+    }
+}
+
+:root, body.zg-dbm {
+    --zg-pri: #0F6B63;
+    --zg-pri-hover: #0c5750;
+    --zg-mint: #E4F1EF;
+    --zg-bg: #F4F5F7;
+    --zg-ink: #16202E;
+    --zg-mut: #55627A;
+    --zg-line: #E3E6EB;
+    --zg-red: #B4443A;
+    --zg-red-hover: #9b3930;
+}
+
+body.zg-dbm {
+    background-color: var(--zg-bg) !important;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+    color: var(--zg-ink) !important;
+    padding-bottom: 60px;
+}
+
+body.zg-dbm a {
+    color: var(--zg-pri);
+    text-decoration: none;
+}
+
+body.zg-dbm a:hover {
+    color: var(--zg-pri-hover);
+    text-decoration: underline;
+}
+
+/* Card Container for Database Manager */
+body.zg-dbm .o_database_list {
+    background: #ffffff;
+    border: 1px solid var(--zg-line);
+    border-radius: 16px;
+    box-shadow: 0 10px 32px rgba(22, 32, 46, 0.08);
+    padding: 32px 28px !important;
+    margin-top: 40px;
+}
+
+/* Brand Display */
+.zg-dbm-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-decoration: none;
+    margin-bottom: 24px;
+}
+
+.zg-dbm-brand img {
+    width: 44px;
+    height: 44px;
+}
+
+.zg-dbm-brand span {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--zg-ink);
+    letter-spacing: -0.3px;
+}
+
+/* Alert Warning */
+body.zg-dbm .alert-warning {
+    background-color: #FFF6E0 !important;
+    border: 1px solid #F1DFA8 !important;
+    color: #7A5A00 !important;
+    border-radius: 12px !important;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+}
+
+/* Database List Group */
+body.zg-dbm .list-group-item {
+    border: 1px solid var(--zg-line) !important;
+    border-radius: 10px !important;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    transition: border-color 0.15s ease;
+}
+
+body.zg-dbm .list-group-item:hover {
+    border-color: rgba(15, 107, 99, 0.4) !important;
+}
+
+body.zg-dbm .list-group-item a.d-block {
+    font-weight: 600;
+    color: var(--zg-ink) !important;
+    font-size: 14.5px;
+}
+
+body.zg-dbm .list-group-item a.d-block:hover {
+    color: var(--zg-pri) !important;
+}
+
+/* Button Group on each DB row */
+body.zg-dbm .btn-group .btn {
+    border-radius: 8px !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    margin-left: 4px;
+}
+
+body.zg-dbm .btn-primary {
+    background-color: var(--zg-pri) !important;
+    border-color: var(--zg-pri) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: background-color 0.15s ease;
+}
+
+body.zg-dbm .btn-primary:hover,
+body.zg-dbm .btn-primary:focus {
+    background-color: var(--zg-pri-hover) !important;
+    border-color: var(--zg-pri-hover) !important;
+}
+
+body.zg-dbm .btn-secondary {
+    background-color: #64748b !important;
+    border-color: #64748b !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+body.zg-dbm .btn-secondary:hover {
+    background-color: #475569 !important;
+    border-color: #475569 !important;
+}
+
+body.zg-dbm .btn-danger {
+    background-color: var(--zg-red) !important;
+    border-color: var(--zg-red) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+body.zg-dbm .btn-danger:hover {
+    background-color: var(--zg-red-hover) !important;
+    border-color: var(--zg-red-hover) !important;
+}
+
+/* Bottom Actions in Database Manager (Create, Restore, Set Master Password) */
+body.zg-dbm .d-flex.gap-2 > .btn,
+body.zg-dbm .o_database_list > .d-grid > .btn,
+body.zg-dbm .o_database_list > div > .btn-primary {
+    height: 44px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+/* Modals */
+body.zg-dbm .modal-content {
+    border: 1px solid var(--zg-line) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 48px rgba(22, 32, 46, 0.16) !important;
+    overflow: hidden;
+}
+
+body.zg-dbm .modal-header {
+    border-bottom: 1px solid var(--zg-line);
+    padding: 20px 24px;
+}
+
+body.zg-dbm .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--zg-ink);
+}
+
+body.zg-dbm .modal-body {
+    padding: 24px;
+}
+
+body.zg-dbm .modal-footer {
+    border-top: 1px solid var(--zg-line);
+    padding: 16px 24px;
+}
+
+body.zg-dbm .modal-footer .btn {
+    min-height: 40px;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 8px 20px;
+}
+
+/* Form Controls in Modals */
+body.zg-dbm .form-control,
+body.zg-dbm .form-select {
+    border: 1px solid var(--zg-line) !important;
+    border-radius: 10px !important;
+    height: 44px;
+    font-size: 14px;
+    color: var(--zg-ink);
+}
+
+body.zg-dbm .form-control:focus,
+body.zg-dbm .form-select:focus {
+    border-color: var(--zg-pri) !important;
+    box-shadow: 0 0 0 3px rgba(15, 107, 99, 0.18) !important;
+}
+
+body.zg-dbm .col-form-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--zg-ink);
+}
+
+/* Password Eye Toggle in Modals */
+body.zg-dbm .input-group > .form-control {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+body.zg-dbm .input-group > .btn,
+body.zg-dbm .input-group > .input-group-text {
+    border-top-right-radius: 10px !important;
+    border-bottom-right-radius: 10px !important;
+    border-color: var(--zg-line) !important;
+    background: #ffffff;
+    color: var(--zg-mut);
+}
+
+body.zg-dbm .form-check-input:checked {
+    background-color: var(--zg-pri);
+    border-color: var(--zg-pri);
+}

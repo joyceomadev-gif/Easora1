@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add to Portal Breadcrumb / Menu -->
+    <template id="portal_my_home_saas" inherit_id="portal.portal_my_home" priority="20">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My ERP Instances</t>
+                <t t-set="url" t-value="'/my/instances'"/>
+                <t t-set="placeholder_count" t-value="'tenant_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_breadcrumbs_saas" inherit_id="portal.portal_breadcrumbs" priority="20">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'instances'" class="breadcrumb-item active">
+                ERP Instances
+            </li>
+            <li t-if="page_name == 'instance_detail'" class="breadcrumb-item">
+                <a href="/my/instances">ERP Instances</a>
+            </li>
+            <li t-if="page_name == 'instance_detail'" class="breadcrumb-item active">
+                <span t-field="tenant.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- List of Customer Instances -->
+    <template id="portal_my_instances_template" name="My ERP Instances">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="container py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>My Dedicated ERP Instances</h3>
+                    <a href="/saas/signup" class="btn btn-primary" style="background-color: #0F6B63; border-color: #0F6B63;">
+                        + Deploy New Instance
+                    </a>
+                </div>
+
+                <t t-if="not tenants">
+                    <div class="alert alert-info">
+                        You currently do not have any active ERP instances. <a href="/saas/signup">Deploy your first instance now!</a>
+                    </div>
+                </t>
+
+                <t t-if="tenants">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle shadow-sm bg-white rounded">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Instance Name</th>
+                                    <th>Subdomain</th>
+                                    <th>Plan</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="tenants" t-as="t">
+                                    <td>
+                                        <a t-attf-href="/my/instances/#{t.id}" class="fw-bold text-decoration-none">
+                                            <span t-field="t.name"/>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <code><span t-field="t.subdomain"/>.localhost</code>
+                                    </td>
+                                    <td>
+                                        <span t-field="t.plan_id.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-if="t.state == 'running'" class="badge bg-success">Running</span>
+                                        <span t-elif="t.state == 'suspended'" class="badge bg-warning text-dark">Suspended</span>
+                                        <span t-elif="t.state == 'provisioning'" class="badge bg-info">Provisioning</span>
+                                        <span t-else="" class="badge bg-secondary"><span t-field="t.state"/></span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a t-if="t.state == 'running'"
+                                           t-attf-href="/my/instances/#{t.id}/sso"
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-primary"
+                                           style="color: #0F6B63; border-color: #0F6B63;">
+                                            Open Instance (SSO) &amp;rarr;
+                                        </a>
+                                        <a t-attf-href="/my/instances/#{t.id}" class="btn btn-sm btn-light ms-1">
+                                            Manage
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Detail View for an Instance -->
+    <template id="portal_my_instance_detail_template" name="ERP Instance Details">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0" style="color: #0F6B63;"><span t-field="tenant.name"/></h4>
+                        <span t-if="tenant.state == 'running'" class="badge bg-success fs-6">Active &amp; Running</span>
+                        <span t-else="" class="badge bg-secondary fs-6"><span t-field="tenant.state"/></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <h6 class="text-muted text-uppercase fw-semibold mb-3">Instance Information</h6>
+                                <p><strong>Subdomain:</strong> <code><span t-field="tenant.subdomain"/>.localhost</code></p>
+                                <p><strong>Direct URL:</strong> <a t-att-href="tenant.url" target="_blank"><span t-field="tenant.url"/></a></p>
+                                <p><strong>Admin Login:</strong> <span t-field="tenant.admin_login"/></p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted text-uppercase fw-semibold mb-3">Subscription Details</h6>
+                                <p><strong>Current Plan:</strong> <span t-field="tenant.plan_id.name"/></p>
+                                <p><strong>Billing Recurrence:</strong> <span t-field="tenant.plan_id.recurrence"/></p>
+                                <p><strong>Allowed Internal Users:</strong> <span t-field="tenant.plan_id.included_users"/></p>
+                            </div>
+                        </div>
+
+                        <hr class="my-4"/>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="/my/instances" class="btn btn-outline-secondary">&amp;larr; Back to My Instances</a>
+                            <a t-if="tenant.state == 'running'"
+                               t-attf-href="/my/instances/#{tenant.id}/sso"
+                               target="_blank"
+                               class="btn btn-primary px-4 py-2"
+                               style="background-color: #0F6B63; border-color: #0F6B63;">
+                                Launch Instance &amp;rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

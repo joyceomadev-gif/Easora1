@@ -1,0 +1,119 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: saas-traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      - DOCKER_API_VERSION=1.44
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    networks:
+      - saas_control_net
+      - saas_tenant_net
+
+  db:
+    image: postgres:16
+    container_name: saas-master-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-odoo}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+      - ./docker/init/01-create-odoo-role.sh:/docker-entrypoint-initdb.d/01-create-odoo-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - saas_control_net
+      - saas_tenant_net
+
+  master-odoo:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: odoo-client:latest
+    container_name: saas-master-odoo
+    command: odoo -d saas_master_db
+    restart: unless-stopped
+    environment:
+      - HOST=db
+      - PORT=5432
+      - USER=odoo
+      - PASSWORD=${DB_PASSWORD:-odoo}
+      - PGPASSWORD=${DB_PASSWORD:-odoo}
+      - AGENT_SECRET=${AGENT_SECRET:-easorar_saas_secret_key_2026}
+    volumes:
+      - ./addons/shared:/opt/odoo/addons/shared
+      - ./addons/customers:/opt/odoo/addons/customers
+      - odoo-filestore:/var/lib/odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - saas_control_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=saas_control_net"
+      - "traefik.http.routers.master-odoo.rule=Host(`localhost`) || Host(`app.localhost`)"
+      - "traefik.http.routers.master-odoo.entrypoints=web"
+      - "traefik.http.services.master-odoo.loadbalancer.server.port=8069"
+
+  odoo-tenant:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.tenant
+    image: odoo-tenant:19.0
+    scale: 0
+    networks:
+      - saas_control_net
+
+  saas-agent:
+    build:
+      context: ./zgil-platform
+      dockerfile: Dockerfile
+    image: saas-agent:latest
+    container_name: saas-agent
+    restart: unless-stopped
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_SUPERUSER=postgres
+      - DB_SUPERUSER_PASSWORD=${DB_PASSWORD:-postgres}
+      - DOCKER_NETWORK=saas_tenant_net
+      - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
+      - AGENT_SECRET=${AGENT_SECRET:-easorar_saas_secret_key_2026}
+      - ODOO_IMAGE=odoo-tenant:19.0
+      - DEV_MODE=false
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - odoo-backups:/var/lib/odoo/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - saas_control_net
+
+networks:
+  saas_control_net:
+    name: saas_control_net
+    driver: bridge
+  saas_tenant_net:
+    name: saas_tenant_net
+    driver: bridge
+
+volumes:
+  odoo-filestore:
+  odoo-db-data:
+  odoo-backups:

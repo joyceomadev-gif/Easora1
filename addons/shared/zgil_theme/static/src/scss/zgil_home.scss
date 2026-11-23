@@ -1,0 +1,367 @@
+/* ZGIL Home Screen Styles */
+
+.zg-home {
+    width: 100%;
+    min-height: 100%;
+    background-color: var(--zg-bg);
+    font-family: var(--zg-font-family);
+    color: var(--zg-ink);
+    overflow-y: auto;
+
+    .zg-home-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 32px;
+
+        @media (max-width: 640px) {
+            padding: 24px 16px;
+        }
+    }
+
+    // Greeting
+    .zg-home-greeting {
+        font-size: var(--zg-font-greeting);
+        font-weight: 700;
+        color: var(--zg-ink);
+        letter-spacing: -0.4px;
+        margin: 0 auto 20px auto;
+        line-height: 1.25;
+        text-align: center;
+        text-transform: capitalize;
+    }
+
+    // Search box
+    .zg-home-search-wrap {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 40px;
+
+        .zg-home-search {
+            width: 100%;
+            max-width: 380px;
+            height: 44px;
+            padding: 0 16px;
+            background: var(--zg-card);
+            border: var(--zg-border);
+            border-radius: var(--zg-radius-sm);
+            font-size: var(--zg-font-body);
+            font-family: var(--zg-font-family);
+            color: var(--zg-ink);
+            outline: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+            &::placeholder {
+                color: var(--zg-mut);
+            }
+
+            &:focus {
+                border-color: var(--zg-pri);
+                box-shadow: var(--zg-focus-ring);
+            }
+        }
+    }
+
+    // Module Card Grid
+    .zg-home-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 20px;
+    }
+
+    // Module Card
+    .zg-home-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--zg-card);
+        border: var(--zg-border);
+        border-radius: var(--zg-radius-md);
+        padding: 16px 20px;
+        cursor: pointer;
+        text-decoration: none;
+        user-select: none;
+        box-shadow: var(--zg-card-shadow);
+        transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+
+        &:hover, &:focus-visible {
+            border-color: var(--zg-pri);
+            transform: translateY(-2px);
+            box-shadow: var(--zg-card-shadow-hover);
+            outline: none;
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transform: none !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+    }
+
+    // Mint Icon Tile
+    .zg-home-tile {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: var(--zg-radius-sm);
+        background: var(--zg-mint);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--zg-pri);
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .zg-home-letter {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--zg-pri);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+    }
+
+    // Module Name
+    .zg-home-name {
+        font-size: var(--zg-font-card);
+        font-weight: 600;
+        color: var(--zg-ink);
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Empty state when search finds nothing
+    .zg-home-empty {
+        padding: 40px 0;
+        color: var(--zg-mut);
+        font-size: var(--zg-font-body);
+    }
+}
+
+// ============================================================================
+// Primary ZGIL Home Button in Top Navbar (replaces Odoo's 3x3 apps button)
+// ============================================================================
+.o_navbar_apps_menu.zg-navbar-apps-menu {
+    display: flex !important;
+    align-items: center !important;
+    height: 100% !important;
+    padding: 0 8px 0 12px !important;
+
+    .zg-nav-home-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        outline: none !important;
+        text-decoration: none !important;
+
+        .zg-nav-home-tile {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            border-radius: var(--zg-radius-sm) !important; /* 10px */
+            background-color: var(--zg-mint) !important; /* #E4F1EF - permanently visible without hover */
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+
+            svg {
+                width: 20px !important;
+                height: 20px !important;
+                stroke: var(--zg-pri) !important; /* #0F6B63 */
+                stroke-width: 1.8 !important;
+                stroke-linecap: round !important;
+                stroke-linejoin: round !important;
+                fill: none !important;
+            }
+
+            img {
+                width: 20px !important;
+                height: 20px !important;
+                object-fit: contain !important;
+            }
+        }
+
+        &:hover .zg-nav-home-tile {
+            transform: scale(1.05);
+            background-color: #d2e7e3 !important;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        &:active .zg-nav-home-tile {
+            transform: scale(0.96);
+        }
+
+        .zg-nav-home-text {
+            display: none;
+        }
+    }
+}
+
+.o_main_navbar .o_menu_brand {
+    font-weight: 600 !important;
+    font-size: 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding-left: 6px !important;
+}
+
+// ============================================================================
+// Clean Top Header / Nav Bar on Home Screen
+// ============================================================================
+body.zg-home-active {
+    header.o_navbar,
+    nav.o_main_navbar {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        border-bottom: 1px solid var(--zg-line) !important;
+        box-shadow: none !important;
+        color: var(--zg-ink) !important;
+        height: 48px !important;
+
+        .o_navbar_apps_menu.zg-navbar-apps-menu {
+            height: 48px !important;
+            padding: 0 16px !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            border-bottom: none !important;
+
+            .zg-nav-home-btn {
+                display: inline-flex !important;
+                align-items: center !important;
+                cursor: default !important;
+                background: transparent !important;
+                border: none !important;
+                height: 36px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: auto !important;
+
+                &:hover {
+                    background: transparent !important;
+                    border: none !important;
+                }
+
+                .zg-nav-home-icon {
+                    width: 36px !important;
+                    height: 36px !important;
+                    min-width: 36px !important;
+                    min-height: 36px !important;
+                    border-radius: 8px !important;
+                    background-color: var(--zg-mint) !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+
+                    svg {
+                        width: 20px !important;
+                        height: 20px !important;
+                        stroke: var(--zg-pri) !important;
+                    }
+                }
+
+                .zg-nav-home-text {
+                    display: inline-block !important;
+                    font-size: 15px !important;
+                    font-weight: 700 !important;
+                    color: var(--zg-ink) !important;
+                    margin-left: 10px !important;
+                    letter-spacing: -0.2px !important;
+                }
+
+                .zg-nav-home-badge {
+                    display: none !important;
+                }
+            }
+
+            .zg-active-app-header {
+                display: none !important;
+            }
+        }
+
+        // Hide module brand title and module sections (Customers, Vendors, etc.)
+        .o_menu_brand,
+        .o_menu_sections,
+        .o_navbar_breadcrumbs {
+            display: none !important;
+        }
+
+        // Clean Systray: keep only Company switcher and User avatar
+        .o_menu_systray {
+            align-items: center !important;
+
+            // Hide noisy icons on the Home screen
+            .o-mail-DiscussSystray-class,
+            .o_mail_activity_systray,
+            .o-mail-ActivityMenu,
+            *:has(i.fa-clock-o),
+            .zg-home-systray-btn {
+                display: none !important;
+            }
+
+            // Clean buttons and dropdown toggles
+            .btn, button, .dropdown-toggle, .o-dropdown {
+                color: var(--zg-ink) !important;
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                font-size: var(--zg-font-body) !important;
+                font-weight: 500 !important;
+
+                &:hover, &:focus {
+                    background-color: var(--zg-mint) !important;
+                    color: var(--zg-pri) !important;
+                }
+            }
+
+            // Company Switcher
+            .o_switch_company_menu {
+                color: var(--zg-ink) !important;
+                font-weight: 500 !important;
+                font-size: 14px !important;
+                margin-right: 8px !important;
+
+                button, .o-dropdown {
+                    color: var(--zg-ink) !important;
+                    font-weight: 500 !important;
+                }
+            }
+
+            // User avatar badge
+            .o_user_menu {
+                .o_user_avatar {
+                    width: 32px !important;
+                    height: 32px !important;
+                    border-radius: var(--zg-radius-sm) !important;
+                    border: 1px solid var(--zg-line) !important;
+                }
+
+                .text-success {
+                    display: none !important;
+                }
+            }
+        }
+    }
+}
