@@ -708,3 +708,118 @@
         }
     }
 }
+
+// ============================================================================
+// 6. Point of Sale Dashboard (.o_pos_kanban)
+// ============================================================================
+.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped:has([name="card_left"]),
+.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped:has(.o_kanban_record [name="card_left"]),
+.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped:has([name="opening_cash"]),
+.o_kanban_view.o_pos_kanban .o_kanban_renderer.o_kanban_ungrouped,
+.o_kanban_view.o_pos_kanban .o_kanban_renderer,
+.o_pos_kanban .o_kanban_renderer {
+    grid-template-columns: repeat(auto-fill, minmax(480px, 560px)) !important;
+    gap: 24px !important;
+    padding: 24px !important;
+}
+
+.o_kanban_view .o_kanban_renderer .o_kanban_record:has([name="card_left"]),
+.o_pos_kanban .o_kanban_record {
+    padding: 24px !important;
+    border-radius: var(--zg-radius-md, 14px) !important;
+    border: 1px solid var(--zg-line, #E3E6EB) !important;
+    background-color: #ffffff !important;
+    height: auto !important;
+    min-height: 180px !important;
+    width: 100% !important;
+    min-width: 460px !important;
+    max-width: 560px !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+
+    &:hover {
+        border-color: var(--zg-pri, #0F6B63) !important;
+        box-shadow: 0 4px 16px rgba(15, 107, 99, 0.08) !important;
+    }
+
+    [name="card_title"] {
+        .fs-4 {
+            font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+            font-weight: 700 !important;
+            color: var(--zg-ink, #16202E) !important;
+            font-size: 1.15rem !important;
+        }
+    }
+
+    .row.g-0 {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+
+        > [name="card_left"] {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 150px !important;
+            margin-right: 20px !important;
+        }
+
+        > .col-md-6:last-child {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 200px !important;
+            margin-left: auto !important;
+
+            .row {
+                display: flex !important;
+                align-items: baseline !important;
+                flex-wrap: nowrap !important;
+                margin-bottom: 4px !important;
+                
+                > .col-5,
+                > .col-6 {
+                    flex: 0 0 auto !important;
+                    width: auto !important;
+                    min-width: 72px !important;
+                    padding-right: 8px !important;
+                    padding-left: 0 !important;
+                    white-space: nowrap !important;
+                    font-weight: 500 !important;
+                    color: #64748B !important;
+                    word-break: normal !important;
+                    overflow-wrap: normal !important;
+                }
+
+                > .col-7,
+                > span.col-6,
+                > .field_last_session_closing_date {
+                    flex: 1 1 auto !important;
+                    width: auto !important;
+                    padding-left: 0 !important;
+                    padding-right: 0 !important;
+                    text-align: right !important;
+                    white-space: nowrap !important;
+                    font-weight: 600 !important;
+                    color: var(--zg-ink, #16202E) !important;
+                }
+            }
+        }
+    }
+
+    .btn-primary {
+        background-color: var(--zg-pri, #0F6B63) !important;
+        border-color: var(--zg-pri, #0F6B63) !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        padding: 8px 18px !important;
+
+        &:hover {
+            background-color: #0c564f !important;
+            border-color: #0c564f !important;
+        }
+    }
+}
+

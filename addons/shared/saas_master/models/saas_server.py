@@ -5,6 +5,7 @@ import secrets
 import hmac
 import hashlib
 import requests
+import os
 from odoo import models, fields, api, exceptions, _
 
 class SaasServer(models.Model):
@@ -16,7 +17,7 @@ class SaasServer(models.Model):
     agent_url = fields.Char(string="Agent API URL", default="http://saas-agent:8000", required=True)
     secret = fields.Char(
         string="Agent Secret Key",
-        default=lambda self: secrets.token_hex(32),
+        default=lambda self: os.getenv("AGENT_SECRET") or secrets.token_hex(32),
         required=True,
     )
     server_type = fields.Selection(

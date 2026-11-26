@@ -15,11 +15,10 @@ RUN chmod 755 /usr/local/bin/wait-for-psql.py
 RUN mkdir -p /opt/odoo/addons/shared /opt/odoo/addons/third_party /opt/odoo/addons/customers \
     && chown -R odoo:odoo /opt/odoo/addons
 
-# Copy ONLY client-side, third-party, and customer addons (NO saas_master!)
+# Copy ONLY client-side and third-party addons (NO saas_master, NO customer-specific addons!)
 COPY addons/shared/saas_client /opt/odoo/addons/shared/saas_client
 COPY addons/shared/zgil_theme /opt/odoo/addons/shared/zgil_theme
 COPY addons/third_party /opt/odoo/addons/third_party
-COPY addons/customers /opt/odoo/addons/customers
 
 RUN chown -R odoo:odoo /opt/odoo/addons
 

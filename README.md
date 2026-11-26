@@ -1,8 +1,8 @@
 # Easorar SaaS Platform (Odoo 19 Community Multi-Tenant)
 
-A multi-tenant SaaS platform built on Odoo 19 Community and Docker, styled with the **Easorar Theme** by Jetsoft. 
+A multi-tenant SaaS platform built on Odoo 19 Community and Docker, styled with the **Easorar Theme** by Jetsoft.
 
-The platform owner manages subscription plans, host servers, billing, and customer tenants from a central master Odoo instance. Customers purchase plans via self-service checkout, and the system automatically provisions an isolated Odoo instance and PostgreSQL database in seconds with user caps, automated SSO, backups, and subdomain routing.
+The platform owner manages subscription plans, host servers, billing, and customer tenants from a central master Odoo instance. Customers register via self-service onboarding, and the system automatically provisions an isolated Odoo instance and PostgreSQL database in seconds (~10-15s) with seat caps, automated single-use SSO, suspension lockout, and subdomain routing.
 
 ---
 
@@ -52,7 +52,7 @@ The platform owner manages subscription plans, host servers, billing, and custom
    - Independent FastAPI microservice bound to `127.0.0.1:8000` on `saas_control_net` (inaccessible to tenants).
    - Exposes REST endpoints (`/health`, `POST /tenants`, `/suspend`, `/resume`, `/backup`, `/tenants/{id}/audit-users`, `DELETE`).
    - Authenticated with canonical HMAC-SHA256 signatures (`X-Signature`, `X-Timestamp`, `X-Nonce`) with SQLite-backed persistent replay cache (`nonces.sqlite`) and sliding TTL purge.
-   - Uses the Docker Python SDK and PostgreSQL `psycopg2.sql` to clone databases and manage container lifecycles in ~18-19 seconds.
+   - Uses the Docker Python SDK and PostgreSQL `psycopg2.sql` to clone databases and manage container lifecycles in ~10-15 seconds.
 
 3. **Dedicated Customer Tenant Image (`odoo-tenant:19.0`):**
    - Built from `docker/Dockerfile.tenant` with zero control-plane code exposure (no `saas_master` code or models).
@@ -112,18 +112,22 @@ Expected output:
 
 ---
 
-### Step 3: Initialize the Baseline Template Database
+### Step 3: Initialize the Baseline Template Databases
 
-Tenant creation clones from `odoo_template_base` in seconds instead of running a slow 5-minute module initialization. Run the automated seeder script:
+Tenant creation clones from a pre-initialized template in ~10-15 seconds instead of running a slow module initialization on every signup. Run the automated seeder script:
 
 ```bash
-python scripts/seed_template_db.py
+# Seed all templates (base platform + retail vertical)
+python scripts/seed_template_db.py --template all
+
+# Or seed only the minimal baseline
+python scripts/seed_template_db.py --template base
 ```
 
 This script:
-1. Creates `odoo_template_base`.
-2. Installs `base`, `web`, `zgil_theme`, and `saas_client`.
-3. Terminates all connections and connection-locks the database (`datallowconn = false`) to guarantee instantaneous, race-free cloning.
+1. Creates `odoo_template_base` (with `base`, `web`, `mail`, `mail_bot`, `zgil_theme`, and `saas_client`).
+2. Optionally creates `odoo_template_retail` (cloned from base with Nigeria CoA, Point of Sale, Stock, and Accounting).
+3. Terminates all active connections and connection-locks the template databases (`datallowconn = false`) to guarantee instantaneous, race-free cloning.
 
 ---
 
@@ -191,9 +195,9 @@ From the master instance (**Easorar SaaS -> Tenants**), administrators can manag
 - **Dual-Network Segmentation & Traefik L7 Isolation:** Control plane services (`saas-master-odoo` and `saas-agent`) run on `saas_control_net`. Customer instances run on `saas_tenant_net`. Tenant containers cannot resolve, connect to, or probe the provisioning agent (Port 8000). Furthermore, Traefik applies L7 client IP filters rejecting tenant subnet traffic (`!ClientIP('172.21.0.0/16')`) on the master control plane router, completely blocking tenants from reaching master endpoints via reverse proxy.
 - **Zero Control-Plane Exposure (`odoo-tenant:19.0`):** Customer instances run on a dedicated tenant image built from `docker/Dockerfile.tenant` containing exclusively `saas_client` and `zgil_theme`. Master modules (`saas_master`) and control-plane models are completely absent from the image filesystem.
 - **PostgreSQL Access Lockdown & Subnet HBA Hardening:**
-  - `pg_hba.conf` subnet-level rules strictly restrict `saas_tenant_net` (`172.21.0.0/16`) to `usr_*` roles only, rejecting `postgres` and `odoo` superuser access from tenant networks.
-  - `REVOKE CONNECT ON DATABASE ... FROM PUBLIC` is enforced across `saas_master_db`, `odoo_template_base`, and every tenant database.
-  - Each tenant operates under an isolated role (`usr_<hash>`) generated with `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 25`.
+  - `pg_hba.conf` subnet-level regex allowlist strictly restricts `saas_tenant_net` (`172.21.0.0/16`) to `/^usr_` roles only (`host all /^usr_ 172.21.0.0/16 scram-sha-256` followed by `host all all 172.21.0.0/16 reject`), immediately blocking `postgres`, `odoo`, and all administrative roles from tenant containers.
+  - `REVOKE CONNECT ON DATABASE ... FROM PUBLIC` is enforced across `saas_master_db`, template databases, and every tenant database.
+  - Master role `odoo` is explicitly excluded from tenant databases; each tenant operates strictly under its own isolated role (`usr_<hash>`) generated with `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 25`.
   - Roles can only connect to their own assigned tenant database and cannot read from other tenants or master databases.
   - Ownership transfers (`ALTER TABLE/SEQUENCE/VIEW ... OWNER TO`) are strictly scoped to the tenant database's `public` schema, eliminating cluster-wide ownership reassignment risks.
 - **Container Hardening:**
@@ -210,3 +214,18 @@ From the master instance (**Easorar SaaS -> Tenants**), administrators can manag
 - **Single-Use SSO Tokens:** SSO handoff links expire in 60 seconds and enforce single-use nonce consumption.
 - **Anti-Tampering & Client Config Lockout:** Tenant administrators are prohibited from uninstalling `saas_client` or `zgil_theme`. Additionally, `saas.client.config` access rights in `ir.model.access.csv` are strictly read-only (`1,0,0,0`) for `base.group_system`, preventing tenant administrators from modifying seat caps, plan definitions, or contract states via ORM or RPC.
 - **Database Manager Disabled:** `list_db = False` is enforced in tenant and master configuration, protecting `/web/database/manager`.
+
+---
+
+## 6. Project Roadmap & Implementation Status
+
+| Phase | Milestone | Scope & Deliverables | Status |
+|---|---|---|---|
+| **Phase 1** | Foundation & Architecture | Dual network topology, container specifications, PostgreSQL schema security, theme module | 🟢 Complete |
+| **Phase 2** | Provisioning Engine | FastAPI agent, rapid template cloning (~5-10s), Traefik dynamic routing, persistent HMAC replay cache | 🟢 Complete |
+| **Phase 3** | Self-Service Signup | Self-service registration (`/saas/signup`), AJAX subdomain validation, asynchronous provisioning polling | 🟢 Complete |
+| **Phase 4** | Tenant Bridge & Security | `saas_client` seat cap enforcement, anti-tamper protections, single-use SSO handoff, trial expiry lockout | 🟢 Complete |
+| **Phase 5** | Invoicing, Dunning & Portal | Automated subscription invoicing (`account.move`), dunning cron, customer portal billing tabs, public marketing landing page (`/`) | 🟢 Complete |
+| **Phase 6** | Automated Operations | Scheduled backups to S3/remote storage, one-click restore UI, custom domains & automated TLS/ACME | 🟡 Roadmap |
+| **Phase 7** | Scale & Clustering | Multi-server agent federation, distributed job queues, cross-region replication | 🟡 Roadmap |
+

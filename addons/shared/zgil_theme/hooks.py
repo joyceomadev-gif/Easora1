@@ -62,6 +62,20 @@ def post_init_hook(env):
     except Exception as e:
         _logger.warning("Could not customize EasorarBot: %s", e)
 
+    # Update default company logos to Easorar logo
+    try:
+        logo_path = os.path.join(os.path.dirname(__file__), "static", "src", "img", "easorar_logo.png")
+        if os.path.exists(logo_path):
+            with open(logo_path, "rb") as f:
+                easorar_logo_b64 = base64.b64encode(f.read())
+            companies = env["res.company"].sudo().search([])
+            for comp in companies:
+                if comp.uses_default_logo or not comp.logo:
+                    comp.partner_id.sudo().write({"image_1920": easorar_logo_b64})
+                    comp.sudo().write({"uses_default_logo": True})
+    except Exception as e:
+        _logger.warning("Could not set default Easorar company logo: %s", e)
+
     # Clear menu cache
     try:
         env.registry.clear_cache()

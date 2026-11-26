@@ -440,22 +440,29 @@ odoo-client/ (Root SaaS Platform Repository)
 | **Provisioning Agent** | Filestore Volume Replicator (`alpine` runner) | 🟢 Complete | `zgil-platform/app/docker_service.py` |
 | **Provisioning Agent** | REST endpoints (`/health`, `/tenants`, `/suspend`, `/resume`, `/backup`, `DELETE`) | 🟢 Complete | `zgil-platform/app/main.py` |
 | **Provisioning Agent** | Canonical HMAC-SHA256 & Nonce Replay Guard | 🟢 Complete | `zgil-platform/app/main.py` |
-| **Tenant Bridge** | Internal user limit validation (Locking & Quota) | 🟢 Complete | `addons/shared/saas_client/models/res_users.py` |
+| **Security Hardening** | Subnet HBA regex allowlist (`/^usr_` on `saas_tenant_net`) | 🟢 Complete | `docker/init/02-hba-hardening.sh` |
+| **Security Hardening** | Traefik L7 cross-network isolation (`!ClientIP`) | 🟢 Complete | `docker-compose.yml` |
+| **Security Hardening** | Client config RPC lockout (`ir.model.access.csv` 1,0,0,0) | 🟢 Complete | `addons/shared/saas_client/security/ir.model.access.csv` |
+| **Security Hardening** | Tenant database isolation (master role excluded from tenant DBs) | 🟢 Complete | `zgil-platform/app/db_service.py` |
+| **Tenant Bridge** | Internal user limit validation (Atomic row-locking & Quota) | 🟢 Complete | `addons/shared/saas_client/models/res_users.py` |
 | **Tenant Bridge** | Anti-tamper uninstallation guard | 🟢 Complete | `addons/shared/saas_client/models/ir_module_module.py` |
 | **Tenant Bridge** | Single-use tenant-bound SSO controller | 🟢 Complete | `addons/shared/saas_client/controllers/sso.py` |
-| **Tenant Bridge** | Telemetry cron reporting | 🟢 Complete | `addons/shared/saas_client/data/saas_client_cron.xml` |
+| **Tenant Bridge** | Telemetry cron reporting | 🟡 In Progress | Local telemetry logged; master webhook scheduled for Phase 5 |
 | **Master Platform** | Server, Plan, Tenant, Contract & Job models | 🟢 Complete | `addons/shared/saas_master/models/*.py` |
 | **Master Platform** | Subdomain & Tenant ID Uniqueness (`@api.constrains`) | 🟢 Complete | `addons/shared/saas_master/models/saas_tenant.py` |
 | **Master Platform** | Bootstrap data (Default Server & Plans) | 🟢 Complete | `addons/shared/saas_master/data/saas_master_bootstrap.xml` |
-| **Master Platform** | Asynchronous Job Worker Cron & Password Queueing | 🟢 Complete | `addons/shared/saas_master/data/saas_master_cron.xml` |
-| **Master Platform** | Job Management & Retry Views | 🟢 Complete | `addons/shared/saas_master/views/saas_job_views.xml` |
+| **Master Platform** | Asynchronous Job Worker Cron & Password Redaction | 🟢 Complete | `addons/shared/saas_master/models/saas_job.py` |
+| **Master Platform** | Job Management & Retry Views (Locked during running) | 🟢 Complete | `addons/shared/saas_master/views/saas_job_views.xml` |
 | **Master Platform** | XML Manifest Dependency Load Order (Resolved C1) | 🟢 Complete | `addons/shared/saas_master/__manifest__.py` |
 | **Master Platform** | Stored Server Tenant Counter (Resolved C2) | 🟢 Complete | `addons/shared/saas_master/models/saas_server.py` |
 | **Master Platform** | Easorar Theme menus, forms & list views | 🟢 Complete | `addons/shared/saas_master/views/saas_*_views.xml` |
-| **Master Platform** | Customer Portal (`/my/instances`, `/my/instances/<id>`, SSO) | 🟢 Complete | `addons/shared/saas_master/controllers/portal.py` |
+| **Master Platform** | Customer Portal (Instances List, Detail, SSO, Invoices Table) | 🟢 Complete | `addons/shared/saas_master/controllers/portal.py` |
 | **Master Platform** | Self-Service Signup & Subdomain AJAX Checker | 🟢 Complete | `addons/shared/saas_master/controllers/onboarding.py` |
 | **Master Platform** | Tokenized Provisioning Progress UI Screen | 🟢 Complete | `addons/shared/saas_master/views/onboarding_templates.xml` |
-| **Master Platform** | Expiry & Auto-Suspension Cron | 🟢 Complete | `addons/shared/saas_master/data/saas_master_cron.xml` |
-| **Operations** | Database Template Seeder (`odoo_template_base`) | 🟢 Complete | `scripts/seed_template_db.py` |
+| **Master Platform** | Public Marketing Landing Page (`/`) | 🟢 Complete | `addons/shared/saas_master/views/landing_templates.xml` |
+| **Master Platform** | Subscription Invoicing Engine (`account.move`) | 🟢 Complete | `addons/shared/saas_master/models/saas_contract.py` |
+| **Master Platform** | Expiry & Auto-Suspension Dunning Cron | 🟢 Complete | `addons/shared/saas_master/data/saas_master_cron.xml` |
+| **Master Platform** | Out-of-band tenant user quota audit UI action | 🟢 Complete | `addons/shared/saas_master/models/saas_tenant.py` |
+| **Operations** | Database Template Seeder (`odoo_template_base` & `odoo_template_retail`) | 🟢 Complete | `scripts/seed_template_db.py` |
 | **Operations** | Complete Platform Runbook & Operator Guide | 🟢 Complete | `README.md` |
 

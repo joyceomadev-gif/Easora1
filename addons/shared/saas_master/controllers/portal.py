@@ -23,11 +23,13 @@ class SaasCustomerPortal(CustomerPortal):
             ("state", "!=", "deleted"),
         ], order="create_date desc")
 
+        base_domain = request.env["ir.config_parameter"].sudo().get_param("saas.base_domain", "localhost")
         values = self._prepare_portal_layout_values()
         values.update({
             "tenants": tenants,
             "page_name": "instances",
             "default_url": "/my/instances",
+            "base_domain": base_domain,
         })
         return request.render("saas_master.portal_my_instances_template", values)
 
@@ -43,9 +45,18 @@ class SaasCustomerPortal(CustomerPortal):
         if not tenant:
             return request.redirect("/my/instances")
 
+        base_domain = request.env["ir.config_parameter"].sudo().get_param("saas.base_domain", "localhost")
+        invoices = tenant.contract_id.invoice_ids.sorted(
+            key=lambda inv: inv.invoice_date or inv.create_date.date(),
+            reverse=True
+        ) if tenant.contract_id else []
+
         values = self._prepare_portal_layout_values()
         values.update({
             "tenant": tenant,
+            "contract": tenant.contract_id,
+            "invoices": invoices,
+            "base_domain": base_domain,
             "page_name": "instance_detail",
         })
         return request.render("saas_master.portal_my_instance_detail_template", values)

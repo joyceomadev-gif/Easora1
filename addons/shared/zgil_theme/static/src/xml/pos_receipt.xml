@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Rebrand OdooLogo in Point of Sale to Easorar Logo -->
+    <t t-name="zgil_theme.OdooLogo" t-inherit="point_of_sale.OdooLogo" t-inherit-mode="extension">
+        <xpath expr="//div" position="replace">
+            <div t-attf-class="{{ props.class }} d-inline-flex align-items-center" t-attf-style="{{ props.style }}">
+                <img src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="height: 1.5rem; max-width: 100%; object-fit: contain;"/>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Fix Receipt Header: Replace camera placeholder icon with Clean Company Name Header -->
+    <t t-name="zgil_theme.ReceiptHeader" t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension">
+        <xpath expr="//img[hasclass('pos-receipt-logo')]" position="replace">
+            <t t-if="hasCustomLogo">
+                <img t-att-src="logoUrl" alt="Logo" class="pos-receipt-logo"/>
+            </t>
+            <t t-else="">
+                <div class="pos-receipt-title pt-2 pb-1 text-center">
+                    <span class="fs-2 fw-bold text-dark" t-esc="order.company.name"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+    <!-- Fix Order Receipt Footer: Replace "Powered by Odoo" with "Powered by Easorar" -->
+    <t t-name="zgil_theme.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('footer-powered-by')]" position="replace">
+            <div class="pos-receipt-order-data text-center pt-3 footer-powered-by">
+                <span>Powered by <b class="text-primary">Easorar</b></span>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

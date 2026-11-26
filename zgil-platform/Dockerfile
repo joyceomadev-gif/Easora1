@@ -14,8 +14,12 @@ RUN python3 -m pip install --no-cache-dir --break-system-packages --ignore-insta
 # Copy application code
 COPY app/ ./app/
 
+RUN mkdir -p /backups /var/lib/odoo/backups && chown -R odoo:odoo /app /backups /var/lib/odoo/backups && chmod 775 /backups
+
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
+
+USER odoo
 
 # Expose port (default FastAPI/uvicorn)
 EXPOSE 8000

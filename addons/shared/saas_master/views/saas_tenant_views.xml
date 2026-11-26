@@ -29,6 +29,18 @@
                             class="oe_highlight" invisible="state not in ('draft', 'failed')"/>
                     <button name="action_login_sso" string="One-Click SSO Login" type="object"
                             class="oe_highlight" invisible="state != 'running'"/>
+                    <button name="action_login_support_sso" string="Support Login (Apps)" type="object"
+                            groups="saas_master.group_easorar_support"
+                            invisible="state != 'running'"/>
+                    <button name="action_sync_plan_modules" string="Sync Plan Modules" type="object"
+                            groups="saas_master.group_easorar_support"
+                            invisible="state != 'running'"/>
+                    <button name="action_audit_users" string="Audit Users" type="object"
+                            invisible="state != 'running'"/>
+                    <button name="action_backup_now" string="Backup Now" type="object"
+                            invisible="state != 'running'"/>
+                    <button name="action_restart_container" string="Restart" type="object"
+                            invisible="state != 'running'"/>
                     <button name="action_suspend" string="Suspend" type="object"
                             invisible="state != 'running'"/>
                     <button name="action_resume" string="Resume" type="object"
@@ -60,9 +72,14 @@
                         <group>
                             <field name="db_name"/>
                             <field name="container_id"/>
+                            <field name="template_db_used"/>
+                            <field name="template_version"/>
                         </group>
                         <group>
                             <field name="admin_login"/>
+                            <field name="installed_plan_modules"/>
+                            <field name="has_module_mismatch"/>
+                            <field name="downgrade_flag_modules" invisible="not has_module_mismatch"/>
                         </group>
                     </group>
                 </sheet>
@@ -71,9 +88,33 @@
         </field>
     </record>
 
+    <record id="view_saas_tenant_search" model="ir.ui.view">
+        <field name="name">saas.tenant.search</field>
+        <field name="model">saas.tenant</field>
+        <field name="arch" type="xml">
+            <search string="Search Tenant Instances">
+                <field name="name" string="Tenant Name"/>
+                <field name="subdomain"/>
+                <field name="partner_id"/>
+                <field name="plan_id"/>
+                <field name="server_id"/>
+                <separator/>
+                <filter string="Running" name="filter_running" domain="[('state', '=', 'running')]"/>
+                <filter string="Suspended" name="filter_suspended" domain="[('state', '=', 'suspended')]"/>
+                <filter string="Failed" name="filter_failed" domain="[('state', '=', 'failed')]"/>
+                <group name="group_by">
+                    <filter string="State" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Plan" name="group_by_plan" context="{'group_by': 'plan_id'}"/>
+                    <filter string="Host Server" name="group_by_server" context="{'group_by': 'server_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_saas_tenant" model="ir.actions.act_window">
         <field name="name">Tenant Instances</field>
         <field name="res_model">saas.tenant</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_saas_tenant_search"/>
     </record>
 </odoo>

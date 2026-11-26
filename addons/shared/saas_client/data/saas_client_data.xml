@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Ensure Easorar Support user exists and erp_manager ACLs are tightened on install/upgrade -->
+        <function model="saas.client.config" name="_ensure_easorar_support_user"/>
+        <function model="saas.client.config" name="_enforce_erp_manager_hardening"/>
+    </data>
+</odoo>

@@ -13,10 +13,15 @@ router.stateToUrl = function (state) {
 // 2. Parse incoming /easorar URLs using Odoo's urlToState
 const origUrlToState = router.urlToState;
 router.urlToState = function (urlObj) {
-    if (urlObj && urlObj.pathname && urlObj.pathname.startsWith("/easorar")) {
-        const mappedUrl = new URL(urlObj.href);
-        mappedUrl.pathname = mappedUrl.pathname.replace(/^\/easorar/, "/odoo");
-        return origUrlToState.call(this, mappedUrl);
+    if (urlObj && urlObj.pathname) {
+        if (urlObj.pathname.includes("action-point_of_sale.action_client_pos_menu")) {
+            urlObj.pathname = urlObj.pathname.replace("action-point_of_sale.action_client_pos_menu", "point-of-sale");
+        }
+        if (urlObj.pathname.startsWith("/easorar")) {
+            const mappedUrl = new URL(urlObj.href);
+            mappedUrl.pathname = mappedUrl.pathname.replace(/^\/easorar/, "/odoo");
+            return origUrlToState.call(this, mappedUrl);
+        }
     }
     return origUrlToState.apply(this, arguments);
 };

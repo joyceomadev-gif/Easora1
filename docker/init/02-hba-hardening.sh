@@ -22,6 +22,12 @@ is_hardening_in_valid_position() {
 }
 
 if [ -f "$PG_HBA" ]; then
+    # Ensure template1 is permanently locked down from connections
+    if pg_isready -q; then
+        psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" -c "REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;" 2>/dev/null || true
+        psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" -c "ALTER DATABASE template1 WITH ALLOW_CONNECTIONS false;" 2>/dev/null || true
+    fi
+
     # Fast path: check if the exact hardening block with current subnet is active AND strictly before catch-all
     if grep -q "BEGIN_SAAS_TENANT_NET_HARDENING" "$PG_HBA" && grep -q "$TENANT_SUBNET" "$PG_HBA"; then
         if is_hardening_in_valid_position; then
@@ -53,9 +59,10 @@ if [ -f "$PG_HBA" ]; then
         exit 1
     fi
 
-    # Reload config if postgres is currently running
+    # Reload config and harden template1 if postgres is currently running
     if pg_isready -q; then
         psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" -c "SELECT pg_reload_conf();" || true
-        echo "PostgreSQL configuration reloaded successfully."
+        psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" -c "REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;" || true
+        echo "PostgreSQL configuration reloaded and template1 hardened successfully."
     fi
 fi

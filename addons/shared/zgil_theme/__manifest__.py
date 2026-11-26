@@ -15,7 +15,7 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
     """,
     "author": "Jetsoft",
     "license": "LGPL-3",
-    "depends": ["web", "mail", "mail_bot"],
+    "depends": ["web", "mail", "mail_bot", "portal"],
     "data": [
         "data/ir_config_parameter.xml",
         "data/actions.xml",
@@ -31,6 +31,7 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
             "zgil_theme/static/src/scss/zgil_tokens.scss",
             "zgil_theme/static/src/scss/typography.scss",
             "zgil_theme/static/src/scss/login.scss",
+            "zgil_theme/static/src/scss/portal.scss",
             "zgil_theme/static/src/js/favicon.js",
         ],
         "web.assets_backend": [
@@ -60,6 +61,8 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
             "zgil_theme/static/src/scss/zgil_tokens.scss",
             "zgil_theme/static/src/scss/pos_theme.scss",
             "zgil_theme/static/src/js/favicon.js",
+            "zgil_theme/static/src/js/pos_receipt_patch.js",
+            "zgil_theme/static/src/xml/pos_receipt.xml",
         ],
     },
     "post_init_hook": "post_init_hook",

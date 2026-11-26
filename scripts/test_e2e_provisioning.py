@@ -181,6 +181,16 @@ def run_test(env_param=None):
         print(f"FAIL: Expected redirect (302/303) from SSO, got {sso_res.status_code}: {sso_res.text}")
         sys.exit(1)
 
+    # Test out-of-band user quota audit action
+    audit_res = tenant.action_audit_users()
+    audit_msg = audit_res.get("params", {}).get("message", "")
+    import re
+    match = re.search(r"(\d+)", audit_msg)
+    if not match or int(match.group(1)) < 1:
+        print(f"FAIL: Expected out-of-band audit to report >= 1 active users, got message: '{audit_msg}'")
+        sys.exit(1)
+    print(f"[OK] Out-of-band user audit verified: {match.group(1)} active internal user(s) confirmed.")
+
     # 4b. Test Customer Portal Access Rights & Record Rules
     print("\n--- Step 4b: Testing Customer Portal Access Rights ---")
     portal_user = env["res.users"].search([("login", "=", partner.email)], limit=1)

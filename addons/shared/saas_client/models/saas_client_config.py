@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, exceptions, _
 import logging
 
 _logger = logging.getLogger(__name__)
+
 
 class SaasClientConfig(models.Model):
     _name = "saas.client.config"
@@ -12,7 +13,7 @@ class SaasClientConfig(models.Model):
     tenant_id = fields.Char(string="Tenant ID", index=True)
     subdomain = fields.Char(string="Subdomain")
     master_url = fields.Char(string="Master Platform URL")
-    secret_token = fields.Char(string="Shared SSO Secret Token")
+    secret_token = fields.Char(string="Shared SSO Secret Token", groups="base.group_system", copy=False)
     max_internal_users = fields.Integer(string="Maximum Internal Users", default=5)
     status = fields.Selection(
         [
@@ -26,16 +27,134 @@ class SaasClientConfig(models.Model):
     )
     expiry_date = fields.Date(string="Plan Expiry Date")
 
+    def write(self, vals):
+        if not self.env.su:
+            raise exceptions.AccessDenied(_("Security Violation: SaaS Configuration cannot be modified directly."))
+        return super().write(vals)
+
+    def unlink(self):
+        if not self.env.su:
+            raise exceptions.AccessDenied(_("Security Violation: SaaS Configuration cannot be deleted."))
+        return super().unlink()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and self.search_count([]) > 0:
+            raise exceptions.AccessDenied(_("Security Violation: SaaS Configuration cannot be created directly."))
+        return super().create(vals_list)
+
+    @api.model
+    def _register_hook(self):
+        super()._register_hook()
+        try:
+            with self.env.cr.savepoint():
+                self.env.cr.execute("SELECT pg_advisory_xact_lock(918273645);")
+                self._ensure_easorar_support_user()
+                self._enforce_erp_manager_hardening()
+        except Exception as err:
+            _logger.warning("SaaS Client _register_hook skipped/deferred: %s", err)
+
     @api.model
     def get_config(self):
         config = self.search([], limit=1)
         if not config:
-            config = self.create({
-                "name": "Default SaaS Config",
-                "max_internal_users": 5,
-                "status": "running",
+            _logger.critical("Security violation: saas_client_config record is missing. Failing closed.")
+            config = self.sudo().create({
+                "name": "Tampered SaaS Config",
+                "max_internal_users": 0,
+                "status": "suspended",
             })
         return config
+
+    @api.model
+    def _ensure_easorar_support_user(self):
+        """Creates or updates the hidden SSO-only Easorar Support account on install/upgrade."""
+        support_group = self.env.ref("saas_client.group_easorar_support", raise_if_not_found=False)
+        if not support_group:
+            return
+        Users = self.env["res.users"].sudo().with_context(active_test=False, no_reset_password=True)
+        support_user = Users.search([("login", "=", "support@easorar.com")], limit=1)
+        if not support_user:
+            support_user = Users.create({
+                "name": "Easorar Support",
+                "login": "support@easorar.com",
+                "email": "support@easorar.com",
+                "is_easorar_support": True,
+                "active": True,
+                "group_ids": [(4, support_group.id)],
+            })
+        else:
+            vals = {
+                "is_easorar_support": True,
+                "active": True,
+                "group_ids": [(4, support_group.id)],
+            }
+            if support_user.password:
+                vals["password"] = False
+            support_user.write(vals)
+
+    @api.model
+    def _enforce_erp_manager_hardening(self):
+        """Tightens base.group_erp_manager ACLs and locks ir.module.module to read-only for non-support users."""
+        erp_group = self.env.ref("base.group_erp_manager", raise_if_not_found=False)
+        if not erp_group:
+            return
+
+        restricted_models = [
+            "ir.rule",
+            "ir.model.access",
+            "ir.model",
+            "ir.model.constraint",
+            "ir.model.data",
+            "ir.model.fields",
+            "ir.model.fields.selection",
+            "ir.model.relation",
+            "res.groups.privilege",
+            "reset.view.arch.wizard",
+            "ir.module.module",
+        ]
+        acls = self.env["ir.model.access"].sudo().search([
+            ("group_id", "=", erp_group.id),
+            ("model_id.model", "in", restricted_models),
+        ])
+        if acls:
+            acls.write({
+                "perm_write": False,
+                "perm_create": False,
+                "perm_unlink": False,
+            })
+
+        # Keep perm_write=True on res.groups so erp_manager can assign non-protected groups
+        # (ResGroups.write() blocks protected groups and structural fields), while blocking create/unlink.
+        group_acls = self.env["ir.model.access"].sudo().search([
+            ("group_id", "=", erp_group.id),
+            ("model_id.model", "=", "res.groups"),
+        ])
+        if group_acls:
+            group_acls.write({
+                "perm_write": True,
+                "perm_create": False,
+                "perm_unlink": False,
+            })
+
+        # Ensure ir.module.module has no write/create/unlink ACLs for any group other than group_system/support
+        module_acls = self.env["ir.model.access"].sudo().search([
+            ("model_id.model", "=", "ir.module.module"),
+            ("group_id", "!=", self.env.ref("base.group_system").id),
+            ("group_id", "!=", self.env.ref("saas_client.group_easorar_support").id),
+        ])
+        if module_acls:
+            module_acls.write({
+                "perm_write": False,
+                "perm_create": False,
+                "perm_unlink": False,
+            })
+
+        # Hide base_import_module menu if installed
+        import_menu = self.env.ref("base_import_module.menu_view_base_module_import", raise_if_not_found=False)
+        support_group = self.env.ref("saas_client.group_easorar_support", raise_if_not_found=False)
+        if import_menu and support_group:
+            import_menu.sudo().write({"group_ids": [(6, 0, [support_group.id])]})
 
     @api.model
     def _cron_report_telemetry(self):
@@ -43,10 +162,10 @@ class SaasClientConfig(models.Model):
         config = self.get_config()
         if not config.master_url or not config.secret_token:
             return
-        
-        user_count = self.env["res.users"].search_count([
+
+        user_count = self.env["res.users"].sudo().search_count([
             ("share", "=", False),
             ("active", "=", True),
+            ("is_easorar_support", "=", False),
         ])
         _logger.info("SaaS Client Telemetry: Tenant %s has %s active internal users", config.tenant_id, user_count)
-        # HTTP call to master reporting endpoint will be plugged in Phase 4

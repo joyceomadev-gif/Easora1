@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_saas_client_config_admin,saas.client.config.admin,model_saas_client_config,base.group_system,1,0,0,0
+access_res_config_settings_erp_manager,res.config.settings.erp_manager,base.model_res_config_settings,base.group_erp_manager,1,1,1,0
+access_ir_mail_server_erp_manager,ir.mail.server.erp_manager,base.model_ir_mail_server,base.group_erp_manager,1,1,1,1

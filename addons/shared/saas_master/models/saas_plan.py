@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields
+from odoo import models, fields, api
+
 
 class SaasPlan(models.Model):
     _name = "saas.plan"
@@ -18,11 +19,59 @@ class SaasPlan(models.Model):
     included_users = fields.Integer(string="Included Internal Users", default=5)
     max_users = fields.Integer(string="Maximum Allowed Users", default=20)
     trial_days = fields.Integer(string="Trial Days", default=14)
+    template_id = fields.Many2one("saas.template", string="Database Template")
     template_db = fields.Char(string="Template DB Name", default="odoo_template_retail")
+    module_catalog_ids = fields.Many2many(
+        "saas.module.catalog",
+        "saas_plan_module_catalog_rel",
+        "plan_id",
+        "module_id",
+        string="Default Modules",
+    )
     module_names = fields.Char(
         string="Bundled Modules",
-        help="Comma-separated module technical names (e.g. chicken_farm_module,zgil_theme)",
+        help="Comma-separated module technical names (auto-synced from Default Modules when selected)",
         default="zgil_theme",
     )
     active = fields.Boolean(string="Active", default=True)
     tenant_ids = fields.One2many("saas.tenant", "plan_id", string="Tenants")
+
+    @api.onchange("template_id")
+    def _onchange_template_id(self):
+        if self.template_id:
+            self.template_db = self.template_id.db_name
+
+    @api.onchange("module_catalog_ids")
+    def _onchange_module_catalog_ids(self):
+        if self.module_catalog_ids:
+            self.module_names = ",".join(self.module_catalog_ids.mapped("technical_name"))
+
+    def get_effective_module_list(self):
+        self.ensure_one()
+        if self.module_catalog_ids:
+            return self.module_catalog_ids.mapped("technical_name")
+        return [m.strip() for m in (self.module_names or "").split(",") if m.strip()]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("template_id") and not vals.get("template_db"):
+                tmpl = self.env["saas.template"].browse(vals["template_id"])
+                if tmpl.exists():
+                    vals["template_db"] = tmpl.db_name
+        records = super().create(vals_list)
+        for rec in records:
+            if rec.module_catalog_ids:
+                rec.module_names = ",".join(rec.module_catalog_ids.mapped("technical_name"))
+        return records
+
+    def write(self, vals):
+        if vals.get("template_id"):
+            tmpl = self.env["saas.template"].browse(vals["template_id"])
+            if tmpl.exists():
+                vals["template_db"] = tmpl.db_name
+        res = super().write(vals)
+        if "module_catalog_ids" in vals:
+            for rec in self:
+                rec.module_names = ",".join(rec.module_catalog_ids.mapped("technical_name"))
+        return res

@@ -6,3 +6,10 @@ access_saas_contract_manager,saas.contract.manager,model_saas_contract,base.grou
 access_saas_job_manager,saas.job.manager,model_saas_job,base.group_system,1,1,1,1
 access_saas_tenant_portal,saas.tenant.portal,model_saas_tenant,base.group_portal,1,0,0,0
 access_saas_contract_portal,saas.contract.portal,model_saas_contract,base.group_portal,1,0,0,0
+access_saas_plan_portal,saas.plan.portal,model_saas_plan,base.group_portal,1,0,0,0
+access_saas_signup_attempt_public,saas.signup.attempt,model_saas_signup_attempt,base.group_public,1,1,1,1
+access_saas_signup_attempt_user,saas.signup.attempt,model_saas_signup_attempt,base.group_user,1,1,1,1
+access_saas_support_audit_log_support,saas.support.audit.log.support,model_saas_support_audit_log,saas_master.group_easorar_support,1,0,1,0
+access_saas_support_audit_log_system,saas.support.audit.log.system,model_saas_support_audit_log,base.group_system,1,0,0,0
+access_saas_module_catalog_manager,saas.module.catalog.manager,model_saas_module_catalog,base.group_system,1,1,1,1
+access_saas_template_manager,saas.template.manager,model_saas_template,base.group_system,1,1,1,1

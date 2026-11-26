@@ -2,83 +2,124 @@
 <odoo>
     <!-- Self-Service Signup Template -->
     <template id="saas_signup_template" name="Easorar SaaS Signup">
-        <t t-call="web.layout">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
             <t t-set="title">Deploy Your Dedicated ERP — Easorar SaaS</t>
-            <div class="container py-5" style="max-width: 850px; font-family: 'Inter', sans-serif;">
-                <div class="text-center mb-5">
-                    <h2 class="fw-bold" style="color: #0F6B63;">Deploy Your Dedicated ERP Instance</h2>
-                    <p class="text-muted">Instant cloud provisioning, isolated database, and full access to business applications.</p>
+            <div class="container py-5" style="max-width: 960px; font-family: 'Inter', system-ui, -apple-system, sans-serif;">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <img src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="height: 40px;"/>
+                    </div>
+                    <div>
+                        <span class="text-muted small me-2">Already have an account?</span>
+                        <a href="/my/instances" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                            Sign In / Portal &amp;rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">Deploy Your Dedicated ERP Instance</h2>
+                    <p class="text-muted">Instant cloud provisioning, isolated PostgreSQL database, and turnkey enterprise apps.</p>
                 </div>
 
                 <t t-if="errors">
-                    <div class="alert alert-danger mb-4">
+                    <div class="alert alert-danger shadow-sm border-0 mb-4 rounded-3">
                         <ul class="mb-0">
                             <li t-foreach="errors" t-as="err"><span t-esc="err"/></li>
                         </ul>
                     </div>
                 </t>
 
-                <form action="/saas/signup" method="post" class="card shadow border-0 p-4 rounded-3">
+                <form id="signup_form" action="/saas/signup" method="post" class="card shadow-sm border p-4 p-md-5 rounded-4 bg-white">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                     <!-- Step 1: Organization Details -->
-                    <h5 class="fw-bold mb-3" style="color: #0F6B63;">1. Company &amp; Contact Details</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center"
+                              style="width: 28px; height: 28px;">1</span>
+                        <h5 class="fw-bold mb-0 text-primary">Company &amp; Contact Details</h5>
+                    </div>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Company / Organization Name</label>
-                            <input type="text" name="company_name" class="form-control form-control-lg" required="required"
-                                   placeholder="e.g. Taghini Farms Ltd" t-att-value="form_data.get('company_name', '')"/>
+                            <label class="form-label fw-semibold text-secondary small">Company / Organization Name</label>
+                            <input type="text" name="company_name" class="form-control form-control-lg rounded-3 fs-6" required="required"
+                                   placeholder="e.g. Acme Retail Ltd" t-att-value="form_data.get('company_name', '')"/>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Contact Email (Admin Login)</label>
-                            <input type="email" name="contact_email" class="form-control form-control-lg" required="required"
+                            <label class="form-label fw-semibold text-secondary small">Your Full Name</label>
+                            <input type="text" name="contact_name" class="form-control form-control-lg rounded-3 fs-6"
+                                   placeholder="e.g. Jane Doe" t-att-value="form_data.get('contact_name', '')"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-secondary small">Admin Email (Login)</label>
+                            <input type="email" name="contact_email" class="form-control form-control-lg rounded-3 fs-6" required="required"
                                    placeholder="admin@yourcompany.com" t-att-value="form_data.get('contact_email', '')"/>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Admin Password</label>
-                            <input type="password" name="admin_password" class="form-control form-control-lg" required="required"
-                                   placeholder="Choose a secure password"/>
+                            <label class="form-label fw-semibold text-secondary small">Admin Password</label>
+                            <input type="password" name="admin_password" class="form-control form-control-lg rounded-3 fs-6" required="required"
+                                   placeholder="Choose a strong password"/>
                         </div>
                     </div>
+
+                    <hr class="text-muted my-3 opacity-25"/>
 
                     <!-- Step 2: Choose Subdomain -->
-                    <h5 class="fw-bold mb-3" style="color: #0F6B63;">2. Choose Your Instance Subdomain</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center"
+                              style="width: 28px; height: 28px;">2</span>
+                        <h5 class="fw-bold mb-0 text-primary">Choose Your Instance Subdomain</h5>
+                    </div>
                     <div class="mb-4">
                         <div class="input-group input-group-lg">
-                            <input type="text" id="subdomain_input" name="subdomain" class="form-control" required="required"
+                            <span class="input-group-text bg-light text-muted border-end-0 rounded-start-3">https://</span>
+                            <input type="text" id="subdomain_input" name="subdomain" class="form-control border-start-0 border-end-0 fs-6 fw-bold text-dark" required="required"
                                    placeholder="companyname" t-att-value="form_data.get('subdomain', '')"/>
-                            <span class="input-group-text bg-light text-muted">.localhost</span>
+                            <span class="input-group-text bg-light text-muted border-start-0 rounded-end-3">.<t t-esc="base_domain or 'localhost'"/></span>
                         </div>
-                        <div id="subdomain_feedback" class="form-text mt-2"></div>
+                        <div id="subdomain_feedback" class="form-text mt-2 ps-1"></div>
                     </div>
 
+                    <hr class="text-muted my-3 opacity-25"/>
+
                     <!-- Step 3: Choose Plan -->
-                    <h5 class="fw-bold mb-3" style="color: #0F6B63;">3. Select Your Subscription Plan</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center"
+                              style="width: 28px; height: 28px;">3</span>
+                        <h5 class="fw-bold mb-0 text-primary">Select Your Subscription Plan</h5>
+                    </div>
                     <div class="row g-3 mb-4">
-                        <div t-foreach="plans" t-as="p" class="col-md-6">
-                            <label class="card h-100 p-3 border rounded-3 cursor-pointer shadow-sm position-relative">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="fw-bold mb-0 text-dark"><span t-field="p.name"/></h6>
-                                    <input type="radio" name="plan_id" t-att-value="p.id" required="required" class="form-check-input"
-                                           t-att-checked="'checked' if p_index == 0 else None"/>
+                        <div t-foreach="plans" t-as="p" class="col-lg-4 col-md-6">
+                            <label class="plan-card card h-100 p-3 border rounded-3 cursor-pointer shadow-sm position-relative d-flex flex-column justify-content-between"
+                                   style="cursor: pointer; transition: all 0.2s ease-in-out;">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 1rem;"><span t-field="p.name"/></h6>
+                                        <input type="radio" name="plan_id" t-att-value="p.id" required="required" class="form-check-input plan-radio"
+                                               t-att-checked="'checked' if ((selected_plan_id and p.id == selected_plan_id) or (not selected_plan_id and p_index == 0)) else None" style="cursor: pointer;"/>
+                                    </div>
+                                    <div class="fs-4 fw-bold mb-2 text-primary">
+                                        $<span t-esc="'%.2f' % p.price"/> <small class="fs-6 text-muted fw-normal">/<span t-field="p.recurrence"/></small>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        <i class="fa fa-users text-secondary me-1"></i> Up to <strong class="text-dark"><span t-field="p.included_users"/> users</strong><br/>
+                                        <i class="fa fa-calendar-check-o text-secondary me-1"></i> <strong class="text-dark"><span t-field="p.trial_days"/> days trial</strong>
+                                    </p>
                                 </div>
-                                <div class="fs-4 fw-bold mb-2" style="color: #0F6B63;">
-                                    $<span t-esc="'%.2f' % p.price"/> <small class="fs-6 text-muted">/<span t-field="p.recurrence"/></small>
+                                <div>
+                                    <span class="badge bg-light text-secondary border text-start py-2 px-2 text-wrap w-100 small">
+                                        <i class="fa fa-cubes me-1 text-primary"></i>
+                                        <t t-esc="', '.join([m.strip().replace('_', ' ').title() for m in (p.module_names or '').split(',') if m.strip() and m.strip() not in ('zgil_theme', 'saas_client', 'base', 'web')]) or 'Core ERP &amp; POS (Accounting, Inventory, Sales)'"/>
+                                    </span>
                                 </div>
-                                <p class="text-muted small mb-2">
-                                    Includes <strong class="text-dark"><span t-field="p.included_users"/> users</strong> &amp;bull; 
-                                    <strong class="text-dark"><span t-field="p.trial_days"/> days trial</strong>
-                                </p>
-                                <span class="badge bg-light text-dark text-start py-2 px-2 text-wrap">
-                                    Modules: <span t-field="p.module_names"/>
-                                </span>
                             </label>
                         </div>
                     </div>
 
-                    <button type="submit" id="btn_submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold"
-                            style="background-color: #0F6B63; border-color: #0F6B63;">
-                        Deploy Instance Now &amp;rarr;
+                    <button type="submit" id="btn_submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow-sm mt-2 rounded-3">
+                        <span id="btn_text">Deploy Instance Now &amp;rarr;</span>
+                        <span id="btn_spinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
                     </button>
                 </form>
 
@@ -86,15 +127,37 @@
                     document.addEventListener('DOMContentLoaded', function() {
                         const input = document.getElementById('subdomain_input');
                         const feedback = document.getElementById('subdomain_feedback');
+                        const form = document.getElementById('signup_form');
+                        const submitBtn = document.getElementById('btn_submit');
+                        const btnText = document.getElementById('btn_text');
+                        const btnSpinner = document.getElementById('btn_spinner');
                         let timeout = null;
 
+                        // Highlight selected plan card using standard semantic classes
+                        const planCards = document.querySelectorAll('.plan-card');
+                        function updatePlanSelection() {
+                            planCards.forEach(card => {
+                                const radio = card.querySelector('input[type="radio"]');
+                                if (radio &amp;&amp; radio.checked) {
+                                    card.classList.add('border-primary', 'bg-light', 'shadow');
+                                } else {
+                                    card.classList.remove('border-primary', 'bg-light', 'shadow');
+                                }
+                            });
+                        }
+                        planCards.forEach(card => {
+                            card.addEventListener('click', updatePlanSelection);
+                        });
+                        updatePlanSelection();
+
+                        // Subdomain live checker
                         input.addEventListener('input', function() {
                             clearTimeout(timeout);
                             const val = input.value.trim().toLowerCase();
                             input.value = val.replace(/[^a-z0-9-]/g, '');
 
                             if (val.length &lt; 3) {
-                                feedback.innerHTML = '&lt;span class="text-muted"&gt;Must be at least 3 characters.&lt;/span&gt;';
+                                feedback.innerHTML = '&lt;span class="text-muted small"&gt;Must be at least 3 characters.&lt;/span&gt;';
                                 return;
                             }
 
@@ -108,12 +171,19 @@
                                 .then(data =&gt; {
                                     const result = data.result;
                                     if (result.available) {
-                                        feedback.innerHTML = '&lt;span class="text-success fw-semibold"&gt;&amp;check; ' + result.reason + '&lt;/span&gt;';
+                                        feedback.innerHTML = '&lt;span class="text-success fw-semibold small"&gt;&amp;check; ' + result.reason + '&lt;/span&gt;';
                                     } else {
-                                        feedback.innerHTML = '&lt;span class="text-danger fw-semibold"&gt;&amp;times; ' + result.reason + '&lt;/span&gt;';
+                                        feedback.innerHTML = '&lt;span class="text-danger fw-semibold small"&gt;&amp;times; ' + result.reason + '&lt;/span&gt;';
                                     }
                                 });
                             }, 300);
+                        });
+
+                        // Loading state on submit
+                        form.addEventListener('submit', function() {
+                            submitBtn.disabled = true;
+                            btnText.innerText = "Provisioning Instance, Please Wait...";
+                            btnSpinner.classList.remove('d-none');
                         });
                     });
                 </script>
@@ -123,21 +193,39 @@
 
     <!-- Provisioning Progress Screen -->
     <template id="saas_provisioning_progress_template" name="Provisioning Progress">
-        <t t-call="web.layout">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
             <t t-set="title">Deploying Your Instance — Easorar SaaS</t>
             <div class="container py-5 text-center" style="max-width: 600px; font-family: 'Inter', sans-serif;">
                 <div class="card shadow border-0 p-5 rounded-4">
-                    <div id="spinner_block" class="mb-4">
-                        <div class="spinner-border text-primary" style="width: 4rem; height: 4rem; color: #0F6B63 !important;" role="status">
+                    <div id="spinner_block" t-att-class="'mb-4 d-none' if tenant.state == 'running' else 'mb-4'">
+                        <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">
                             <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
 
-                    <h3 id="progress_title" class="fw-bold mb-2" style="color: #0F6B63;">Provisioning Your ERP...</h3>
-                    <p id="progress_subtitle" class="text-muted mb-4">
-                        Setting up isolated container, database, and Traefik routing for 
-                        <code><span t-field="tenant.subdomain"/>.localhost</code>.
+                    <h3 id="progress_title" class="fw-bold mb-2 text-primary">
+                        <t t-if="tenant.state == 'running'">Your Instance is Ready!</t>
+                        <t t-elif="tenant.state == 'failed'">Provisioning Delayed</t>
+                        <t t-else="">Provisioning Your ERP...</t>
+                    </h3>
+                    <p id="progress_subtitle" t-att-class="'d-none' if tenant.state == 'failed' else 'text-muted mb-4'">
+                        <t t-if="tenant.state == 'running'">
+                            Your instance is online. Launching your workspace...
+                        </t>
+                        <t t-else="">
+                            Setting up isolated container, database, and Traefik routing for 
+                            <code><span t-field="tenant.subdomain"/>.<t t-esc="base_domain or 'localhost'"/></code>.
+                        </t>
                     </p>
+
+                    <div id="failure_block" t-att-class="'mb-4' if tenant.state == 'failed' else 'mb-4 d-none'">
+                        <p class="text-danger mb-3">
+                            Our automated provisioning worker encountered a delay. Please contact our support team at
+                            <a href="mailto:support@easorar.com" class="text-primary fw-semibold">support@easorar.com</a>
+                            or check your <a href="/my/instances" class="text-primary fw-semibold">Customer Portal</a>.
+                        </p>
+                    </div>
 
                     <div class="list-group text-start mb-4">
                         <div class="list-group-item d-flex align-items-center">
@@ -155,7 +243,10 @@
                             </div>
                         </div>
                         <div id="step_routing" class="list-group-item d-flex align-items-center">
-                            <span id="badge_routing" class="badge bg-primary rounded-pill me-3">&amp;bull;</span>
+                            <span id="badge_routing" t-att-class="'badge bg-success rounded-pill me-3' if tenant.state == 'running' else 'badge bg-primary rounded-pill me-3'">
+                                <t t-if="tenant.state == 'running'">&amp;check;</t>
+                                <t t-else="">&amp;bull;</t>
+                            </span>
                             <div>
                                 <h6 class="mb-0 fw-semibold">Traefik Reverse Proxy Mapping</h6>
                                 <small class="text-muted">Connecting subdomain route &amp; initializing web client</small>
@@ -163,52 +254,94 @@
                         </div>
                     </div>
 
-                    <div id="action_container" class="d-none">
-                        <a id="btn_launch" href="#" class="btn btn-lg btn-success w-100 py-3 fw-bold shadow">
+                    <div id="action_container" t-att-class="'' if tenant.state == 'running' else 'd-none'">
+                        <a id="btn_launch" t-att-href="launch_url or ('/saas/launch/' + tenant.access_token)" class="btn btn-lg btn-success w-100 py-3 fw-bold shadow">
                             Launch My Instance Now &amp;rarr;
                         </a>
                     </div>
                 </div>
 
                 <script>
-                    document.addEventListener('DOMContentLoaded', function() {
+                    (function() {
                         const accessToken = "<t t-esc="tenant.access_token"/>";
-                        const interval = setInterval(() =&gt; {
+                        const isRunning = "<t t-esc="tenant.state"/>" === "running";
+                        const defaultLaunchUrl = "<t t-esc="launch_url or ('/saas/launch/' + tenant.access_token)"/>";
+
+                        if (isRunning) {
+                            setTimeout(function() {
+                                window.location.href = defaultLaunchUrl;
+                            }, 1500);
+                            return;
+                        }
+
+                        function checkStatus() {
                             fetch('/saas/tenant_status/' + accessToken, {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
                                 body: JSON.stringify({jsonrpc: '2.0', method: 'call', params: {}})
                             })
-                            .then(res =&gt; res.json())
-                            .then(data =&gt; {
+                            .then(function(res) { return res.json(); })
+                            .then(function(data) {
                                 const info = data.result;
                                 if (info &amp;&amp; info.state === 'running') {
-                                    clearInterval(interval);
-                                    document.getElementById('spinner_block').classList.add('d-none');
-                                    document.getElementById('progress_title').innerText = "Your Instance is Ready!";
-                                    document.getElementById('progress_subtitle').innerText = "Redirecting you to your new ERP instance...";
-                                    document.getElementById('badge_routing').className = "badge bg-success rounded-pill me-3";
-                                    document.getElementById('badge_routing').innerHTML = "&amp;check;";
-                                    
+                                    if (typeof pollInterval !== 'undefined') {
+                                        clearInterval(pollInterval);
+                                    }
+                                    const spinner = document.getElementById('spinner_block');
+                                    if (spinner) spinner.classList.add('d-none');
+
+                                    const titleEl = document.getElementById('progress_title');
+                                    if (titleEl) titleEl.innerText = "Your Instance is Ready!";
+
+                                    const subtitleEl = document.getElementById('progress_subtitle');
+                                    if (subtitleEl) {
+                                        subtitleEl.classList.remove('d-none');
+                                        subtitleEl.innerText = "Launching your new ERP instance...";
+                                    }
+
+                                    const badgeRouting = document.getElementById('badge_routing');
+                                    if (badgeRouting) {
+                                        badgeRouting.className = "badge bg-success rounded-pill me-3";
+                                        badgeRouting.innerHTML = "&amp;check;";
+                                    }
+
                                     const actionBlock = document.getElementById('action_container');
                                     const launchBtn = document.getElementById('btn_launch');
-                                    actionBlock.classList.remove('d-none');
-                                    launchBtn.href = info.url || ('http://' + info.subdomain + '.localhost');
+                                    const targetLaunchUrl = info.launch_url || defaultLaunchUrl;
+                                    if (launchBtn) launchBtn.href = targetLaunchUrl;
+                                    if (actionBlock) actionBlock.classList.remove('d-none');
 
-                                    // Auto redirect after 2 seconds
-                                    setTimeout(() =&gt; {
-                                        window.location.href = launchBtn.href;
-                                    }, 2000);
+                                    setTimeout(function() {
+                                        window.location.href = targetLaunchUrl;
+                                    }, 1500);
                                 } else if (info &amp;&amp; info.state === 'failed') {
-                                    clearInterval(interval);
-                                    document.getElementById('spinner_block').classList.add('d-none');
-                                    document.getElementById('progress_title').innerText = "Provisioning Delayed";
-                                    document.getElementById('progress_title').style.color = "#DC3545";
-                                    document.getElementById('progress_subtitle').innerText = "Our automated agent is finalizing background tasks. You can access it shortly from your portal.";
+                                    if (typeof pollInterval !== 'undefined') {
+                                        clearInterval(pollInterval);
+                                    }
+                                    const spinner = document.getElementById('spinner_block');
+                                    if (spinner) spinner.classList.add('d-none');
+
+                                    const titleEl = document.getElementById('progress_title');
+                                    if (titleEl) {
+                                        titleEl.innerText = "Provisioning Delayed";
+                                        titleEl.className = "fw-bold mb-2 text-danger";
+                                    }
+
+                                    const subtitleEl = document.getElementById('progress_subtitle');
+                                    if (subtitleEl) subtitleEl.classList.add('d-none');
+
+                                    const failureBlock = document.getElementById('failure_block');
+                                    if (failureBlock) failureBlock.classList.remove('d-none');
                                 }
+                            })
+                            .catch(function(err) {
+                                console.error("Poll error:", err);
                             });
-                        }, 2500);
-                    });
+                        }
+
+                        checkStatus();
+                        const pollInterval = setInterval(checkStatus, 2000);
+                    })();
                 </script>
             </div>
         </t>

@@ -48,3 +48,61 @@
     --zg-card-shadow: 0 2px 8px rgba(22, 32, 46, 0.04);
     --zg-card-shadow-hover: 0 6px 20px rgba(15, 107, 99, 0.10);
 }
+
+// Global Semantic Bootstrap Overrides (Applies to all Frontend & Backend pages)
+.btn-primary {
+    background-color: var(--zg-pri, #0F6B63) !important;
+    border-color: var(--zg-pri, #0F6B63) !important;
+    color: #FFFFFF !important;
+
+    &:hover, &:focus, &:active, &.active {
+        background-color: var(--zg-pri-hover, #0c5750) !important;
+        border-color: var(--zg-pri-hover, #0c5750) !important;
+        color: #FFFFFF !important;
+    }
+}
+
+.text-primary {
+    color: var(--zg-pri, #0F6B63) !important;
+}
+
+.bg-primary {
+    background-color: var(--zg-pri, #0F6B63) !important;
+    color: #FFFFFF !important;
+}
+
+.border-primary {
+    border-color: var(--zg-pri, #0F6B63) !important;
+}
+
+// Global Form Controls (Checkboxes, Radios, Focus Rings)
+.form-check-input {
+    &:checked {
+        background-color: var(--zg-pri, #0F6B63) !important;
+        border-color: var(--zg-pri, #0F6B63) !important;
+    }
+    &:focus {
+        border-color: var(--zg-pri, #0F6B63) !important;
+        box-shadow: 0 0 0 0.25rem rgba(15, 107, 99, 0.20) !important;
+    }
+}
+
+// Global Empty State / No Content Helper (Easorar Branding)
+.o_nocontent_help,
+.o_view_nocontent {
+    .o_view_nocontent_smiling_face:before {
+        background: transparent url("/zgil_theme/static/src/img/smiling_face.svg") no-repeat center !important;
+        background-size: contain !important;
+    }
+    .o_view_nocontent_neutral_face:before {
+        background: transparent url("/zgil_theme/static/src/img/neutral_face.svg") no-repeat center !important;
+        background-size: contain !important;
+    }
+    p.o_view_nocontent_smiling_face,
+    p.o_view_nocontent_neutral_face {
+        font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+        font-weight: 600 !important;
+    }
+}
+
+

@@ -17,11 +17,15 @@ class ZgilHome(Home):
         return request.redirect_query('/easorar', query=request.params)
 
     @http.route(['/easorar', '/easorar/<path:subpath>'], type='http', auth="none", readonly=Home._web_client_readonly)
-    def web_client_easorar(self, s_action=None, **kw):
+    def web_client_easorar(self, subpath=None, s_action=None, **kw):
+        if subpath == 'action-point_of_sale.action_client_pos_menu':
+            return request.redirect('/easorar/point-of-sale')
         return self.web_client(s_action=s_action, **kw)
 
     @http.route(['/odoo', '/odoo/<path:subpath>'], type='http', auth="none")
     def redirect_odoo_to_easorar(self, subpath=None, **kw):
+        if subpath == 'action-point_of_sale.action_client_pos_menu':
+            return request.redirect('/easorar/point-of-sale')
         target = f'/easorar/{subpath}' if subpath else '/easorar'
         params = {k: v for k, v in request.params.items() if k != 'subpath'}
         return request.redirect_query(target, query=params, code=301)

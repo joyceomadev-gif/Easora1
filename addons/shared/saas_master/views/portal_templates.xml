@@ -2,13 +2,19 @@
 <odoo>
     <!-- Add to Portal Breadcrumb / Menu -->
     <template id="portal_my_home_saas" inherit_id="portal.portal_my_home" priority="20">
-        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
             <t t-call="portal.portal_docs_entry">
-                <t t-set="title">My ERP Instances</t>
+                <t t-set="icon" t-value="'/saas_master/static/src/img/portal-instances.svg'"/>
+                <t t-set="title">ERP Instances</t>
+                <t t-set="text">Manage, access, and monitor your cloud ERP instances</t>
                 <t t-set="url" t-value="'/my/instances'"/>
                 <t t-set="placeholder_count" t-value="'tenant_count'"/>
+                <t t-set="config_card" t-value="True"/>
             </t>
-        </xpath>
+        </div>
     </template>
 
     <template id="portal_breadcrumbs_saas" inherit_id="portal.portal_breadcrumbs" priority="20">
@@ -32,7 +38,7 @@
             <div class="container py-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3>My Dedicated ERP Instances</h3>
-                    <a href="/saas/signup" class="btn btn-primary" style="background-color: #0F6B63; border-color: #0F6B63;">
+                    <a href="/saas/signup" class="btn btn-primary">
                         + Deploy New Instance
                     </a>
                 </div>
@@ -51,6 +57,7 @@
                                     <th>Instance Name</th>
                                     <th>Subdomain</th>
                                     <th>Plan</th>
+                                    <th>Subscription</th>
                                     <th>Status</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
@@ -63,10 +70,27 @@
                                         </a>
                                     </td>
                                     <td>
-                                        <code><span t-field="t.subdomain"/>.localhost</code>
+                                        <code><span t-field="t.subdomain"/>.<t t-esc="base_domain or 'localhost'"/></code>
                                     </td>
                                     <td>
                                         <span t-field="t.plan_id.name"/>
+                                    </td>
+                                    <td>
+                                        <t t-if="t.contract_id">
+                                            <span t-if="t.contract_id.state == 'trial'" class="badge bg-info text-dark">
+                                                Trial: <span t-field="t.contract_id.end_date"/>
+                                            </span>
+                                            <span t-elif="t.contract_id.state == 'open'" class="badge bg-success">
+                                                Active: <span t-field="t.contract_id.end_date"/>
+                                            </span>
+                                            <span t-elif="t.contract_id.state == 'suspended'" class="badge bg-danger">
+                                                Suspended
+                                            </span>
+                                            <span t-else="" class="badge bg-secondary"><span t-field="t.contract_id.state"/></span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="text-muted small">None</span>
+                                        </t>
                                     </td>
                                     <td>
                                         <span t-if="t.state == 'running'" class="badge bg-success">Running</span>
@@ -78,8 +102,7 @@
                                         <a t-if="t.state == 'running'"
                                            t-attf-href="/my/instances/#{t.id}/sso"
                                            target="_blank"
-                                           class="btn btn-sm btn-outline-primary"
-                                           style="color: #0F6B63; border-color: #0F6B63;">
+                                           class="btn btn-sm btn-outline-primary">
                                             Open Instance (SSO) &amp;rarr;
                                         </a>
                                         <a t-attf-href="/my/instances/#{t.id}" class="btn btn-sm btn-light ms-1">
@@ -101,7 +124,7 @@
             <div class="container py-4">
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h4 class="mb-0" style="color: #0F6B63;"><span t-field="tenant.name"/></h4>
+                        <h4 class="mb-0 text-primary"><span t-field="tenant.name"/></h4>
                         <span t-if="tenant.state == 'running'" class="badge bg-success fs-6">Active &amp; Running</span>
                         <span t-else="" class="badge bg-secondary fs-6"><span t-field="tenant.state"/></span>
                     </div>
@@ -109,16 +132,65 @@
                         <div class="row g-4">
                             <div class="col-md-6">
                                 <h6 class="text-muted text-uppercase fw-semibold mb-3">Instance Information</h6>
-                                <p><strong>Subdomain:</strong> <code><span t-field="tenant.subdomain"/>.localhost</code></p>
+                                <p><strong>Subdomain:</strong> <code><span t-field="tenant.subdomain"/>.<t t-esc="base_domain or 'localhost'"/></code></p>
                                 <p><strong>Direct URL:</strong> <a t-att-href="tenant.url" target="_blank"><span t-field="tenant.url"/></a></p>
                                 <p><strong>Admin Login:</strong> <span t-field="tenant.admin_login"/></p>
                             </div>
                             <div class="col-md-6">
                                 <h6 class="text-muted text-uppercase fw-semibold mb-3">Subscription Details</h6>
-                                <p><strong>Current Plan:</strong> <span t-field="tenant.plan_id.name"/></p>
-                                <p><strong>Billing Recurrence:</strong> <span t-field="tenant.plan_id.recurrence"/></p>
-                                <p><strong>Allowed Internal Users:</strong> <span t-field="tenant.plan_id.included_users"/></p>
+                                <p><strong>Current Plan:</strong> <span t-field="tenant.plan_id.name"/> ($<span t-esc="'%.2f' % tenant.plan_id.price"/>/<span t-field="tenant.plan_id.recurrence"/>)</p>
+                                <p t-if="contract">
+                                    <strong>Status:</strong> 
+                                    <span t-if="contract.state == 'trial'" class="badge bg-info text-dark">Trial Period</span>
+                                    <span t-elif="contract.state == 'open'" class="badge bg-success">Active Subscription</span>
+                                    <span t-elif="contract.state == 'suspended'" class="badge bg-danger">Suspended</span>
+                                    <span t-else="" class="badge bg-secondary"><span t-field="contract.state"/></span>
+                                </p>
+                                <p t-if="contract">
+                                    <strong>Renews / Expires:</strong> <span t-field="contract.end_date"/>
+                                </p>
+                                <p><strong>Allowed Users:</strong> <span t-field="tenant.plan_id.included_users"/> seats</p>
                             </div>
+                        </div>
+
+                        <!-- Invoices Section -->
+                        <div class="mt-4 pt-3 border-top">
+                            <h6 class="text-muted text-uppercase fw-semibold mb-3">Billing &amp; Invoices</h6>
+                            <t t-if="not invoices">
+                                <p class="text-muted small">No invoices generated yet for this instance.</p>
+                            </t>
+                            <t t-if="invoices">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Invoice #</th>
+                                                <th>Date</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
+                                                <th class="text-end">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="invoices" t-as="inv">
+                                                <td><span t-field="inv.name"/></td>
+                                                <td><span t-field="inv.invoice_date"/></td>
+                                                <td>$<span t-esc="'%.2f' % inv.amount_total"/></td>
+                                                <td>
+                                                    <span t-if="inv.payment_state in ('paid', 'in_payment')" class="badge bg-success">Paid</span>
+                                                    <span t-elif="inv.payment_state == 'not_paid'" class="badge bg-warning text-dark">Payment Due</span>
+                                                    <span t-else="" class="badge bg-secondary"><span t-field="inv.payment_state"/></span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <a t-attf-href="/my/invoices/#{inv.id}" class="btn btn-sm btn-outline-secondary">
+                                                        View Invoice &amp;rarr;
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
                         </div>
 
                         <hr class="my-4"/>
@@ -128,8 +200,7 @@
                             <a t-if="tenant.state == 'running'"
                                t-attf-href="/my/instances/#{tenant.id}/sso"
                                target="_blank"
-                               class="btn btn-primary px-4 py-2"
-                               style="background-color: #0F6B63; border-color: #0F6B63;">
+                               class="btn btn-primary px-4 py-2">
                                 Launch Instance &amp;rarr;
                             </a>
                         </div>

@@ -1,0 +1,433 @@
+/* ============================================================================
+   Easorar by Jetsoft - Global Customer Portal Styling
+   Applies to web/portal frontend layouts (/my, /my/home, /my/account, etc.)
+   ============================================================================ */
+
+.o_portal_wrap,
+.o_portal {
+    font-family: var(--zg-font-family, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif) !important;
+    background-color: var(--zg-bg, #F4F6F8) !important;
+
+    h2, h3, h4, h5 {
+        font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+        font-weight: 700 !important;
+        color: var(--zg-ink, #16202E) !important;
+        letter-spacing: -0.015em !important;
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. Breadcrumbs
+    // ------------------------------------------------------------------------
+    .breadcrumb,
+    ol.o_portal_submenu {
+        background: transparent !important;
+        padding: 0 !important;
+        margin-bottom: 20px !important;
+        font-size: 13.5px !important;
+
+        .breadcrumb-item {
+            color: var(--zg-mut, #6B7A90) !important;
+
+            a {
+                color: var(--zg-pri, #0F6B63) !important;
+                text-decoration: none !important;
+                font-weight: 500 !important;
+
+                &:hover {
+                    text-decoration: underline !important;
+                }
+            }
+
+            &.active {
+                color: var(--zg-ink, #16202E) !important;
+                font-weight: 600 !important;
+            }
+
+            + .breadcrumb-item::before {
+                color: #CBD5E1 !important;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Portal Index Cards (/my Home Dashboard)
+    // ------------------------------------------------------------------------
+    .o_portal_index_card {
+        > a {
+            background-color: #ffffff !important;
+            border: 1px solid var(--zg-line, #E3E6EB) !important;
+            border-radius: var(--zg-radius-md, 14px) !important;
+            box-shadow: 0 1px 3px rgba(22, 32, 46, 0.04) !important;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+            padding: 18px 20px !important;
+
+            &:hover {
+                transform: translateY(-2px) !important;
+                border-color: #CBD5E1 !important;
+                box-shadow: 0 8px 20px rgba(22, 32, 46, 0.08) !important;
+            }
+
+            // Card title
+            .fs-5 {
+                font-size: 15.5px !important;
+                font-weight: 600 !important;
+                color: var(--zg-ink, #16202E) !important;
+            }
+
+            // Card description subtitle
+            .opacity-75 {
+                font-size: 13px !important;
+                color: var(--zg-mut, #6B7A90) !important;
+                opacity: 1 !important;
+                margin-top: 3px !important;
+            }
+
+            // Custom Branded Easorar Icon Container
+            .o_portal_icon {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 48px !important;
+                height: 48px !important;
+                min-width: 48px !important;
+                border-radius: 12px !important;
+                background-color: var(--zg-mint, #E4F1EF) !important;
+                margin-right: 6px !important;
+
+                img {
+                    width: 32px !important;
+                    height: 32px !important;
+                    object-fit: contain !important;
+                }
+
+                // Global Automatic Icon Replacements for Easorar Branded SVGs
+                img[src*="bill.svg"],
+                img[src*="invoice"] {
+                    content: url("/zgil_theme/static/src/img/portal-invoices.svg") !important;
+                }
+
+                img[src*="portal-addresses.svg"],
+                img[src*="address"] {
+                    content: url("/zgil_theme/static/src/img/portal-addresses.svg") !important;
+                }
+
+                img[src*="portal-connection.svg"],
+                img[src*="security"] {
+                    content: url("/zgil_theme/static/src/img/portal-security.svg") !important;
+                }
+            }
+
+            // Count badge
+            span[data-placeholder_count],
+            .badge {
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                background-color: var(--zg-mint, #E4F1EF) !important;
+                color: var(--zg-pri, #0F6B63) !important;
+                border-radius: 6px !important;
+                padding: 2px 8px !important;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. User Profile Card & Blank Box Elimination (Right Sidebar)
+    // ------------------------------------------------------------------------
+    .col-lg-4 > div:has(.o_portal_my_details),
+    .col-lg-4 > div:has(.o_avatar) {
+        background-color: #ffffff !important;
+        border: 1px solid var(--zg-line, #E3E6EB) !important;
+        border-radius: var(--zg-radius-md, 14px) !important;
+        padding: 24px !important;
+        box-shadow: 0 1px 3px rgba(22, 32, 46, 0.04) !important;
+        width: 100% !important;
+
+        .rounded.object-fit-cover {
+            border-radius: 12px !important;
+            border: 2px solid var(--zg-mint, #E4F1EF) !important;
+        }
+
+        h5 {
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            color: var(--zg-ink, #16202E) !important;
+        }
+
+        p.text-muted {
+            font-size: 13px !important;
+            color: var(--zg-mut, #6B7A90) !important;
+        }
+    }
+
+    // Remove the standalone isolated border on empty details (fixes the "blank icon/pill")
+    .o_portal_contact_details,
+    .o_portal_my_details {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 10px 0 !important;
+        font-size: 13.5px !important;
+        color: var(--zg-mut, #6B7A90) !important;
+        line-height: 1.5 !important;
+
+        // Hide when completely blank or containing empty address
+        &:empty,
+        > div:empty,
+        div:has(> address:empty) {
+            display: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        address {
+            margin-bottom: 0 !important;
+        }
+    }
+
+    // Edit information link
+    a[href*="/my/account"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--zg-pri, #0F6B63) !important;
+        text-decoration: none !important;
+        margin-top: 14px !important;
+
+        i {
+            font-size: 12px !important;
+        }
+
+        &:hover {
+            color: #0c564f !important;
+            text-decoration: underline !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Subpage Tables & Lists (/my/invoices, /my/instances)
+    // ------------------------------------------------------------------------
+    .table-responsive {
+        border-radius: var(--zg-radius-md, 14px) !important;
+        border: 1px solid var(--zg-line, #E3E6EB) !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 1px 3px rgba(22, 32, 46, 0.04) !important;
+        overflow: hidden !important;
+    }
+
+    table.table {
+        margin-bottom: 0 !important;
+        background-color: #ffffff !important;
+
+        thead {
+            background-color: #F8FAFC !important;
+            border-bottom: 1px solid var(--zg-line, #E3E6EB) !important;
+
+            th {
+                color: var(--zg-mut, #6B7A90) !important;
+                font-size: 12.5px !important;
+                font-weight: 600 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.04em !important;
+                padding: 14px 18px !important;
+                border: none !important;
+            }
+        }
+
+        tbody {
+            tr {
+                border-bottom: 1px solid #F1F5F9 !important;
+                transition: background-color 0.1s ease !important;
+
+                &:hover {
+                    background-color: #F8FAFC !important;
+                }
+
+                &:last-child {
+                    border-bottom: none !important;
+                }
+
+                td {
+                    padding: 14px 18px !important;
+                    font-size: 14px !important;
+                    color: var(--zg-ink, #16202E) !important;
+                    vertical-align: middle !important;
+                    border: none !important;
+
+                    a {
+                        color: var(--zg-pri, #0F6B63) !important;
+                        font-weight: 600 !important;
+                        text-decoration: none !important;
+
+                        &:hover {
+                            text-decoration: underline !important;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Status Badges
+    .badge {
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        padding: 5px 10px !important;
+        letter-spacing: 0.01em !important;
+
+        &.bg-success,
+        &.text-bg-success {
+            background-color: #DCFCE7 !important;
+            color: #166534 !important;
+            border: 1px solid #BBF7D0 !important;
+        }
+
+        &.bg-info,
+        &.text-bg-info {
+            background-color: var(--zg-mint, #E4F1EF) !important;
+            color: var(--zg-pri, #0F6B63) !important;
+            border: 1px solid #B2DDD5 !important;
+        }
+
+        &.bg-warning,
+        &.text-bg-warning {
+            background-color: #FEF3C7 !important;
+            color: #92400E !important;
+            border: 1px solid #FDE68A !important;
+        }
+
+        &.bg-danger,
+        &.text-bg-danger {
+            background-color: #FEE2E2 !important;
+            color: #991B1B !important;
+            border: 1px solid #FECACA !important;
+        }
+
+        &.bg-secondary,
+        &.text-bg-secondary {
+            background-color: #F1F5F9 !important;
+            color: #475569 !important;
+            border: 1px solid #E2E8F0 !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. Subpage Forms & Inputs (/my/account, /my/addresses, /my/security)
+    // ------------------------------------------------------------------------
+    .form-control,
+    .form-select {
+        border-radius: 8px !important;
+        border: 1px solid #CBD5E1 !important;
+        padding: 10px 14px !important;
+        font-size: 14px !important;
+        color: var(--zg-ink, #16202E) !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+
+        &:focus {
+            border-color: var(--zg-pri, #0F6B63) !important;
+            box-shadow: 0 0 0 3px rgba(15, 107, 99, 0.15) !important;
+            outline: none !important;
+        }
+    }
+
+    label {
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        color: var(--zg-ink, #16202E) !important;
+        margin-bottom: 6px !important;
+    }
+
+    // Toggle switch / checkbox
+    .form-check-input {
+        &:checked {
+            background-color: var(--zg-pri, #0F6B63) !important;
+            border-color: var(--zg-pri, #0F6B63) !important;
+        }
+        &:focus {
+            box-shadow: 0 0 0 3px rgba(15, 107, 99, 0.15) !important;
+            border-color: var(--zg-pri, #0F6B63) !important;
+        }
+    }
+
+    // Buttons
+    .btn-primary {
+        background-color: var(--zg-pri, #0F6B63) !important;
+        border-color: var(--zg-pri, #0F6B63) !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        padding: 9px 18px !important;
+        font-size: 13.5px !important;
+        color: #ffffff !important;
+        transition: background-color 0.15s ease, opacity 0.15s ease !important;
+
+        &:hover {
+            background-color: #0c564f !important;
+            border-color: #0c564f !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .btn-secondary,
+    .btn-light,
+    .btn-outline-secondary {
+        background-color: #ffffff !important;
+        border: 1px solid #CBD5E1 !important;
+        color: var(--zg-ink, #16202E) !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        padding: 9px 18px !important;
+        font-size: 13.5px !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease !important;
+
+        &:hover {
+            background-color: #F8FAFC !important;
+            border-color: #94A3B8 !important;
+            color: var(--zg-ink, #16202E) !important;
+        }
+    }
+
+    // Convert prominent action buttons on Security page into primary
+    .o_portal_security_body button[type="submit"],
+    section[name="portal_change_password"] button[type="submit"] {
+        background-color: var(--zg-pri, #0F6B63) !important;
+        border-color: var(--zg-pri, #0F6B63) !important;
+        color: #ffffff !important;
+
+        &:hover {
+            background-color: #0c564f !important;
+            border-color: #0c564f !important;
+        }
+    }
+
+    // Cards on Addresses & Security
+    .card,
+    .address-card,
+    div:has(> .address-card) {
+        border-radius: var(--zg-radius-md, 14px) !important;
+        border: 1px solid var(--zg-line, #E3E6EB) !important;
+        box-shadow: 0 1px 3px rgba(22, 32, 46, 0.04) !important;
+    }
+
+    // Alerts (e.g. 2FA alert, trial/empty alert)
+    .alert {
+        border-radius: var(--zg-radius-md, 12px) !important;
+        border: 1px solid var(--zg-line, #E3E6EB) !important;
+        padding: 16px 20px !important;
+        font-size: 14px !important;
+
+        &.alert-info {
+            background-color: #F0FDF4 !important;
+            border-color: #BBF7D0 !important;
+            color: #166534 !important;
+        }
+
+        &.alert-warning {
+            background-color: #FFFBEB !important;
+            border-color: #FDE68A !important;
+            color: #92400E !important;
+        }
+    }
+}

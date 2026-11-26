@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Subscription Invoice Notification Template (Fix R6) -->
+        <record id="mail_template_subscription_invoice" model="mail.template">
+            <field name="name">SaaS: Subscription Invoice Notification</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="subject">Your Easorar Subscription Invoice — {{ object.name }}</field>
+            <field name="email_to">{{ object.partner_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px;">
+                    <h2 style="margin-top: 0;">Subscription Invoice Ready</h2>
+                    <p>Dear <t t-out="object.partner_id.name or 'Customer'"/>,</p>
+                    <p>Your subscription invoice <strong t-out="object.name"/> for <strong t-out="object.amount_total"/> <t t-out="object.currency_id.symbol or '$'"/> is ready for review.</p>
+                    <p>To view your invoice details and complete payment, please access your billing portal:</p>
+                    <div style="margin: 25px 0;">
+                        <a t-att-href="'/my/invoices/%s' % object.id" style="background-color: #0d6efd; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+                            View Invoice &amp; Pay &#8594;
+                        </a>
+                    </div>
+                    <p style="color: #6c757d; font-size: 13px;">Best regards,<br/>The Easorar Team</p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+    </data>
+</odoo>

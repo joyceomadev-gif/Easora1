@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import os
 import hmac
 import hashlib
 import time
@@ -37,9 +38,10 @@ class SaasClientSSOController(http.Controller):
             return request.make_response("Forbidden: Single-use SSO token has already been consumed.", status=403)
         SEEN_SSO_NONCES[nonce] = now + 120
 
-        # 3. Retrieve tenant config and secret (Strictly NO fallback literals)
+        # 3. Retrieve tenant config and secret (Secret stored out-of-database in container environment)
         config = request.env["saas.client.config"].sudo().get_config()
-        if not config.secret_token or not config.tenant_id:
+        secret = os.environ.get("SAAS_SSO_SECRET") or config.secret_token
+        if not secret or not config.tenant_id:
             return request.make_response("Tenant authentication has not been initialized on this instance.", status=500)
 
         # 4. Verify tenant binding
@@ -63,7 +65,7 @@ class SaasClientSSOController(http.Controller):
 
         # 6. Verify HMAC signature: canonical message = tenant_id:login:ts:nonce
         expected_msg = f"{tenant_id}:{login}:{ts}:{nonce}".encode("utf-8")
-        secret_bytes = config.secret_token.encode("utf-8")
+        secret_bytes = secret.encode("utf-8")
         expected_token = hmac.new(secret_bytes, expected_msg, hashlib.sha256).hexdigest()
 
         if not hmac.compare_digest(expected_token, token):

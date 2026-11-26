@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="0">
+        <record id="group_easorar_support" model="res.groups">
+            <field name="name">Easorar Support (Tenant Apps Access)</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_system'))]"/>
+            <field name="comment">Authorizes Easorar Support operators to launch Support SSO into customer tenants with Apps access.</field>
+        </record>
+
         <record id="saas_tenant_portal_rule" model="ir.rule">
             <field name="name">Portal SaaS Tenant: read own records</field>
             <field name="model_id" ref="model_saas_tenant"/>

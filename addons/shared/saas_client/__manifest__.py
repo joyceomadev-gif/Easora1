@@ -15,9 +15,10 @@ Installed in all tenant instances:
     """,
     "author": "Jetsoft",
     "license": "LGPL-3",
-    "depends": ["base", "web"],
+    "depends": ["base", "web", "auth_signup"],
     "data": [
         "security/ir.model.access.csv",
+        "security/saas_client_security.xml",
         "data/saas_client_cron.xml",
     ],
     "installable": True,

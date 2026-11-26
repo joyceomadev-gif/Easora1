@@ -1,18 +1,50 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "50m"
+    max-file: "3"
+
 services:
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: saas-socket-proxy
+    restart: unless-stopped
+    environment:
+      - CONTAINERS=1
+      - NETWORKS=1
+      - SERVICES=1
+      - VERSION=1
+      - POST=0
+      - DELETE=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker/socket-proxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    networks:
+      - saas_control_net
+    logging: *default-logging
+
   traefik:
-    image: traefik:latest
+    image: traefik:v3.3
     container_name: saas-traefik
     restart: unless-stopped
     ports:
       - "80:80"
+      - "443:443"
     environment:
       - DOCKER_API_VERSION=1.44
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
       - ./docker/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    depends_on:
+      - socket-proxy
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     networks:
       - saas_control_net
       - saas_tenant_net
+    logging: *default-logging
 
   db:
     image: postgres:16
@@ -20,9 +52,9 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
       POSTGRES_DB: postgres
-      DB_PASSWORD: ${DB_PASSWORD:-odoo}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
       TENANT_SUBNET: ${TENANT_SUBNET:-172.21.0.0/16}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
@@ -34,10 +66,12 @@ services:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres && bash /docker-entrypoint-initdb.d/02-hba-hardening.sh"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 30s
     networks:
       - saas_control_net
       - saas_tenant_net
+    logging: *default-logging
 
   master-odoo:
     build:
@@ -51,19 +85,31 @@ services:
       - HOST=db
       - PORT=5432
       - USER=odoo
-      - PASSWORD=${DB_PASSWORD:-odoo}
-      - PGPASSWORD=${DB_PASSWORD:-odoo}
-      - AGENT_SECRET=${AGENT_SECRET:-52f284c1c93fc227b3908e2e46dc4a4ce95d6ca67b714e2db825b9ffddd253c4}
+      - PASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
+      - PGPASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
+      - AGENT_SECRET=${AGENT_SECRET:?AGENT_SECRET is required}
+      - ODOO_ADMIN_PASSWORD=${ODOO_ADMIN_PASSWORD:-MasterAdminSecret2026!}
     volumes:
       - ./addons/shared:/opt/odoo/addons/shared
       - ./addons/third_party:/opt/odoo/addons/third_party
-      - ./addons/customers:/opt/odoo/addons/customers
       - odoo-filestore:/var/lib/odoo
+      - ./docker/odoo.conf:/etc/odoo/odoo.conf:ro
     depends_on:
       db:
         condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s http://localhost:8069/web/login > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
     networks:
       - saas_control_net
+    logging: *default-logging
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=saas_control_net"
@@ -87,26 +133,42 @@ services:
     image: saas-agent:latest
     container_name: saas-agent
     restart: unless-stopped
+    group_add:
+      - "0"
+    ports:
+      - "127.0.0.1:8000:8000"
     environment:
       - DB_HOST=db
       - DB_PORT=5432
       - DB_SUPERUSER=postgres
-      - DB_SUPERUSER_PASSWORD=${DB_PASSWORD:-postgres}
+      - DB_SUPERUSER_PASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
       - DOCKER_NETWORK=saas_tenant_net
       - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
-      - AGENT_SECRET=${AGENT_SECRET:-52f284c1c93fc227b3908e2e46dc4a4ce95d6ca67b714e2db825b9ffddd253c4}
+      - AGENT_SECRET=${AGENT_SECRET:?AGENT_SECRET is required}
+      - DEFAULT_TEMPLATE_DB=${DEFAULT_TEMPLATE_DB:-odoo_template_base}
       - ODOO_IMAGE=odoo-tenant:19.0
       - DEV_MODE=false
-    ports:
-      - "127.0.0.1:8000:8000"
+      - BACKUP_DIR=/backups
+      - NONCE_DB_PATH=/backups/nonces.sqlite
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - odoo-backups:/var/lib/odoo/backups
+      - ./zgil-platform/app:/app/app
+      - odoo-backups:/backups
     depends_on:
       db:
         condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     networks:
       - saas_control_net
+    logging: *default-logging
 
 networks:
   saas_control_net:
@@ -119,6 +181,8 @@ networks:
   saas_tenant_net:
     name: saas_tenant_net
     driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
     ipam:
       driver: default
       config:

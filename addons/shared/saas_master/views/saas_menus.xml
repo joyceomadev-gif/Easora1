@@ -40,4 +40,23 @@
               parent="menu_saas_config"
               action="action_saas_job"
               sequence="20"/>
+
+    <menuitem id="menu_saas_templates"
+              name="Database Templates"
+              parent="menu_saas_config"
+              action="action_saas_template"
+              sequence="30"/>
+
+    <menuitem id="menu_saas_module_catalog"
+              name="Module Catalog"
+              parent="menu_saas_config"
+              action="action_saas_module_catalog"
+              sequence="40"/>
+
+    <menuitem id="menu_saas_support_audit_log"
+              name="Support Audit Log"
+              parent="menu_saas_config"
+              action="action_saas_support_audit_log"
+              groups="saas_master.group_easorar_support"
+              sequence="50"/>
 </odoo>

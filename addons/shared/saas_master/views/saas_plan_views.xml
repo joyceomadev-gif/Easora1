@@ -38,7 +38,9 @@
                         <group string="Limits &amp; Provisioning">
                             <field name="included_users"/>
                             <field name="max_users"/>
+                            <field name="template_id"/>
                             <field name="template_db"/>
+                            <field name="module_catalog_ids" widget="many2many_tags"/>
                             <field name="module_names"/>
                         </group>
                     </group>

@@ -4,6 +4,7 @@ import { patch } from "@web/core/utils/patch";
 import { NavBar } from "@web/webclient/navbar/navbar";
 import { registry } from "@web/core/registry";
 import { browser } from "@web/core/browser/browser";
+import { useBus } from "@web/core/utils/hooks";
 import { getGlyphForApp, loadIconsConfig } from "./icons";
 
 // Enhance menuService to support clearing active app when returning Home
@@ -31,7 +32,9 @@ if (menuService && menuService.start) {
                 return;
             }
             isHomeActive = false;
-            return origSetCurrentMenu(menu);
+            const res = origSetCurrentMenu(menu);
+            env.bus.trigger("MENUS:APP-CHANGED");
+            return res;
         };
 
         return api;
@@ -42,6 +45,33 @@ patch(NavBar.prototype, {
     setup() {
         super.setup(...arguments);
         loadIconsConfig();
+
+        useBus(this.env.bus, "ACTION_MANAGER:UPDATE", () => {
+            const currentController = this.actionService.currentController;
+            const action = currentController && currentController.action;
+            if (!action) return;
+
+            // If it's the home action, ensure home is active and active app is cleared
+            if (action.tag === "zgil_home" || action.xml_id === "zgil_theme.action_zgil_home") {
+                if (this.currentApp) {
+                    this.menuService.setCurrentMenu(null);
+                }
+                return;
+            }
+
+            // For all standard views and actions, resolve the active app menu if unassigned or mismatched
+            const actionId = action.id;
+            const actionPath = action.path;
+            const allMenus = this.menuService.getAll ? this.menuService.getAll() : [];
+            const matchingMenu = allMenus.find(
+                (m) => (actionId && m.actionID === actionId) || (actionPath && m.actionPath === actionPath)
+            );
+            if (matchingMenu && matchingMenu.appID) {
+                if (!this.currentApp || this.currentApp.id !== matchingMenu.appID) {
+                    this.menuService.setCurrentMenu(matchingMenu.appID);
+                }
+            }
+        });
     },
 
     get currentAppGlyphPath() {

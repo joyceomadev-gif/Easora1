@@ -1,0 +1,26 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background pastel accent bubble -->
+  <circle cx="38" cy="24" r="18" fill="#E4F1EF"/>
+  <rect x="8" y="28" width="24" height="20" rx="10" fill="#E4F1EF"/>
+
+  <!-- Main Invoice Document -->
+  <rect x="14" y="10" width="36" height="46" rx="4" fill="#FFFFFF" stroke="#374874" stroke-width="1.8"/>
+  
+  <!-- Document Header Bar -->
+  <rect x="19" y="16" width="16" height="5" rx="1.5" fill="#0F6B63"/>
+  <circle cx="44" cy="18.5" r="2.5" fill="#E4F1EF" stroke="#0F6B63" stroke-width="1.2"/>
+  
+  <!-- Document Lines -->
+  <line x1="19" y1="27" x2="45" y2="27" stroke="#374874" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="19" y1="33" x2="38" y2="33" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="19" y1="39" x2="42" y2="39" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <!-- Divider Line -->
+  <line x1="19" y1="44" x2="45" y2="44" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="2 2"/>
+  
+  <!-- Total Amount Accent Block -->
+  <rect x="30" y="47" width="15" height="4" rx="1" fill="#0F6B63"/>
+
+  <!-- Verified Check / Sparkle Accent -->
+  <path d="M48 8L49.5 12L53.5 13.5L49.5 15L48 19L46.5 15L42.5 13.5L46.5 12L48 8Z" fill="#0F6B63"/>
+</svg>

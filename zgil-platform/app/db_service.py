@@ -1,3 +1,4 @@
+import os
 import subprocess
 import psycopg2
 from psycopg2 import sql
@@ -26,6 +27,25 @@ def check_postgres_health() -> bool:
         return True
     except Exception:
         return False
+
+def list_template_databases() -> list[dict]:
+    """Lists available odoo_template_* databases dynamically from PostgreSQL."""
+    conn = get_superuser_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT datname
+                FROM pg_database
+                WHERE datname LIKE 'odoo_template_%'
+                  AND datname NOT IN ('template0', 'template1')
+                ORDER BY datname;
+                """
+            )
+            return [{"db_name": row[0], "version": "19.0"} for row in cur.fetchall()]
+    finally:
+        conn.close()
+
 
 def database_exists(db_name: str) -> bool:
     """Checks whether a database exists in the PostgreSQL cluster"""
@@ -71,6 +91,7 @@ def clone_database(template_db: str, target_db: str, target_user: str = "odoo", 
             )
             cur.execute(clone_query)
 
+
             # 3. Create or update tenant role safely
             role_check_query = "SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = %s;"
             cur.execute(role_check_query, (target_user,))
@@ -85,28 +106,19 @@ def clone_database(template_db: str, target_db: str, target_user: str = "odoo", 
                 ).format(role=sql.Identifier(target_user))
                 cur.execute(alter_role_query, (target_password,))
 
-            # 4. Set owner and grant privileges safely
-            owner_query = sql.SQL("ALTER DATABASE {target} OWNER TO {role};").format(
-                target=sql.Identifier(target_db),
-                role=sql.Identifier(target_user),
-            )
-            cur.execute(owner_query)
+            # Apply resource guardrails on tenant role (prevent runaway queries and connection starvation)
+            cur.execute(sql.SQL("ALTER ROLE {role} SET statement_timeout = '60s';").format(role=sql.Identifier(target_user)))
+            cur.execute(sql.SQL("ALTER ROLE {role} SET idle_in_transaction_session_timeout = '60s';").format(role=sql.Identifier(target_user)))
 
-            grant_query = sql.SQL("GRANT ALL PRIVILEGES ON DATABASE {target} TO {role};").format(
-                target=sql.Identifier(target_db),
-                role=sql.Identifier(target_user),
-            )
-            cur.execute(grant_query)
-
-            # Strict Access Lockdown: Revoke connect from public, grant strictly to target_user and odoo
-            cur.execute(sql.SQL("REVOKE CONNECT ON DATABASE {target} FROM PUBLIC;").format(target=sql.Identifier(target_db)))
+            # 4. Keep postgres as owner of database and schema public; grant tenant role only CONNECT + USAGE/CREATE on public
+            cur.execute(sql.SQL("ALTER DATABASE {target} OWNER TO postgres;").format(target=sql.Identifier(target_db)))
+            cur.execute(sql.SQL("REVOKE ALL ON DATABASE {target} FROM PUBLIC;").format(target=sql.Identifier(target_db)))
             cur.execute(sql.SQL("GRANT CONNECT ON DATABASE {target} TO {role};").format(target=sql.Identifier(target_db), role=sql.Identifier(target_user)))
-            cur.execute(sql.SQL("GRANT CONNECT ON DATABASE {target} TO {admin_role};").format(target=sql.Identifier(target_db), admin_role=sql.Identifier("odoo")))
     finally:
         conn.close()
 
-    # 5. Fix C2 & N2: Connect directly to target_db to grant privileges and transfer
-    # table, sequence, and view ownership to target_user without cluster-wide REASSIGN OWNED
+    # 5. Connect directly to target_db: lock schema public to postgres, grant USAGE/CREATE to target_user,
+    # and transfer table/sequence/view ownership within public to target_user.
     tenant_conn = psycopg2.connect(
         host=settings.DB_HOST,
         port=settings.DB_PORT,
@@ -118,30 +130,22 @@ def clone_database(template_db: str, target_db: str, target_user: str = "odoo", 
     tenant_conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
     try:
         with tenant_conn.cursor() as cur:
-            grant_schema_query = sql.SQL("GRANT ALL ON SCHEMA public TO {role};").format(
-                role=sql.Identifier(target_user)
-            )
-            cur.execute(grant_schema_query)
+            cur.execute("ALTER SCHEMA public OWNER TO postgres;")
+            cur.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC;")
+            cur.execute(sql.SQL("GRANT USAGE, CREATE ON SCHEMA public TO {role};").format(role=sql.Identifier(target_user)))
 
-            grant_tables_query = sql.SQL("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO {role};").format(
+            cur.execute(sql.SQL("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO {role};").format(
                 role=sql.Identifier(target_user)
-            )
-            cur.execute(grant_tables_query)
-
-            grant_seq_query = sql.SQL("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO {role};").format(
+            ))
+            cur.execute(sql.SQL("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO {role};").format(
                 role=sql.Identifier(target_user)
-            )
-            cur.execute(grant_seq_query)
-
-            alter_default_tables = sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO {role};").format(
+            ))
+            cur.execute(sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO {role};").format(
                 role=sql.Identifier(target_user)
-            )
-            cur.execute(alter_default_tables)
-
-            alter_default_seq = sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO {role};").format(
+            ))
+            cur.execute(sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO {role};").format(
                 role=sql.Identifier(target_user)
-            )
-            cur.execute(alter_default_seq)
+            ))
 
             # Reassign ownership within target_db public schema only (fixes N2 cluster ownership blast radius)
             cur.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public';")
@@ -170,6 +174,7 @@ def seed_tenant_database(
     subdomain: str,
     sso_secret: str,
     max_users: int = 5,
+    company_name: str = None,
     admin_name: str = "Administrator",
     admin_email: str = "admin@example.com",
     admin_password: str = None,
@@ -196,6 +201,7 @@ def seed_tenant_database(
                     f"Ensure 'saas_client' module is installed in template '{target_db}'."
                 )
             cur.execute("DELETE FROM saas_client_config;")
+            # Dual SSO secret injection: populate DB secret_token AND container environment (SAAS_SSO_SECRET) for 100% compatibility across image builds
             cur.execute(
                 """
                 INSERT INTO saas_client_config (name, tenant_id, subdomain, secret_token, master_url, max_internal_users, status, expiry_date, create_date, write_date)
@@ -204,8 +210,14 @@ def seed_tenant_database(
                 (f"Config {subdomain}", tenant_id, subdomain, sso_secret, master_url or f"http://saas-master-odoo:8069", max_users, expiry_date),
             )
 
-            # 2. Hash admin password if provided (Fix C4)
-            pw_hash = pbkdf2_sha512.hash(admin_password) if admin_password else None
+            # 2. Hash admin password if provided (Fix C4 & Pre-hash support with Odoo 19 600,000 rounds)
+            if admin_password:
+                if admin_password.startswith("$pbkdf2-sha512$") or admin_password.startswith("$pbkdf2$"):
+                    pw_hash = admin_password
+                else:
+                    pw_hash = pbkdf2_sha512.using(rounds=600000).hash(admin_password)
+            else:
+                pw_hash = None
 
             if pw_hash:
                 cur.execute(
@@ -233,9 +245,329 @@ def seed_tenant_database(
                 """,
                 (admin_name, admin_email),
             )
+
+            # 3. Update tenant company name and company's linked partner
+            c_name = (company_name or admin_name or "My Company").strip()
+            if c_name:
+                cur.execute(
+                    """
+                    UPDATE res_company
+                    SET name = %s, write_date = NOW()
+                    WHERE id = 1;
+                    UPDATE res_partner
+                    SET name = %s, write_date = NOW()
+                    WHERE id = (SELECT partner_id FROM res_company WHERE id = 1);
+                    """,
+                    (c_name, c_name),
+                )
+
+            # 3b. Fix R7: Set web.base.url and freeze it so password reset links and emails use tenant subdomain
+            base_domain = os.getenv("BASE_DOMAIN", "localhost")
+            scheme = "https" if os.getenv("ENABLE_HTTPS", "false").lower() == "true" or base_domain != "localhost" else "http"
+            tenant_base_url = f"{scheme}://{subdomain}.{base_domain}"
+            cur.execute(
+                """
+                INSERT INTO ir_config_parameter (key, value, create_date, write_date)
+                VALUES ('web.base.url', %s, NOW(), NOW())
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, write_date = NOW();
+
+                INSERT INTO ir_config_parameter (key, value, create_date, write_date)
+                VALUES ('web.base.url.freeze', 'True', NOW(), NOW())
+                ON CONFLICT (key) DO UPDATE SET value = 'True', write_date = NOW();
+                """,
+                (tenant_base_url,),
+            )
+
+            # 4. Task 6: Ensure uid=1 (__system__) retains base.group_system for CLI superuser module installs.
+            # Demotion of uid=2 (customer admin) happens in demote_tenant_admin() AFTER module installation finishes.
+            cur.execute(
+                """
+                INSERT INTO res_groups_users_rel (gid, uid)
+                SELECT res_id, 1 FROM ir_model_data WHERE module = 'base' AND name = 'group_system'
+                ON CONFLICT DO NOTHING;
+                """
+            )
+
+            # 5. Task 2 & WP1: Database-level immutability triggers in postgres-owned saas_security schema
+            cur.execute(
+                """
+                CREATE SCHEMA IF NOT EXISTS saas_security AUTHORIZATION postgres;
+                REVOKE ALL ON SCHEMA saas_security FROM PUBLIC;
+
+                DROP FUNCTION IF EXISTS public.protect_saas_client_config() CASCADE;
+                DROP FUNCTION IF EXISTS public.protect_saas_client_module() CASCADE;
+
+                CREATE OR REPLACE FUNCTION saas_security.protect_saas_client_config()
+                RETURNS trigger AS $$
+                BEGIN
+                    IF current_user != 'postgres' THEN
+                        RAISE EXCEPTION 'Security Violation: saas_client_config is managed exclusively by the SaaS control plane.';
+                    END IF;
+                    IF (TG_OP = 'DELETE') THEN
+                        RETURN OLD;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+
+                DROP TRIGGER IF EXISTS trg_protect_saas_client_config ON saas_client_config;
+                CREATE TRIGGER trg_protect_saas_client_config
+                BEFORE UPDATE OR DELETE ON saas_client_config
+                FOR EACH ROW EXECUTE FUNCTION saas_security.protect_saas_client_config();
+
+                CREATE OR REPLACE FUNCTION saas_security.protect_saas_client_module()
+                RETURNS trigger AS $$
+                BEGIN
+                    IF (OLD.name IN ('saas_client', 'zgil_theme')) AND (current_user != 'postgres') THEN
+                        IF (TG_OP = 'DELETE') OR (NEW.state IS DISTINCT FROM OLD.state) THEN
+                            RAISE EXCEPTION 'Security Violation: Protected SaaS module % cannot be uninstalled or modified by tenant role.', OLD.name;
+                        END IF;
+                    END IF;
+                    IF (TG_OP = 'DELETE') THEN
+                        RETURN OLD;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+
+                DROP TRIGGER IF EXISTS trg_protect_saas_client_module ON ir_module_module;
+                CREATE TRIGGER trg_protect_saas_client_module
+                BEFORE UPDATE OR DELETE ON ir_module_module
+                FOR EACH ROW EXECUTE FUNCTION saas_security.protect_saas_client_module();
+                """
+            )
     except Exception as e:
         # Fix C5: Log and re-raise so provisioning fails loudly on DB seeding errors
         raise RuntimeError(f"Failed to seed tenant configuration or credentials: {str(e)}")
+    finally:
+        conn.close()
+
+
+def demote_tenant_admin(target_db: str, tenant_role: str = None):
+    """Demotes uid=2 (customer admin) from base.group_system to base.group_erp_manager after module installs,
+    moves guard functions into postgres-owned saas_security schema, and locks protected table ownership."""
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=target_db,
+        connect_timeout=5,
+    )
+    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+    try:
+        with conn.cursor() as cur:
+            if not tenant_role:
+                cur.execute(
+                    "SELECT tableowner FROM pg_tables WHERE schemaname = 'public' AND tablename = 'ir_attachment' LIMIT 1;"
+                )
+                row = cur.fetchone()
+                if row and row[0] != "postgres":
+                    tenant_role = row[0]
+
+            cur.execute(
+                """
+                CREATE SCHEMA IF NOT EXISTS saas_security AUTHORIZATION postgres;
+                REVOKE ALL ON SCHEMA saas_security FROM PUBLIC;
+
+                DROP FUNCTION IF EXISTS public.protect_easorar_support_user() CASCADE;
+                DROP FUNCTION IF EXISTS public.protect_protected_group_membership() CASCADE;
+
+                DELETE FROM res_groups_users_rel
+                WHERE uid = 2
+                  AND gid IN (SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'group_system');
+
+                INSERT INTO res_groups_users_rel (gid, uid)
+                SELECT res_id, 2 FROM ir_model_data WHERE module = 'base' AND name = 'group_erp_manager'
+                ON CONFLICT DO NOTHING;
+
+                -- DB trigger protecting uid=1, public/default users, Easorar Support users, and group_system/support users
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'res_users' AND column_name = 'is_easorar_support'
+                    ) THEN
+                        CREATE OR REPLACE FUNCTION saas_security.protect_easorar_support_user()
+                        RETURNS trigger AS $fn$
+                        DECLARE
+                            is_protected boolean := false;
+                        BEGIN
+                            IF current_user != 'postgres' THEN
+                                IF OLD.id = 1
+                                   OR COALESCE(OLD.is_easorar_support, false) = true
+                                   OR OLD.id IN (
+                                       SELECT res_id FROM ir_model_data
+                                       WHERE model = 'res.users' AND module = 'base'
+                                         AND name IN ('public_user', 'default_user', 'user_root')
+                                   )
+                                   OR EXISTS (
+                                       SELECT 1 FROM res_groups_users_rel r
+                                       JOIN ir_model_data imd ON imd.model = 'res.groups' AND imd.res_id = r.gid
+                                       WHERE r.uid = OLD.id
+                                         AND ((imd.module = 'base' AND imd.name = 'group_system')
+                                              OR (imd.module = 'saas_client' AND imd.name = 'group_easorar_support'))
+                                   ) THEN
+                                    is_protected := true;
+                                END IF;
+
+                                IF (TG_OP = 'DELETE' AND is_protected) THEN
+                                    RAISE EXCEPTION 'Security Violation: System, public, default, or support user cannot be deleted by tenant role.';
+                                END IF;
+                                IF (TG_OP = 'UPDATE' AND (is_protected OR COALESCE(NEW.is_easorar_support, false) = true)) THEN
+                                    IF (NEW.active IS DISTINCT FROM OLD.active)
+                                       OR (NEW.login IS DISTINCT FROM OLD.login)
+                                       OR (NEW.password IS DISTINCT FROM OLD.password)
+                                       OR (NEW.is_easorar_support IS DISTINCT FROM OLD.is_easorar_support)
+                                       OR (NEW.share IS DISTINCT FROM OLD.share) THEN
+                                        RAISE EXCEPTION 'Security Violation: System, public, default, or support user cannot be modified by tenant role.';
+                                    END IF;
+                                END IF;
+                            END IF;
+                            IF (TG_OP = 'DELETE') THEN
+                                RETURN OLD;
+                            END IF;
+                            RETURN NEW;
+                        END;
+                        $fn$ LANGUAGE plpgsql;
+
+                        DROP TRIGGER IF EXISTS trg_protect_easorar_support_user ON res_users;
+                        CREATE TRIGGER trg_protect_easorar_support_user
+                        BEFORE UPDATE OR DELETE ON res_users
+                        FOR EACH ROW EXECUTE FUNCTION saas_security.protect_easorar_support_user();
+                    END IF;
+                END
+                $$;
+
+                -- DB trigger protecting base.group_system and saas_client.group_easorar_support membership
+                CREATE OR REPLACE FUNCTION saas_security.protect_protected_group_membership()
+                RETURNS trigger AS $$
+                DECLARE
+                    target_gid integer;
+                BEGIN
+                    IF current_user != 'postgres' THEN
+                        target_gid := COALESCE(NEW.gid, OLD.gid);
+                        IF EXISTS (
+                            SELECT 1 FROM ir_model_data
+                            WHERE model = 'res.groups'
+                              AND res_id = target_gid
+                              AND (
+                                  (module = 'base' AND name = 'group_system')
+                                  OR (module = 'saas_client' AND name = 'group_easorar_support')
+                              )
+                        ) THEN
+                            RAISE EXCEPTION 'Security Violation: Protected system/support group membership cannot be modified by tenant role.';
+                        END IF;
+                    END IF;
+                    IF (TG_OP = 'DELETE') THEN
+                        RETURN OLD;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+
+                DROP TRIGGER IF EXISTS trg_protect_protected_group_membership ON res_groups_users_rel;
+                CREATE TRIGGER trg_protect_protected_group_membership
+                BEFORE INSERT OR UPDATE OR DELETE ON res_groups_users_rel
+                FOR EACH ROW EXECUTE FUNCTION saas_security.protect_protected_group_membership();
+                """
+            )
+
+            for tbl in ("saas_client_config", "ir_module_module", "res_users", "res_groups_users_rel"):
+                cur.execute("SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = %s;", (tbl,))
+                if cur.fetchone():
+                    cur.execute(sql.SQL("ALTER TABLE public.{t} OWNER TO postgres;").format(t=sql.Identifier(tbl)))
+                    if tenant_role and tenant_role != "postgres":
+                        cur.execute(sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES ON TABLE public.{t} TO {r};").format(
+                            t=sql.Identifier(tbl), r=sql.Identifier(tenant_role)
+                        ))
+            if tenant_role and tenant_role != "postgres":
+                cur.execute(sql.SQL("GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO {r};").format(
+                    r=sql.Identifier(tenant_role)
+                ))
+    finally:
+        conn.close()
+
+
+def restore_tenant_table_ownership(target_db: str, tenant_role: str):
+    """Temporarily restores ownership of protected tables to tenant_role for agent-driven module installs/upgrades."""
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=target_db,
+        connect_timeout=5,
+    )
+    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+    try:
+        with conn.cursor() as cur:
+            for tbl in ("saas_client_config", "ir_module_module", "res_users", "res_groups_users_rel"):
+                cur.execute(
+                    sql.SQL("ALTER TABLE IF EXISTS {tbl} OWNER TO {role};").format(
+                        tbl=sql.Identifier(tbl),
+                        role=sql.Identifier(tenant_role),
+                    )
+                )
+    finally:
+        conn.close()
+
+
+def validate_modules_in_db(target_db: str, modules: list[str]) -> list[str]:
+    """Pre-flight check: returns error messages for any unknown or uninstallable modules in target_db."""
+    if not modules:
+        return []
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=target_db,
+        connect_timeout=5,
+    )
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT name, state FROM ir_module_module WHERE name = ANY(%s);", (modules,))
+            found = dict(cur.fetchall())
+    finally:
+        conn.close()
+    errors = []
+    for m in modules:
+        if m not in found:
+            errors.append(f"unknown module '{m}'")
+        elif found[m] == "uninstallable":
+            errors.append(f"uninstallable module '{m}'")
+    return errors
+
+
+def set_upgrade_triggers_enabled(target_db: str, enabled: bool):
+    """Enables or disables upgrade-blocking triggers as postgres during agent-driven -u saas_client."""
+    action = "ENABLE" if enabled else "DISABLE"
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=target_db,
+        connect_timeout=5,
+    )
+    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                DO $$
+                BEGIN
+                    IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_protect_saas_client_module') THEN
+                        ALTER TABLE ir_module_module {action} TRIGGER trg_protect_saas_client_module;
+                    END IF;
+                    IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_protect_protected_group_membership') THEN
+                        ALTER TABLE res_groups_users_rel {action} TRIGGER trg_protect_protected_group_membership;
+                    END IF;
+                END
+                $$;
+                """
+            )
     finally:
         conn.close()
 
@@ -268,6 +600,8 @@ def drop_database(target_db: str, target_user: str = None):
         conn.close()
 
 def backup_database(target_db: str, backup_path: str):
+    if not database_exists(target_db):
+        raise ValueError(f"Database '{target_db}' does not exist.")
     cmd = [
         "pg_dump",
         "-h", settings.DB_HOST,
@@ -282,7 +616,127 @@ def backup_database(target_db: str, backup_path: str):
     }
     result = subprocess.run(cmd, env=env, capture_output=True, text=True)
     if result.returncode != 0:
+        if os.path.exists(backup_path):
+            try:
+                os.remove(backup_path)
+            except Exception:
+                pass
         raise RuntimeError(f"pg_dump failed: {result.stderr}")
+
+def restore_database(target_db: str, dump_path: str, target_user: str = "odoo"):
+    """Task 4: Restores a PostgreSQL database, configures target_user ownership and permissions, and reinstates security triggers"""
+    if not os.path.exists(dump_path):
+        raise FileNotFoundError(f"Backup dump file not found: {dump_path}")
+
+    conn = get_superuser_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT pg_terminate_backend(pid) 
+                FROM pg_stat_activity 
+                WHERE datname = %s AND pid <> pg_backend_pid();
+            """, (target_db,))
+            cur.execute(f'DROP DATABASE IF EXISTS "{target_db}";')
+            cur.execute(f'CREATE DATABASE "{target_db}" WITH OWNER postgres;')
+            cur.execute(f'REVOKE ALL ON DATABASE "{target_db}" FROM PUBLIC;')
+            cur.execute(f'GRANT CONNECT ON DATABASE "{target_db}" TO "{target_user}";')
+    finally:
+        conn.close()
+
+    cmd = [
+        "pg_restore",
+        "-h", settings.DB_HOST,
+        "-p", str(settings.DB_PORT),
+        "-U", settings.DB_SUPERUSER,
+        "-d", target_db,
+        "--no-owner",
+        dump_path,
+    ]
+    env = {
+        "PGPASSWORD": settings.DB_SUPERUSER_PASSWORD,
+    }
+    result = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    if result.returncode != 0 and "errors ignored on restore" not in result.stderr.lower():
+        # pg_restore may return non-zero on minor warnings, but log if serious
+        pass
+
+    # Transfer ownership of all objects in public schema to target_user & reinstate immutability triggers
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=target_db,
+        connect_timeout=5,
+    )
+    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("ALTER SCHEMA public OWNER TO postgres;")
+            cur.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC;")
+            cur.execute(sql.SQL("GRANT USAGE, CREATE ON SCHEMA public TO {role};").format(role=sql.Identifier(target_user)))
+
+            cur.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public';")
+            for (table,) in cur.fetchall():
+                cur.execute(f'ALTER TABLE "{table}" OWNER TO "{target_user}";')
+            cur.execute("SELECT sequence_name FROM information_schema.sequences WHERE sequence_schema = 'public';")
+            for (seq,) in cur.fetchall():
+                cur.execute(f'ALTER SEQUENCE "{seq}" OWNER TO "{target_user}";')
+            cur.execute("SELECT table_name FROM information_schema.views WHERE table_schema = 'public';")
+            for (view,) in cur.fetchall():
+                cur.execute(f'ALTER VIEW "{view}" OWNER TO "{target_user}";')
+
+            # Re-apply triggers in postgres-owned saas_security schema
+            cur.execute("""
+                CREATE SCHEMA IF NOT EXISTS saas_security AUTHORIZATION postgres;
+                REVOKE ALL ON SCHEMA saas_security FROM PUBLIC;
+
+                DROP FUNCTION IF EXISTS public.protect_saas_client_config() CASCADE;
+                DROP FUNCTION IF EXISTS public.protect_saas_client_module() CASCADE;
+
+                CREATE OR REPLACE FUNCTION saas_security.protect_saas_client_config()
+                RETURNS trigger AS $$
+                BEGIN
+                    IF current_user != 'postgres' THEN
+                        RAISE EXCEPTION 'Security Violation: saas_client_config is managed exclusively by the SaaS control plane.';
+                    END IF;
+                    IF (TG_OP = 'DELETE') THEN
+                        RETURN OLD;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+
+                DROP TRIGGER IF EXISTS trg_protect_saas_client_config ON saas_client_config;
+                CREATE TRIGGER trg_protect_saas_client_config
+                BEFORE UPDATE OR DELETE ON saas_client_config
+                FOR EACH ROW EXECUTE FUNCTION saas_security.protect_saas_client_config();
+
+                CREATE OR REPLACE FUNCTION saas_security.protect_saas_client_module()
+                RETURNS trigger AS $$
+                BEGIN
+                    IF (OLD.name IN ('saas_client', 'zgil_theme')) AND (current_user != 'postgres') THEN
+                        IF (TG_OP = 'DELETE') OR (NEW.state IS DISTINCT FROM OLD.state) THEN
+                            RAISE EXCEPTION 'Security Violation: Protected SaaS module % cannot be uninstalled or modified by tenant role.', OLD.name;
+                        END IF;
+                    END IF;
+                    IF (TG_OP = 'DELETE') THEN
+                        RETURN OLD;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+
+                DROP TRIGGER IF EXISTS trg_protect_saas_client_module ON ir_module_module;
+                CREATE TRIGGER trg_protect_saas_client_module
+                BEFORE UPDATE OR DELETE ON ir_module_module
+                FOR EACH ROW EXECUTE FUNCTION saas_security.protect_saas_client_module();
+            """)
+    finally:
+        conn.close()
+
+    demote_tenant_admin(target_db, tenant_role=target_user)
+    return True
 
 def update_tenant_status(target_db: str, status: str, expiry_date: str = None):
     """Updates saas_client_config.status (and optionally expiry_date) directly in the tenant database on suspend/resume"""
@@ -349,7 +803,19 @@ def count_active_tenant_users(db_name: str) -> int:
     )
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT count(*) FROM res_users WHERE active = true AND share = false;")
+            cur.execute(
+                """
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'res_users' AND column_name = 'is_easorar_support';
+                """
+            )
+            has_support_col = cur.fetchone() is not None
+            if has_support_col:
+                cur.execute(
+                    "SELECT count(*) FROM res_users WHERE active = true AND share = false AND COALESCE(is_easorar_support, false) = false;"
+                )
+            else:
+                cur.execute("SELECT count(*) FROM res_users WHERE active = true AND share = false;")
             row = cur.fetchone()
             return row[0] if row else 0
     finally:
@@ -361,8 +827,9 @@ def harden_postgres_cluster():
     conn = get_superuser_connection()
     try:
         with conn.cursor() as cur:
-            # Secure saas_master_db and all allowed template databases from PUBLIC
-            target_dbs = ("saas_master_db", *settings.ALLOWED_TEMPLATE_DBS)
+            # Secure saas_master_db and all template databases from PUBLIC
+            template_names = tuple(t["db_name"] for t in list_template_databases())
+            target_dbs = ("saas_master_db", *template_names)
             for dbname in target_dbs:
                 cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (dbname,))
                 if cur.fetchone():
@@ -371,7 +838,7 @@ def harden_postgres_cluster():
                     cur.execute(sql.SQL("GRANT CONNECT ON DATABASE {db} TO {superu};").format(db=sql.Identifier(dbname), superu=sql.Identifier(settings.DB_SUPERUSER)))
 
             # Re-assert ALLOW_CONNECTIONS = false on all template DBs for crash-safety
-            for tmpl_name in settings.ALLOWED_TEMPLATE_DBS:
+            for tmpl_name in template_names:
                 cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (tmpl_name,))
                 if cur.fetchone():
                     cur.execute(

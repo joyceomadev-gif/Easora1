@@ -80,6 +80,30 @@
   background-repeat: no-repeat !important;
 }
 
+/* POS Login Screen Logo: replace camera placeholder with clean Easorar logo */
+.screen-login-logo {
+  min-width: 150px !important;
+  min-height: 48px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+
+  img {
+    display: none !important;
+  }
+
+  &::after {
+    content: "";
+    display: block;
+    width: 150px;
+    height: 44px;
+    background-image: url("/zgil_theme/static/src/img/easorar_logo.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center right;
+  }
+}
+
 /* Hide default left tickets navbar */
 .pos .pos-topheader .pos-leftheader {
   display: none !important;
@@ -1090,4 +1114,121 @@
     filter: drop-shadow(0 2px 8px rgba(15, 107, 99, 0.08)) !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   8. POS EMPTY STATES (No Product Yet, Empty Category, etc.)
+   - Replace legacy purple Odoo smiling/neutral face with Easorar Modern SVG
+   - Clean Inter typography and brand styling
+   -------------------------------------------------------------------------- */
+.o_nocontent_help,
+.o_view_nocontent,
+.product-screen,
+.pos {
+  .o_view_nocontent_smiling_face:before,
+  .o_view_nocontent_smiling_face::before {
+    background: transparent url("/zgil_theme/static/src/img/smiling_face.svg") no-repeat center !important;
+    background-size: contain !important;
+  }
+  .o_view_nocontent_neutral_face:before,
+  .o_view_nocontent_neutral_face::before {
+    background: transparent url("/zgil_theme/static/src/img/neutral_face.svg") no-repeat center !important;
+    background-size: contain !important;
+  }
+  p.o_view_nocontent_smiling_face,
+  p.o_view_nocontent_neutral_face {
+    font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+    font-weight: 700 !important;
+    color: var(--pos-text, #16202E) !important;
+  }
+}
+
+// Global fallback for any empty state in POS
+.o_view_nocontent_smiling_face::before,
+.o_view_nocontent_smiling_face:before {
+  background: transparent url("/zgil_theme/static/src/img/smiling_face.svg") no-repeat center !important;
+  background-size: contain !important;
+}
+.o_view_nocontent_neutral_face::before,
+.o_view_nocontent_neutral_face:before {
+  background: transparent url("/zgil_theme/static/src/img/neutral_face.svg") no-repeat center !important;
+  background-size: contain !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. POS RECEIPT & BRANDING
+   - Modern paper receipt presentation with clean typography
+   - Hide legacy image placeholders (camera with plus icon) on receipts
+   - Branded footer and company header
+   -------------------------------------------------------------------------- */
+.pos-receipt-container {
+  background-color: #F8FAFC !important;
+
+  > div {
+    background: #FFFFFF !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 12px !important;
+  }
+}
+
+.pos-receipt {
+  font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+
+  /* Safeguard: Never display legacy camera placeholder on customer receipts */
+  img[src*="placeholder.png"],
+  img[src*="res_company_logo.png"],
+  img[src*="iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAACXBIWXMAAAsTAAALEwEAmpwYAAAXcE"] {
+    display: none !important;
+  }
+
+  .pos-receipt-logo {
+    max-height: 80px;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+
+  .pos-receipt-title {
+    font-family: var(--zg-font-family, 'Inter', sans-serif) !important;
+    font-weight: 700 !important;
+    color: #0F172A !important;
+    letter-spacing: -0.01em;
+  }
+
+  .footer-powered-by,
+  .pos-receipt-order-data.footer-powered-by {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+
+    * {
+      display: none !important;
+    }
+
+    &::after {
+      content: "Powered by Easorar" !important;
+      font-size: 0.8rem !important;
+      line-height: 1.5 !important;
+      font-weight: 600 !important;
+      color: #64748B !important;
+      display: block !important;
+    }
+  }
+}
+
+.screen-login-logo {
+  img[src*="placeholder.png"],
+  img[src*="res_company_logo.png"] {
+    display: none !important;
+  }
+  &:has(img[src*="placeholder.png"]),
+  &:has(img[src*="res_company_logo.png"]) {
+    width: 140px;
+    height: 38px;
+    background: transparent url("/zgil_theme/static/src/img/easorar_logo.svg") no-repeat center !important;
+    background-size: contain !important;
+  }
+}
+
+
+
 

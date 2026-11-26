@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Public SaaS Marketing Landing Page -->
+    <template id="saas_landing_template" name="Easorar SaaS Landing Page">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="title">Easorar — Modern Cloud ERP &amp; POS Platform</t>
+
+            <!-- 1. Top Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3 sticky-top">
+                <div class="container" style="max-width: 1140px;">
+                    <a class="navbar-brand d-flex align-items-center" href="/">
+                        <img src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="height: 38px;"/>
+                    </a>
+                    <div class="d-flex align-items-center ms-auto">
+                        <a href="#features" class="btn btn-link text-decoration-none text-secondary d-none d-md-inline-block me-3">Features</a>
+                        <a href="#pricing" class="btn btn-link text-decoration-none text-secondary d-none d-md-inline-block me-3">Pricing</a>
+                        <a href="/web/login" class="btn btn-outline-secondary rounded-pill px-3 me-2 fw-semibold">Sign In</a>
+                        <a href="/saas/signup" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                            Start Free Trial &amp;rarr;
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div style="font-family: 'Inter', system-ui, -apple-system, sans-serif;">
+                <!-- 2. Hero Section -->
+                <section class="py-5 text-center bg-light border-bottom">
+                    <div class="container py-4" style="max-width: 900px;">
+                        <span class="badge rounded-pill px-3 py-2 mb-3 bg-primary bg-opacity-10 text-primary small fw-semibold shadow-sm">
+                            🚀 Built for High-Performance Retail &amp; SMEs
+                        </span>
+                        <h1 class="display-4 fw-bold mb-3 text-dark tracking-tight">
+                            The All-in-One Cloud ERP <br class="d-none d-md-inline"/>for Retail &amp; Growing Businesses
+                        </h1>
+                        <p class="lead text-secondary mb-4 mx-auto" style="max-width: 720px; font-size: 1.15rem;">
+                            Run your Point of Sale, multi-branch inventory, barcode tracking, and automated financial accounting on dedicated cloud infrastructure with instant provisioning.
+                        </p>
+                        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mb-4">
+                            <a href="/saas/signup" class="btn btn-lg btn-primary rounded-pill px-5 py-3 fw-bold shadow">
+                                Start 14-Day Free Trial &amp;rarr;
+                            </a>
+                            <a href="#pricing" class="btn btn-lg btn-outline-secondary rounded-pill px-5 py-3 fw-semibold">
+                                View Pricing Plans
+                            </a>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            <i class="fa fa-check-circle text-success me-1"></i> No credit card required &amp;bull; 
+                            <i class="fa fa-check-circle text-success mx-1"></i> Dedicated PostgreSQL database &amp;bull; 
+                            <i class="fa fa-check-circle text-success mx-1"></i> Instant cloud provisioning
+                        </p>
+                    </div>
+                </section>
+
+                <!-- 3. Key Capabilities -->
+                <section id="features" class="py-5 bg-white">
+                    <div class="container py-4" style="max-width: 1140px;">
+                        <div class="text-center mb-5">
+                            <h2 class="fw-bold mb-2 text-dark">Everything You Need to Scale Your Business</h2>
+                            <p class="text-secondary">Fully integrated applications that eliminate spreadsheets and manual reconciliation.</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="card h-100 p-4 border rounded-4 shadow-sm">
+                                    <div class="mb-3 d-inline-flex p-3 rounded-3 bg-primary bg-opacity-10 text-primary" style="width: fit-content;">
+                                        <i class="fa fa-shopping-cart fa-2x"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark">Point of Sale (POS)</h5>
+                                    <p class="text-secondary small mb-0">
+                                        Touch-optimized checkout, barcode scanners, receipt printing, offline cache, and customer loyalty rewards.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="card h-100 p-4 border rounded-4 shadow-sm">
+                                    <div class="mb-3 d-inline-flex p-3 rounded-3 bg-primary bg-opacity-10 text-primary" style="width: fit-content;">
+                                        <i class="fa fa-cubes fa-2x"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark">Inventory &amp; Warehousing</h5>
+                                    <p class="text-secondary small mb-0">
+                                        Real-time stock valuation with FIFO/AVCO costing, multi-location transfers, and low-stock reorder automation.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="card h-100 p-4 border rounded-4 shadow-sm">
+                                    <div class="mb-3 d-inline-flex p-3 rounded-3 bg-primary bg-opacity-10 text-primary" style="width: fit-content;">
+                                        <i class="fa fa-bar-chart fa-2x"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark">Real-Time Accounting</h5>
+                                    <p class="text-secondary small mb-0">
+                                        Automated COGS journal entries, P&amp;L, balance sheets, customer invoicing, and tax compliance ready.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="card h-100 p-4 border rounded-4 shadow-sm">
+                                    <div class="mb-3 d-inline-flex p-3 rounded-3 bg-primary bg-opacity-10 text-primary" style="width: fit-content;">
+                                        <i class="fa fa-shield fa-2x"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark">Dedicated Cloud Isolation</h5>
+                                    <p class="text-secondary small mb-0">
+                                        Zero data mixing. Each tenant gets an isolated PostgreSQL database, independent container, and private filestore.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Transparent Subscription Plans -->
+                <section id="pricing" class="py-5 bg-light border-top border-bottom">
+                    <div class="container py-4" style="max-width: 1080px;">
+                        <div class="text-center mb-5">
+                            <h2 class="fw-bold mb-2 text-dark">Simple, Transparent Pricing</h2>
+                            <p class="text-secondary">Pick the plan that fits your business. Upgrade or cancel anytime.</p>
+                        </div>
+                        <div class="row g-4 justify-content-center">
+                            <div t-foreach="plans" t-as="p" class="col-md-6 col-lg-4">
+                                <div class="card h-100 p-4 border rounded-4 shadow-sm bg-white d-flex flex-column justify-content-between position-relative">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h5 class="fw-bold text-dark mb-0"><span t-field="p.name"/></h5>
+                                            <span class="badge rounded-pill bg-light text-secondary border px-2 py-1 small">
+                                                <span t-field="p.trial_days"/> Days Free
+                                            </span>
+                                        </div>
+                                        <div class="my-3">
+                                            <span class="display-6 fw-bold text-primary">$<span t-esc="'%.2f' % p.price"/></span>
+                                            <span class="text-muted">/<span t-field="p.recurrence"/></span>
+                                        </div>
+                                        <ul class="list-unstyled mb-4 text-secondary small">
+                                            <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Up to <strong class="text-dark"><span t-field="p.included_users"/> internal users</strong></li>
+                                            <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Dedicated isolated PostgreSQL DB</li>
+                                            <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Dedicated private filestore</li>
+                                            <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Custom subdomain <code>.<t t-esc="base_domain or 'localhost'"/></code></li>
+                                            <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Included: <t t-esc="', '.join([m.strip().replace('_', ' ').title() for m in (p.module_names or '').split(',') if m.strip() and m.strip() not in ('zgil_theme', 'saas_client', 'base', 'web')]) or 'Core POS, Accounting &amp; Inventory'"/></li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <a t-attf-href="/saas/signup?plan_id=#{p.id}"
+                                           class="btn btn-outline-primary w-100 py-2 rounded-pill fw-bold">
+                                            Start with <span t-field="p.name"/> &amp;rarr;
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Footer -->
+                <footer class="py-4 bg-white text-center text-secondary small">
+                    <div class="container" style="max-width: 1140px;">
+                        <img src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="height: 32px;" class="mb-2"/>
+                        <p class="mb-0 text-muted">&amp;copy; 2026 Easorar SaaS Platform. All rights reserved.</p>
+                    </div>
+                </footer>
+            </div>
+        </t>
+    </template>
+</odoo>

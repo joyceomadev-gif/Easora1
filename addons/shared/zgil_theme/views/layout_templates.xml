@@ -13,4 +13,94 @@
             <link rel="apple-touch-icon" href="/zgil_theme/static/src/img/zgil-192.png"/>
         </xpath>
     </template>
+
+    <!-- Global Frontend Footer De-branding ("Powered by Odoo" -> "Powered by Easorar") -->
+    <template id="brand_promotion" inherit_id="web.brand_promotion" name="Easorar Global Brand Promotion">
+        <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace">
+            <div class="o_brand_promotion text-muted small">
+                Powered by <a target="_blank" href="https://easorar.com" class="fw-bold text-decoration-none" style="color: var(--zg-pri, #0F6B63);">Easorar</a>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Global Portal Header De-branding ("Your logo" -> Easorar Logo / Custom Company Logo) -->
+    <template id="portal_frontend_layout" inherit_id="portal.frontend_layout" name="Easorar Portal Header Layout">
+        <xpath expr="//a[hasclass('navbar-brand')]" position="replace">
+            <a href="/" class="navbar-brand logo d-flex align-items-center py-1">
+                <t t-if="res_company and not res_company.uses_default_logo">
+                    <img t-att-src="'/logo.png?company=%s' % res_company.id" t-att-alt="'Logo of %s' % res_company.name" t-att-title="res_company.name" style="max-height: 40px; width: auto;"/>
+                </t>
+                <t t-else="">
+                    <img src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="height: 36px; width: auto;"/>
+                </t>
+            </a>
+        </xpath>
+        <xpath expr="//nav[hasclass('navbar')]" position="attributes">
+            <attribute name="class" add="bg-white border-bottom shadow-sm" remove="bg-light" separator=" "/>
+        </xpath>
+    </template>
+
+    <!-- Global Portal Cards Icon Override with Easorar Branded SVGs -->
+    <template id="portal_my_home_icons" inherit_id="portal.portal_my_home" priority="30" name="Easorar Portal Icons">
+        <xpath expr="//div[@id='portal_common_category']//t[@t-call='portal.portal_docs_entry'][1]//t[@t-set='icon']" position="attributes">
+            <attribute name="t-value">'/zgil_theme/static/src/img/portal-addresses.svg'</attribute>
+        </xpath>
+        <xpath expr="//div[@id='portal_common_category']//t[@t-call='portal.portal_docs_entry'][2]//t[@t-set='icon']" position="attributes">
+            <attribute name="t-value">'/zgil_theme/static/src/img/portal-security.svg'</attribute>
+        </xpath>
+    </template>
+
+    <!-- Portal Record Sidebar De-branding ("Powered by Odoo" -> "Powered by Easorar") -->
+    <template id="portal_record_sidebar" inherit_id="portal.portal_record_sidebar" name="Easorar Portal Record Sidebar">
+        <xpath expr="//div[hasclass('text-muted')][contains(., 'Powered by')]" position="replace">
+            <div class="d-none d-lg-block mt-5 small text-center text-muted">
+                Powered by <a target="_blank" href="https://easorar.com" class="fw-bold text-decoration-none" style="color: var(--zg-pri, #0F6B63);">Easorar</a>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Standard Report External Layout Logo De-branding -->
+    <template id="external_layout_standard" inherit_id="web.external_layout_standard" name="Easorar External Layout Standard">
+        <xpath expr="//img[hasclass('o_company_logo_small')]" position="replace">
+            <t t-if="company and not company.uses_default_logo and company.logo">
+                <img class="o_company_logo_small" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+            </t>
+            <t t-else="">
+                <img class="o_company_logo_small" src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="max-height: 45px; width: auto;"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="external_layout_striped" inherit_id="web.external_layout_striped" name="Easorar External Layout Striped">
+        <xpath expr="//img[hasclass('o_company_logo_big')]" position="replace">
+            <t t-if="company and not company.uses_default_logo and company.logo">
+                <img class="o_company_logo_big" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+            </t>
+            <t t-else="">
+                <img class="o_company_logo_big" src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="max-height: 45px; width: auto;"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="external_layout_boxed" inherit_id="web.external_layout_boxed" name="Easorar External Layout Boxed">
+        <xpath expr="//img[hasclass('o_company_logo_big')]" position="replace">
+            <t t-if="company and not company.uses_default_logo and company.logo">
+                <img class="o_company_logo_big" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+            </t>
+            <t t-else="">
+                <img class="o_company_logo_big" src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="max-height: 45px; width: auto;"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="external_layout_bold" inherit_id="web.external_layout_bold" name="Easorar External Layout Bold">
+        <xpath expr="//img[hasclass('o_company_logo_big')]" position="replace">
+            <t t-if="company and not company.uses_default_logo and company.logo">
+                <img class="o_company_logo_big" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+            </t>
+            <t t-else="">
+                <img class="o_company_logo_big" src="/zgil_theme/static/src/img/easorar_logo.svg" alt="Easorar" style="max-height: 45px; width: auto;"/>
+            </t>
+        </xpath>
+    </template>
 </odoo>

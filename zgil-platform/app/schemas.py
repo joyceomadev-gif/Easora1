@@ -3,14 +3,15 @@ from typing import Optional, List
 import re
 from app.config import settings
 
-IDENTIFIER_REGEX = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
+IDENTIFIER_REGEX = re.compile(r"^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$")
 
 class TenantCreateRequest(BaseModel):
-    tenant_id: str = Field(..., description="Unique alphanumeric identifier for tenant (e.g. 'farm-1')")
+    tenant_id: str = Field(..., description="Unique alphanumeric identifier for tenant (e.g. 'farm-1', 't_a1b2c3d4e5f6')")
     subdomain: str = Field(..., description="Target subdomain (e.g. 'farm')")
+    company_name: Optional[str] = Field(default=None, description="Tenant company / organization name")
     admin_name: str = Field(default="Administrator", description="Default admin name")
     admin_email: str = Field(default="admin@example.com", description="Default admin email / login")
-    admin_password: Optional[str] = Field(default="admin", description="Admin password")
+    admin_password: Optional[str] = Field(default=None, description="Admin password (plaintext or pbkdf2 hash)")
     sso_secret: Optional[str] = Field(default=None, description="Per-tenant SSO shared secret")
     max_users: int = Field(default=5, description="Maximum allowed internal users")
     expiry_date: Optional[str] = Field(default=None, description="Plan expiration date (YYYY-MM-DD)")
@@ -35,9 +36,55 @@ class TenantCreateRequest(BaseModel):
         if not v:
             return settings.DEFAULT_TEMPLATE_DB
         clean = v.strip().lower()
-        if clean not in settings.ALLOWED_TEMPLATE_DBS:
-            raise ValueError(f"Template DB '{clean}' is not permitted. Must be one of: {', '.join(settings.ALLOWED_TEMPLATE_DBS)}")
+        if not re.match(r"^odoo_template_[a-z0-9_]+$", clean):
+            raise ValueError(f"Template DB '{clean}' must match 'odoo_template_<name>'.")
         return clean
+
+    @field_validator("modules")
+    @classmethod
+    def validate_modules(cls, v: List[str]) -> List[str]:
+        cleaned = []
+        for m in v or []:
+            mod = m.strip()
+            if not mod:
+                continue
+            if not re.match(r"^[a-z0-9_]+$", mod):
+                raise ValueError(f"Invalid module technical name: '{mod}'")
+            cleaned.append(mod)
+        return cleaned
+
+class TenantInstallModulesRequest(BaseModel):
+    modules: List[str] = Field(..., description="Module technical names to install")
+
+    @field_validator("modules")
+    @classmethod
+    def validate_modules(cls, v: List[str]) -> List[str]:
+        cleaned = []
+        for m in v or []:
+            mod = m.strip()
+            if not mod:
+                continue
+            if not re.match(r"^[a-z0-9_]+$", mod):
+                raise ValueError(f"Invalid module technical name: '{mod}'")
+            cleaned.append(mod)
+        return cleaned
+
+
+class TenantUpgradeRequest(BaseModel):
+    modules: List[str] = Field(default_factory=lambda: ["saas_client"], description="Module technical names to upgrade")
+
+    @field_validator("modules")
+    @classmethod
+    def validate_modules(cls, v: List[str]) -> List[str]:
+        cleaned = []
+        for m in v or []:
+            mod = m.strip()
+            if not mod:
+                continue
+            if not re.match(r"^[a-z0-9_]+$", mod):
+                raise ValueError(f"Invalid module technical name: '{mod}'")
+            cleaned.append(mod)
+        return cleaned or ["saas_client"]
 
 class TenantResponse(BaseModel):
     tenant_id: str
