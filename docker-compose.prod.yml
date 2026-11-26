@@ -1,0 +1,18 @@
+services:
+  traefik:
+    volumes: !override
+      - ./docker/traefik/traefik.prod.yml:/etc/traefik/traefik.yml:ro
+      - traefik-certificates:/letsencrypt
+
+  master-odoo:
+    labels: !override
+      - "traefik.enable=true"
+      - "traefik.docker.network=saas_control_net"
+      - "traefik.http.routers.master-odoo.rule=(Host(`${BASE_DOMAIN:?BASE_DOMAIN is required}`) || Host(`app.${BASE_DOMAIN:?BASE_DOMAIN is required}`)) && !ClientIP(`${TENANT_SUBNET:-172.21.0.0/16}`)"
+      - "traefik.http.routers.master-odoo.entrypoints=websecure"
+      - "traefik.http.routers.master-odoo.tls=true"
+      - "traefik.http.routers.master-odoo.tls.certresolver=letsencrypt"
+      - "traefik.http.services.master-odoo.loadbalancer.server.port=8069"
+
+volumes:
+  traefik-certificates:
