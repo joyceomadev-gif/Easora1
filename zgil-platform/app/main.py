@@ -1,8 +1,13 @@
 import hmac
 import hashlib
+import logging
+import socket
+import ssl
 import time
 import os
 import ipaddress
+
+_logger = logging.getLogger("saas_agent")
 from fastapi import FastAPI, HTTPException, Request, Header, Depends
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,6 +35,7 @@ from app.db_service import (
     demote_tenant_admin,
     restore_tenant_table_ownership,
     validate_modules_in_db,
+    validate_plan_entitlement,
     set_upgrade_triggers_enabled,
     update_tenant_status,
     update_tenant_expiry,
@@ -43,6 +49,7 @@ from app.db_service import (
 from app.docker_service import (
     check_docker_health,
     count_tenant_containers,
+    get_available_tenant_addons,
     get_tenant_db_env,
     install_tenant_modules,
     upgrade_saas_client_module,
@@ -189,7 +196,11 @@ def install_modules_for_tenant(tenant_id: str, req: TenantInstallModulesRequest)
     db_name, _ = resolve_tenant_db_and_role(tenant_id)
     if not database_exists(db_name):
         raise HTTPException(status_code=404, detail=f"Tenant database '{db_name}' not found.")
-    mod_errors = validate_modules_in_db(db_name, req.modules)
+    if req.plan_code:
+        ent_errors = validate_plan_entitlement(req.plan_code, req.modules)
+        if ent_errors:
+            raise HTTPException(status_code=403, detail=f"Plan entitlement validation failed: {'; '.join(ent_errors)}")
+    mod_errors = validate_modules_in_db(db_name, req.modules, available_addons=get_available_tenant_addons())
     if mod_errors:
         raise HTTPException(status_code=400, detail=f"Module pre-flight validation failed: {'; '.join(mod_errors)}")
     try:
@@ -204,7 +215,7 @@ def install_modules_for_tenant(tenant_id: str, req: TenantInstallModulesRequest)
                 modules=req.modules,
             )
         finally:
-            demote_tenant_admin(target_db=db_name)
+            demote_tenant_admin(target_db=db_name, tenant_role=db_user)
         restart_tenant_container(tenant_id)
         return TenantActionResponse(
             tenant_id=tenant_id,
@@ -374,7 +385,18 @@ def reconcile_orphaned_resources():
                 """)
                 roles = [row[0] for row in cur.fetchall()]
                 for role in roles:
-                    cur.execute("SELECT 1 FROM pg_database WHERE datdba = (SELECT oid FROM pg_roles WHERE rolname = %s);", (role,))
+                    cur.execute(
+                        """
+                        SELECT 1 FROM pg_database
+                        WHERE datistemplate = false
+                          AND (datname LIKE 'tenant\_%%' ESCAPE '\\' OR datname LIKE 't\_%%' ESCAPE '\\')
+                          AND (
+                              datdba = (SELECT oid FROM pg_roles WHERE rolname = %s)
+                              OR has_database_privilege(%s, datname, 'CONNECT')
+                          );
+                        """,
+                        (role, role),
+                    )
                     if not cur.fetchone():
                         try:
                             cur.execute(f'DROP ROLE IF EXISTS "{role}";')
@@ -421,6 +443,23 @@ def get_job_status(job_id: str):
         result=job.get("result"),
     )
 
+def _wait_for_traefik_tls(hostname: str, timeout_seconds: int = 45) -> bool:
+    """Trigger and wait for Traefik HTTP-01 ACME certificate issuance before returning running."""
+    ctx = ssl.create_default_context()
+    deadline = time.monotonic() + timeout_seconds
+    last_err = None
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection(("traefik", 443), timeout=5) as sock:
+                with ctx.wrap_socket(sock, server_hostname=hostname):
+                    return True
+        except Exception as e:
+            last_err = e
+            time.sleep(2)
+    _logger.warning("TLS certificate for %s not yet verified after %ss: %s", hostname, timeout_seconds, last_err)
+    return False
+
+
 @app.post("/tenants", response_model=TenantResponse, dependencies=[Depends(verify_agent_auth)])
 def create_tenant(req: TenantCreateRequest):
     import secrets
@@ -453,9 +492,14 @@ def create_tenant(req: TenantCreateRequest):
     except Exception:
         pass
 
-    # 0b. Pre-flight: verify template database exists dynamically
+    # 0b. Pre-flight: verify template database exists dynamically & plan entitlement
     if not database_exists(template_db):
         raise HTTPException(status_code=400, detail=f"Template database '{template_db}' does not exist.")
+    if req.plan_code and req.modules:
+        ent_errors = validate_plan_entitlement(req.plan_code, req.modules)
+        if ent_errors:
+            ACTIVE_PROVISIONING_DBS.discard(db_name)
+            raise HTTPException(status_code=403, detail=f"Plan entitlement validation failed: {'; '.join(ent_errors)}")
 
     # 1. Clone PostgreSQL Database
     try:
@@ -489,7 +533,7 @@ def create_tenant(req: TenantCreateRequest):
 
     # 1b. Pre-flight module validation against cloned template DB BEFORE starting any container
     if req.modules:
-        mod_errors = validate_modules_in_db(db_name, req.modules)
+        mod_errors = validate_modules_in_db(db_name, req.modules, available_addons=get_available_tenant_addons())
         if mod_errors:
             try:
                 drop_database(target_db=db_name, target_user=db_user)
@@ -538,6 +582,8 @@ def create_tenant(req: TenantCreateRequest):
         ACTIVE_PROVISIONING_DBS.discard(db_name)
 
     proto = "http" if settings.BASE_DOMAIN == "localhost" else "https"
+    if settings.BASE_DOMAIN != "localhost":
+        _wait_for_traefik_tls(f"{subdomain}.{settings.BASE_DOMAIN}")
     url = f"{proto}://{subdomain}.{settings.BASE_DOMAIN}"
     job_id = secrets.token_hex(16)
     AGENT_JOBS[job_id] = {

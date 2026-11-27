@@ -36,7 +36,7 @@ def run_test(env_param=None):
         sys.exit(1)
     print(f"[OK] Server found: ID={server.id}, Name={server.name}, URL={server.agent_url}")
 
-    plan = Plan.search([("code", "=", "PLAN-STD")], limit=1) or Plan.search([], limit=1)
+    plan = Plan.search([("code", "=", "PLAN-RETAIL")], limit=1) or Plan.search([], limit=1)
     if not plan:
         print("FAIL: No saas.plan found!")
         sys.exit(1)

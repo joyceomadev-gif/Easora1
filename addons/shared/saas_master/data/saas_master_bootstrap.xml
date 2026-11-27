@@ -11,43 +11,98 @@
             <field name="active" eval="True"/>
         </record>
 
+        <!-- Module Catalog Entries (installed/available in odoo-tenant:19.0) -->
+        <record id="saas_mod_zgil_theme" model="saas.module.catalog">
+            <field name="name">Easorar Theme</field>
+            <field name="technical_name">zgil_theme</field>
+            <field name="category">core</field>
+        </record>
+        <record id="saas_mod_contacts" model="saas.module.catalog">
+            <field name="name">Contacts</field>
+            <field name="technical_name">contacts</field>
+            <field name="category">core</field>
+        </record>
+        <record id="saas_mod_sale_management" model="saas.module.catalog">
+            <field name="name">Sales</field>
+            <field name="technical_name">sale_management</field>
+            <field name="category">sales</field>
+        </record>
+        <record id="saas_mod_crm" model="saas.module.catalog">
+            <field name="name">CRM</field>
+            <field name="technical_name">crm</field>
+            <field name="category">sales</field>
+        </record>
+        <record id="saas_mod_point_of_sale" model="saas.module.catalog">
+            <field name="name">Point of Sale</field>
+            <field name="technical_name">point_of_sale</field>
+            <field name="category">pos</field>
+        </record>
+        <record id="saas_mod_stock" model="saas.module.catalog">
+            <field name="name">Inventory</field>
+            <field name="technical_name">stock</field>
+            <field name="category">inventory</field>
+        </record>
+        <record id="saas_mod_purchase" model="saas.module.catalog">
+            <field name="name">Purchase</field>
+            <field name="technical_name">purchase</field>
+            <field name="category">inventory</field>
+        </record>
+        <record id="saas_mod_account" model="saas.module.catalog">
+            <field name="name">Accounting &amp; Invoicing</field>
+            <field name="technical_name">account</field>
+            <field name="category">accounting</field>
+        </record>
+        <record id="saas_mod_project" model="saas.module.catalog">
+            <field name="name">Project</field>
+            <field name="technical_name">project</field>
+            <field name="category">hr</field>
+        </record>
+        <record id="saas_mod_hr" model="saas.module.catalog">
+            <field name="name">Employees</field>
+            <field name="technical_name">hr</field>
+            <field name="category">hr</field>
+        </record>
+
         <!-- Default SaaS Plans with bundled business modules -->
         <record id="saas_plan_poultry" model="saas.plan">
-            <field name="name">Poultry Farm Management Pro</field>
-            <field name="code">PLAN-POULTRY</field>
+            <field name="name">Commerce &amp; Supply Chain</field>
+            <field name="code">PLAN-COMMERCE</field>
             <field name="price">49.00</field>
             <field name="recurrence">monthly</field>
             <field name="included_users">5</field>
             <field name="max_users">25</field>
             <field name="trial_days">14</field>
             <field name="template_db">odoo_template_retail</field>
-            <field name="module_names">custom_module</field>
+            <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_stock'), ref('saas_mod_purchase'), ref('saas_mod_sale_management'), ref('saas_mod_account')])]"/>
+            <field name="module_names">zgil_theme,stock,purchase,sale_management,account</field>
             <field name="active" eval="True"/>
         </record>
 
         <record id="saas_plan_hr" model="saas.plan">
-            <field name="name">Project &amp; Operations Suite</field>
-            <field name="code">PLAN-PROJECT</field>
+            <field name="name">Services &amp; Operations</field>
+            <field name="code">PLAN-SERVICES</field>
             <field name="price">39.00</field>
             <field name="recurrence">monthly</field>
             <field name="included_users">5</field>
             <field name="max_users">20</field>
             <field name="trial_days">14</field>
             <field name="template_db">odoo_template_retail</field>
-            <field name="module_names">project</field>
+            <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_project'), ref('saas_mod_hr'), ref('saas_mod_account')])]"/>
+            <field name="module_names">zgil_theme,project,hr,account</field>
             <field name="active" eval="True"/>
         </record>
 
         <record id="saas_plan_standard" model="saas.plan">
-            <field name="name">Standard Business ERP</field>
-            <field name="code">PLAN-STD</field>
+            <field name="name">Retail &amp; POS</field>
+            <field name="code">PLAN-RETAIL</field>
             <field name="price">29.00</field>
             <field name="recurrence">monthly</field>
             <field name="included_users">3</field>
             <field name="max_users">10</field>
             <field name="trial_days">14</field>
             <field name="template_db">odoo_template_retail</field>
-            <field name="module_names"></field>
+            <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_point_of_sale'), ref('saas_mod_stock'), ref('saas_mod_account')])]"/>
+            <field name="module_names">zgil_theme,point_of_sale,stock,account</field>
             <field name="active" eval="True"/>
         </record>
     </data>

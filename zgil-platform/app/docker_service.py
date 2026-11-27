@@ -10,6 +10,35 @@ INSTALL_SEMAPHORE = threading.BoundedSemaphore(settings.MAX_CONCURRENT_INSTALLS)
 _install_counter_lock = threading.Lock()
 _active_installs = 0
 _peak_installs = 0
+_available_addons_cache: set[str] | None = None
+_available_addons_lock = threading.Lock()
+
+
+def get_available_tenant_addons() -> set[str] | None:
+    """Inspects the tenant image once to discover addon directories available on disk."""
+    global _available_addons_cache
+    with _available_addons_lock:
+        if _available_addons_cache is not None:
+            return _available_addons_cache
+        try:
+            client = get_docker_client()
+            out = client.containers.run(
+                image=settings.ODOO_IMAGE,
+                command=(
+                    "sh -c 'for d in /usr/lib/python3/dist-packages/odoo/addons "
+                    "/opt/odoo/addons/shared /opt/odoo/addons/third_party /opt/odoo/addons/customers; do "
+                    "[ -d \"$d\" ] && ls -1 \"$d\"; done'"
+                ),
+                remove=True,
+                stderr=False,
+            )
+            addons = {line.strip() for line in out.decode("utf-8", errors="ignore").splitlines() if line.strip()}
+            if addons:
+                _available_addons_cache = addons
+                return _available_addons_cache
+        except Exception as e:
+            _logger.warning("Could not inspect available tenant addons in %s: %s", settings.ODOO_IMAGE, e)
+        return None
 
 def get_docker_client():
     return docker.from_env()
@@ -448,11 +477,14 @@ def create_tenant_container(
         rule = f"Host(`{subdomain}.localhost`)"
 
     use_tls = settings.BASE_DOMAIN != "localhost"
+    db_mw_name = f"{container_name}-db-hdr"
     labels = {
         "traefik.enable": "true",
         "traefik.docker.network": tenant_net,
         f"traefik.http.routers.{container_name}.rule": rule,
         f"traefik.http.routers.{container_name}.entrypoints": "websecure" if use_tls else "web",
+        f"traefik.http.routers.{container_name}.middlewares": db_mw_name,
+        f"traefik.http.middlewares.{db_mw_name}.headers.customrequestheaders.X-Odoo-Database": db_name,
         f"traefik.http.services.{container_name}.loadbalancer.server.port": "8069",
         "saas.tenant": "true",
         "saas.tenant_id": tenant_id,

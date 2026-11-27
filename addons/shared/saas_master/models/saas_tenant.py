@@ -163,6 +163,7 @@ class SaasTenant(models.Model):
             "expiry_date": self.contract_id.end_date.strftime("%Y-%m-%d") if self.contract_id and self.contract_id.end_date else None,
             "master_url": "http://saas-master-odoo:8069",
             "template_db": tmpl_db,
+            "plan_code": self.plan_id.code,
             "modules": effective_modules,
             "memory_limit": "512m",
             "cpu_limit": 0.5,
@@ -197,7 +198,7 @@ class SaasTenant(models.Model):
         res = self.server_id._send_agent_request(
             "POST",
             f"/tenants/{self.tenant_id}/install-modules",
-            json_payload={"modules": modules},
+            json_payload={"plan_code": self.plan_id.code, "modules": modules},
             timeout=300,
         )
         if res.status_code != 200:

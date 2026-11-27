@@ -470,10 +470,44 @@ def demote_tenant_admin(target_db: str, tenant_role: str = None):
                 CREATE TRIGGER trg_protect_protected_group_membership
                 BEFORE INSERT OR UPDATE OR DELETE ON res_groups_users_rel
                 FOR EACH ROW EXECUTE FUNCTION saas_security.protect_protected_group_membership();
+
+                -- DB trigger protecting res_groups_implied_rel from escalating any group into base.group_system or saas_client.group_easorar_support
+                CREATE OR REPLACE FUNCTION saas_security.protect_protected_group_implication()
+                RETURNS trigger AS $$
+                BEGIN
+                    IF current_user != 'postgres' THEN
+                        IF EXISTS (
+                            SELECT 1 FROM ir_model_data
+                            WHERE model = 'res.groups'
+                              AND res_id IN (
+                                  COALESCE(NEW.gid, -1),
+                                  COALESCE(NEW.hid, -1),
+                                  COALESCE(OLD.gid, -1),
+                                  COALESCE(OLD.hid, -1)
+                              )
+                              AND (
+                                  (module = 'base' AND name = 'group_system')
+                                  OR (module = 'saas_client' AND name = 'group_easorar_support')
+                              )
+                        ) THEN
+                            RAISE EXCEPTION 'Security Violation: Protected system/support group implication cannot be modified by tenant role.';
+                        END IF;
+                    END IF;
+                    IF (TG_OP = 'DELETE') THEN
+                        RETURN OLD;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+
+                DROP TRIGGER IF EXISTS trg_protect_protected_group_implication ON res_groups_implied_rel;
+                CREATE TRIGGER trg_protect_protected_group_implication
+                BEFORE INSERT OR UPDATE OR DELETE ON res_groups_implied_rel
+                FOR EACH ROW EXECUTE FUNCTION saas_security.protect_protected_group_implication();
                 """
             )
 
-            for tbl in ("saas_client_config", "ir_module_module", "res_users", "res_groups_users_rel"):
+            for tbl in ("saas_client_config", "ir_module_module", "res_users", "res_groups_users_rel", "res_groups_implied_rel"):
                 cur.execute("SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = %s;", (tbl,))
                 if cur.fetchone():
                     cur.execute(sql.SQL("ALTER TABLE public.{t} OWNER TO postgres;").format(t=sql.Identifier(tbl)))
@@ -502,7 +536,7 @@ def restore_tenant_table_ownership(target_db: str, tenant_role: str):
     conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
     try:
         with conn.cursor() as cur:
-            for tbl in ("saas_client_config", "ir_module_module", "res_users", "res_groups_users_rel"):
+            for tbl in ("saas_client_config", "ir_module_module", "res_users", "res_groups_users_rel", "res_groups_implied_rel"):
                 cur.execute(
                     sql.SQL("ALTER TABLE IF EXISTS {tbl} OWNER TO {role};").format(
                         tbl=sql.Identifier(tbl),
@@ -513,8 +547,8 @@ def restore_tenant_table_ownership(target_db: str, tenant_role: str):
         conn.close()
 
 
-def validate_modules_in_db(target_db: str, modules: list[str]) -> list[str]:
-    """Pre-flight check: returns error messages for any unknown or uninstallable modules in target_db."""
+def validate_modules_in_db(target_db: str, modules: list[str], available_addons: set[str] | None = None) -> list[str]:
+    """Pre-flight check: returns error messages for unknown, uninstallable, or missing-on-disk modules."""
     if not modules:
         return []
     conn = psycopg2.connect(
@@ -537,7 +571,57 @@ def validate_modules_in_db(target_db: str, modules: list[str]) -> list[str]:
             errors.append(f"unknown module '{m}'")
         elif found[m] == "uninstallable":
             errors.append(f"uninstallable module '{m}'")
+        elif found[m] != "installed" and available_addons is not None and m not in available_addons:
+            errors.append(f"module '{m}' is not available in tenant image")
     return errors
+
+
+def validate_plan_entitlement(plan_code: str, modules: list[str]) -> list[str]:
+    """Validates that all requested modules are entitled by the given plan in saas_master_db."""
+    if not plan_code or not modules:
+        return []
+    base_mods = {"base", "web", "zgil_theme", "saas_client"}
+    requested = [m for m in modules if m and m not in base_mods]
+    if not requested:
+        return []
+
+    conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname="saas_master_db",
+        connect_timeout=5,
+    )
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, module_names FROM saas_plan WHERE code = %s AND active = true LIMIT 1;",
+                (plan_code,),
+            )
+            plan_row = cur.fetchone()
+            if not plan_row:
+                return [f"unknown or inactive plan '{plan_code}'"]
+            plan_id, module_names = plan_row
+            cur.execute(
+                """
+                SELECT mc.technical_name
+                FROM saas_plan_module_catalog_rel rel
+                JOIN saas_module_catalog mc ON mc.id = rel.module_id
+                WHERE rel.plan_id = %s AND mc.active = true;
+                """,
+                (plan_id,),
+            )
+            entitled = {r[0] for r in cur.fetchall()}
+            if not entitled and module_names:
+                entitled = {m.strip() for m in module_names.split(",") if m.strip()}
+    finally:
+        conn.close()
+
+    disallowed = [m for m in requested if m not in entitled]
+    if disallowed:
+        return [f"module(s) {disallowed} not entitled by plan '{plan_code}'"]
+    return []
 
 
 def set_upgrade_triggers_enabled(target_db: str, enabled: bool):
@@ -563,6 +647,9 @@ def set_upgrade_triggers_enabled(target_db: str, enabled: bool):
                     END IF;
                     IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_protect_protected_group_membership') THEN
                         ALTER TABLE res_groups_users_rel {action} TRIGGER trg_protect_protected_group_membership;
+                    END IF;
+                    IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_protect_protected_group_implication') THEN
+                        ALTER TABLE res_groups_implied_rel {action} TRIGGER trg_protect_protected_group_implication;
                     END IF;
                 END
                 $$;

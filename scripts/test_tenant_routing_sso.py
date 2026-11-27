@@ -12,7 +12,7 @@ def run():
     Plan = env["saas.plan"]
 
     server = Server.search([("active", "=", True)], limit=1)
-    plan = Plan.search([("code", "=", "PLAN-STD")], limit=1)
+    plan = Plan.search([("code", "=", "PLAN-RETAIL")], limit=1)
 
     # Clean existing
     existing = Tenant.search([("subdomain", "=", "livecorp")])
