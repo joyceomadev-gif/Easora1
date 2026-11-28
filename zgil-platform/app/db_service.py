@@ -97,12 +97,12 @@ def clone_database(template_db: str, target_db: str, target_user: str = "odoo", 
             cur.execute(role_check_query, (target_user,))
             if not cur.fetchone():
                 create_role_query = sql.SQL(
-                    "CREATE ROLE {role} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 25 PASSWORD %s;"
+                    "CREATE ROLE {role} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 50 PASSWORD %s;"
                 ).format(role=sql.Identifier(target_user))
                 cur.execute(create_role_query, (target_password,))
             else:
                 alter_role_query = sql.SQL(
-                    "ALTER ROLE {role} WITH NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 25 PASSWORD %s;"
+                    "ALTER ROLE {role} WITH NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 50 PASSWORD %s;"
                 ).format(role=sql.Identifier(target_user))
                 cur.execute(alter_role_query, (target_password,))
 

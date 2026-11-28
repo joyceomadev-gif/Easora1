@@ -19,6 +19,10 @@ entryPoints:
     address: ":443"
     forwardedHeaders:
       insecure: false
+    transport:
+      respondingTimeouts:
+        readTimeout: 300s
+        idleTimeout: 300s
 
 certificatesResolvers:
   letsencrypt:

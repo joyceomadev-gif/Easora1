@@ -165,8 +165,8 @@ class SaasTenant(models.Model):
             "template_db": tmpl_db,
             "plan_code": self.plan_id.code,
             "modules": effective_modules,
-            "memory_limit": "512m",
-            "cpu_limit": 0.5,
+            "memory_limit": "1g",
+            "cpu_limit": 1.0,
         }
 
         # Fix: 180s timeout accommodates plan module bundle installation
