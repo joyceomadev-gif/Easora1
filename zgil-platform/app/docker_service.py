@@ -477,14 +477,11 @@ def create_tenant_container(
         rule = f"Host(`{subdomain}.localhost`)"
 
     use_tls = settings.BASE_DOMAIN != "localhost"
-    db_mw_name = f"{container_name}-db-hdr"
     labels = {
         "traefik.enable": "true",
         "traefik.docker.network": tenant_net,
         f"traefik.http.routers.{container_name}.rule": rule,
         f"traefik.http.routers.{container_name}.entrypoints": "websecure" if use_tls else "web",
-        f"traefik.http.routers.{container_name}.middlewares": db_mw_name,
-        f"traefik.http.middlewares.{db_mw_name}.headers.customrequestheaders.X-Odoo-Database": db_name,
         f"traefik.http.services.{container_name}.loadbalancer.server.port": "8069",
         "saas.tenant": "true",
         "saas.tenant_id": tenant_id,
