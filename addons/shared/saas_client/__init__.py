@@ -16,7 +16,9 @@ def _patch_list_dbs():
         dbs = orig_list_dbs(force=force)
         if not dbs and (force or _odoo_config.get("list_db")):
             db_name = _odoo_config.get("db_name")
-            if db_name and "," not in db_name:
+            if isinstance(db_name, (list, tuple)):
+                return [d for d in db_name if d]
+            if isinstance(db_name, str) and db_name and "," not in db_name:
                 return [db_name]
         return dbs
 
