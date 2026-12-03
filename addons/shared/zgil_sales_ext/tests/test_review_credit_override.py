@@ -52,7 +52,8 @@ class TestReviewCreditOverride(TransactionCase):
             order.with_user(self.sales_user).action_confirm()
 
         # A plain RPC write must not be able to flip the override flag
-        order.with_user(self.sales_user).write({"zgil_credit_override": True})
+        with self.assertRaises(AccessError):
+            order.with_user(self.sales_user).write({"zgil_credit_override": True})
         self.assertFalse(
             order.zgil_credit_override,
             "AR-04 bypass: salesperson set zgil_credit_override by plain write()",

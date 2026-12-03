@@ -73,11 +73,12 @@ class TestReviewAdjustmentAfterApproval(TransactionCase):
         quant.with_user(self.requester).request_validation()
         quant.with_user(self.approver).validate_tier()
 
-        # escalate to 1,000 units (100,000.00) after approval
+        # escalate to 1,000 units (100,000.00) after approval -> must be rejected
         quant.write({"inventory_quantity": 1000.0})
-        quant.action_apply_inventory()
+        with self.assertRaises(ValidationError):
+            quant.action_apply_inventory()
         self.assertEqual(
-            quant.quantity, 1.0,
+            quant.quantity, 0.0,
             "INV-33 bypass: approved 1-unit adjustment applied as %s units after approval"
             % quant.quantity,
         )

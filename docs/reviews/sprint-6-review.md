@@ -265,3 +265,111 @@ chose to spend the budget on database-level proof. Therefore all POS *client* be
 8. Re-run the 512 MiB probe (`scratch/review_mem.sh`); record peak, assert no OOM.
 9. Re-read `scratch/build_tier_templates.py`; confirm `zgil_budget` in Tier B.
 10. Delete `review-*` databases/containers and update `REVIEW_LOG.md` with the new verdict.
+---
+
+## 10. Round 2 re-review — developer fix pass (2026-12-03)
+
+### 10.1 Verdict: **REJECT** (2 blockers / 5 majors / 2 minors / 2 nits)
+
+The fix pass closes most of the original control defects, but two of the four Blockers
+are still exploitable. Both were "fixed" by guarding `write()` on a **context key**
+(`zgil_allow_credit_override`, `zgil_allow_overrun_approval`). Odoo RPC callers control
+the `context` they send, so the guard is advisory only. That is the same class of defect
+as M-5 (client-supplied trust flag), fixed correctly there (`sync_from_ui()` strips the
+flag) and incorrectly here.
+
+### 10.2 What I re-ran (independent of the developer's output)
+
+Harness: fresh `review-net` + `review-pg` (`postgres:16`), fresh DB `review_r2`,
+`odoo-tenant:19.0`, repo addons mounted read-only.
+
+```
+./scratch/review_run.sh review_r2 -i zgil_approval,zgil_stock_ext,zgil_pos_ext,\
+zgil_finance_ext,zgil_purchase_ext,zgil_sales_ext,zgil_budget,\
+zgil_payment_order_approval --test-tags /zgil_approval,/zgil_stock_ext,/zgil_pos_ext,\
+/zgil_finance_ext,/zgil_purchase_ext,/zgil_sales_ext,/zgil_budget,\
+/zgil_payment_order_approval,/review
+→ 37 post-tests in 44.31s, 2 failed, 0 error(s) of 37 tests
+```
+
+The developer's 35 tests do pass on a clean combined install — that claim is accurate.
+The 2 failures are the new hostile-context probes below. Their suite passes because it
+never sends the internal context flag, so it never exercises the bypass.
+
+| Probe | Expected | Observed |
+|---|---|---|
+| `zgil_sales_ext.tests.test_review_context_flag_bypass` | `AccessError` | **FAIL** — `assertRaises(AccessError)` not raised; `zgil_credit_override` became `True` |
+| `zgil_budget.tests.test_review_context_flag_bypass` | `AccessError` | **FAIL** — `assertRaises(AccessError)` not raised; `zgil_budget_overrun_approved` became `True` |
+| POS cashier stock visibility (`scratch/probe_pos_cashier.py`) | cashier sees own warehouse stock | **FAIL** — `warehouses 0/1`, `picking_types 0/3`, `allowed_warehouse_ids = []` |
+| POS ACL widening (`psql` on `ir_model_access`, `model='pos.order'`) | core perms only | **FAIL** — duplicate "Point of Sale Orders / User" row with `perm_write=t, perm_create=t` beside the core read-only row |
+
+### 10.3 Findings
+
+**BLOCKERS (open)**
+
+| ID | Requirement | Finding | Evidence |
+|---|---|---|---|
+| RR-B1 | AR-04 / POS-47 | `sale_order.write()` skips its permission check when `context['zgil_allow_credit_override']` is set; a salesperson sets that context over RPC and lands the override. Fix: derive authority from user groups only, and grant it inside the action, never through a caller-reachable context key. | `addons/shared/zgil_sales_ext/models/sale_order.py:46`; test `test_01_context_flag_does_not_bypass_credit_override_guard` |
+| RR-B2 | BUD-14 | Identical bypass on `purchase.request` / `purchase.order` via `context['zgil_allow_overrun_approval']`. | `addons/shared/zgil_budget/models/purchase_budget_control.py:25,77`; test `test_01_context_flag_does_not_bypass_overrun_guard` |
+
+**MAJORS**
+
+| ID | Requirement | Finding | Evidence |
+|---|---|---|---|
+| RR-M1 | INV-05 (regression) | The strict rule set treats an empty `allowed_warehouse_ids` as *zero* access, but the field has no default and no data migration. Every existing non-admin user — including POS cashiers, who never had warehouses assigned — now sees 0/1 warehouses, 0/3 picking types and no quants. POS config load, availability display and session close all read these models. Needs a migration seeding the company's warehouses for existing internal users, plus an exemption for `point_of_sale.group_pos_user` (or scope the rule to a dedicated restricted-warehouse group). | `zgil_stock_ext/models/res_users.py:8-17`, `zgil_stock_ext/security/zgil_stock_security.xml:4-15`; probe output in 10.2; regression of original B-2 |
+| RR-M2 | PRL-13 (partial) | Only `action_type == "reprint"` requires a PIN. `price_override` / `discount_override` rows can still be created by any POS user with no PIN, with caller-chosen `details`, `pos_reference`, `cashier_id` and `order_id`, so override audit evidence remains forgeable. | `zgil_pos_ext/models/zgil_pos_audit_log.py:97-115` |
+| RR-M3 | POS-72 (partial) | `_verify_manager_pin()` falls back to a global `hr.employee` search when the session's `advanced_employee_ids` do not match, so any employee's PIN (any role, no company filter) authorises a reprint and is stamped as `approver_id`. The JS layer restricts to `_role == "manager"`; the server does not, so a direct RPC bypasses it. | `zgil_pos_audit_log.py:66-72`; `zgil_pos_ext/static/src/app/pos_controls.js:34-46` |
+| RR-M4 | Access control | `security/ir.model.access.csv` re-declares model `pos.order` under the id `point_of_sale.access_pos_order`, which lands as a *new* `zgil_pos_ext.*` ACL row granting `group_pos_user` write+create on all POS orders, beside the core read-only row. Core permissions are widened as a side effect of adding an audit model. | `zgil_pos_ext/security/ir.model.access.csv:4`; psql output in 10.2 |
+| RR-M5 | AP-02 (partial) | Hold enforcement is three heuristics. The `action_post()` guard only fires when a held bill's `name`/`ref` string-equals `payment.memo`, so a payment posted with any other memo still releases cash; conversely an unrelated bill whose reference matches the memo blocks a legitimate payment. A vendor bill paid through a directly created `account.payment` with no memo reaches `action_post()` with no held move in scope. Needs a structural link (reconciliation / `zgil_purchase_id`), not a memo match. | `zgil_finance_ext/models/account_payment.py:76-100` |
+
+**MINORS**
+
+| ID | Finding |
+|---|---|
+| RR-m1 | `action_create_revision()` unlinks `review_ids`, destroying approval evidence for the superseded revision instead of retaining it with a revision stamp. Audit-trail loss on a procurement control. `zgil_purchase_ext/models/purchase_order.py:20-23` |
+| RR-m2 | `zgil_approved_qty` / `zgil_approved_diff_value` default to `0.0`, so any inventory adjustment approved *before* this upgrade fails the comparison afterwards and is rejected as "changed after approval". Needs an upgrade note or a backfill migration. `zgil_approval/models/stock_quant.py:56-80` |
+
+**NITS**
+
+| ID | Finding |
+|---|---|
+| RR-n1 | The `stock.move` / `stock.move.line` rules hide moves with no picking and no warehouse on either location (virtual→virtual, e.g. production/scrap consumption) from every non-admin user. Exempt moves not linked to a warehouse. `zgil_stock_security.xml:73-108` |
+| RR-n2 | No sprint commits still: `git status` shows every `zgil_*` module untracked and the fix pass exists only in the working tree. Original M-10 remains open. |
+
+### 10.4 Confirmed fixed (test-backed)
+
+| Original ID | Status | Proof |
+|---|---|---|
+| B-1 INV-33 escalation | **Fixed** | `test_01_cannot_inflate_adjustment_after_approval` passes; snapshot comparison raises `ValidationError` and `quantity` stays `0.0` |
+| B-2 INV-05 move/move-line leak | **Fixed for the leak itself** | `test_01/02_restricted_user_cannot_read_other_warehouse_*` pass (but see RR-M1) |
+| B-3 AR-04 header flag | **Partial** — field made readonly and `write()` guarded, still bypassable → RR-B1 | `test_01_salesperson_cannot_self_set_override_flag` passes as written |
+| B-4 BUD-14 flag | **Partial** — still bypassable → RR-B2 | `test_01_requester_cannot_self_approve_budget_overrun` passes as written |
+| M-5 INV-34 offline POS flag | **Fixed correctly** | flag stripped at `sync_from_ui()`, set server-side in `_create_order_picking()` |
+| M-6 approver read access | **Fixed** | approver `ir.rule`s added; `test_zgil_approval` green with warehouses assigned |
+| M-7 POS audit create ACL | **Fixed** (create removed), guard incomplete → RR-M2/RR-M3 | `ir.model.access.csv:3` |
+| M-9 tier lists | **Fixed** | `sale_management` in Tier A; `zgil_budget` + `zgil_payment_order_approval` in Tier B |
+| M-11 PRC-09 revision re-approval | **Fixed** | `action_create_revision()` clears reviews (audit caveat in RR-m1) |
+| M-12 reprint gate | **Fixed client-side**, server incomplete → RR-M3 | gate no longer depends on `module_pos_hr` |
+| N-17 duplicate label | **Fixed** | "Advance Payment Count" |
+
+### 10.5 Not verified this round
+
+* POS UI behaviour (return flow, PIN popup, reprint) — no headless Puppeteer run; only
+  server-side and ACL evidence was collected.
+* `scripts/test_r1_retail_cycle.py` E2E and the 512 MiB memory probe were not re-run.
+* Uninstall/orphan probe not re-run after the new `ir.rule` records.
+* Acceptance for RR-B1/RR-B2 is the two `test_review_context_flag_bypass` probes.
+
+### 10.6 Re-review checklist (round 3)
+
+1. RR-B1/RR-B2: remove the context-key escape hatch; `call_kw` passes `kwargs['context']`
+   straight into `env.context`, so it is reachable from any client. The two probes must
+   pass **unmodified**.
+2. RR-M1: show a cashier (`group_pos_user` only) opening and closing a POS session with a
+   stock-tracked product, plus a migration seeding `allowed_warehouse_ids`.
+3. RR-M2/RR-M3: PIN required for every override action type; PIN lookup restricted to POS
+   advanced/manager employees of the session's company.
+4. RR-M4: remove the duplicate `pos.order` ACL row; confirm one user row for that model.
+5. RR-M5: enforce the hold through a structural link and test a payment with a different memo.
+6. Re-run the combined install (expect 37/37), the E2E script, the 512 MiB probe and the
+   uninstall probe; commit the modules so the diff is reviewable.
