@@ -1,0 +1,267 @@
+# Sprint 1–6 Review — ZGIL ERP (Odoo 19.0 Community)
+
+Reviewer: tester/reviewer agent
+Date: 3 December 2026
+Branch reviewed: `main` (working tree, all `zgil_*` modules untracked)
+Review branch: `review/sprint-6` (test files only)
+
+---
+
+## 1. Scope and how I chose it
+
+`REVIEW_LOG.md` **does not exist**, `docs/reviews/` **does not exist**, and
+`ZGIL_ERP_Practical_Requirements_Register.xlsx` **does not exist anywhere in the repo**
+(`find . -iname "*.xlsx" -o -iname "*Register*"` → no results). There is therefore **no prior
+ACCEPT verdict** and no register sheet to reconcile against.
+
+`ZGIL_ERP_IMPLEMENTATION_PLAN.md` §1 marks Sprints 0–6 **Done** and Sprint 7 **In Progress**
+(Sprint 5 = "Code & E2E Done (Pilot Ready)"). Because nothing has ever been reviewed, the
+oldest un-reviewed "Done" sprint is Sprint 1. I therefore reviewed **Sprints 1–6** end to end
+and treated Sprint 7 as out of scope (only noting Sprint-7 features that are already present in
+shipped modules). Requirement IDs covered: PRL-05/08/12/13, DR-06/09, INV-05/16/18/33/34,
+POS-02/23/33/40/47/62/68/72, AP-02/03/10, ANA-09, INT-01/07, PRC-01/02/03/04/08,
+AR-03/04, GL-03, RPT-03/04, TAX-02/05, CSH-03/05, BUD-01..15.
+
+Modules exercised: `zgil_approval`, `zgil_pos_ext`, `zgil_finance_ext`, `zgil_stock_ext`,
+`zgil_purchase_ext`, `zgil_sales_ext`, `zgil_budget` (plus the third-party dependencies and
+`l10n_ng`). Commits: **none** — every `zgil_*` module is untracked in git (`git status` shows
+`?? addons/shared/zgil_approval/` … ), so the developer's git history contains **no** sprint
+work to audit (finding M-10).
+
+Scope caveat stated up front: Sprint 0 (Docker/`saas-agent`/platform) was only spot-checked by
+reading configuration, not exercised.
+
+---
+
+## 2. Verdict
+
+**REJECT.**
+
+Four money/stock/isolation controls were bypassed in a running 19.0 database, and Sprint 1's
+own test suite goes red as soon as Sprint 4's module is installed. The sprints' exit criteria
+are **not** met: the plan's "[x] 7 tests, 0 failed" for `zgil_approval` and
+"[x] 10 tests, 0 failed" for `zgil_pos_ext` cannot be reproduced in the current stack
+(4 errors / 29 tests on a combined install; scratch logs below).
+
+---
+
+## 3. Traceability matrix
+
+Register verdict column: **NOT VERIFIED for every row** — the register workbook is absent from
+the repository, so no register verdict can be compared. "Where implemented" is the actual code
+path I read; "Tests" are the tests I ran, not the tests the plan claims.
+
+| ID | Register verdict | Plan layer | Where implemented | Tests that cover it | Status |
+|---|---|---|---|---|---|
+| PRL-08 / DR-09 | NOT VERIFIED | OOB groups + custom | `zgil_approval/security/zgil_approval_security.xml:14-56` (SoD approver groups) | `test_05` asserts cross-group separation | VERIFIED |
+| DR-06 | NOT VERIFIED | custom (tier.review views) | `zgil_approval/views/tier_review_views.xml`, `data` action context | `test_05` (create/edit/delete=0 flags) | VERIFIED |
+| INV-16 | NOT VERIFIED | stock + tier.validation | `zgil_approval/models/stock_picking.py:23-40` | `test_01` (green alone) | PARTIAL — fails with `zgil_stock_ext` installed (B-5) |
+| INV-33 | NOT VERIFIED | stock.quant + tier.validation | `zgil_approval/models/stock_quant.py:56-80` | `test_02`; my `test_review_adjustment_after_approval` | **DIVERGENT** (B-1) |
+| AP-10 | NOT VERIFIED | account.payment + tier.validation | `zgil_approval/models/account_payment.py:17-35` | `test_03` | VERIFIED |
+| PRC-02 | NOT VERIFIED | purchase_request + tier.validation | `zgil_approval/models/purchase_request.py:11-31` | `test_04` | VERIFIED |
+| GL-03 / AP-03 / PRC-08 / CRM-21 | NOT VERIFIED | tier.definition data | `zgil_approval/data/zgil_approval_data.xml` — **inactive** sample, domain `move_type='entry'` | none | PARTIAL — no active, no per-company data |
+| POS-02 | NOT VERIFIED | pos.config → order → closing entries | `zgil_pos_ext/models/pos_session.py:43-49`, `pos_order.py:28-50` | `test_01` (cash/card/split/refund) | VERIFIED |
+| POS-33 | NOT VERIFIED | pos.session | `zgil_pos_ext/models/pos_session.py:19-41` | `test_02` (above/below tolerance) | VERIFIED |
+| POS-72 / PRL-13 | NOT VERIFIED | pos_hr PIN + custom JS | `zgil_pos_ext/static/src/app/pos_controls.js:38-64` (client only) | `test_04` only checks the RPC log exists | **PARTIAL** — no server-side enforcement (M-12) |
+| PRL-05 | NOT VERIFIED | pos.order unlink | `zgil_pos_ext/models/pos_order.py:13-22` | `test_04` | VERIFIED |
+| POS-23 | NOT VERIFIED | draft order close block | core behaviour | `test_03` | VERIFIED |
+| POS-68 / POS-62 / PRL-12 | NOT VERIFIED | offline/ESC-POS | `test_05` covers single-posting retry | `test_05` | PARTIAL — offline sync & printer paths NOT VERIFIED |
+| AP-02 (3-way) | NOT VERIFIED | account.move + company setting | `zgil_finance_ext/models/account_move.py:22-130`, `res_company.py:8-26` | `test_zgil_finance_ext` (7 tests) + E2E | PARTIAL — `payment_hold` bypassable (M-8) |
+| ANA-09 / INT-07 | NOT VERIFIED | analytic propagation + valuation-vs-GL | `zgil_finance_ext/models/stock_move.py`, `wizard/zgil_valuation_gl_check.py` | E2E step 5 (0.00 variance) | VERIFIED |
+| AP-14 / TAX-04 | NOT VERIFIED | WHT | `zgil_finance_ext/models/account_move.py:100-130` | `test_zgil_finance_ext` | PARTIAL — sequence is company-agnostic, credit-note/part-payment WHT NOT VERIFIED |
+| TAX-02 / TAX-05, CSH-03/05 | NOT VERIFIED | `l10n_ng`, `om_account_*` | configuration only (no data files) | E2E touches reports only | NOT TESTED |
+| RPT-03/04, GL-15/16, AP-07, AR-06 | NOT VERIFIED | `om_dynamic_reports` | configuration | E2E step 5 | VERIFIED (report engine renders) |
+| INV-05 | NOT VERIFIED | ir.rule | `zgil_stock_ext/security/zgil_stock_security.xml:1-74` | `test_01`; my `test_review_warehouse_leak` | **DIVERGENT** (B-2, B-5) |
+| INV-18 | NOT VERIFIED | transit list | `zgil_stock_ext/views/goods_in_transit_views.xml` | `test_02` | VERIFIED |
+| INV-34 / POS-40 | NOT VERIFIED | `au_restrict_negative_stock` + extension | `zgil_stock_ext/models/stock_move.py:20-79` | `test_03`, `test_04` | PARTIAL — context-flag bypass (M-5) |
+| PRC-01 / PRC-03 | NOT VERIFIED | custom compute | `zgil_purchase_ext/models/purchase_request_line.py:10-45` | `test_01` | VERIFIED |
+| AR-03 / AR-04 / POS-47 | NOT VERIFIED | custom | `zgil_sales_ext/models/res_partner.py:8-28`, `sale_order.py:9-58`, `pos_order.py` | `test_zgil_sales_ext` (6); my `test_review_credit_override` | **DIVERGENT** (B-3) |
+| BUD-01..05, 12, 15 | NOT VERIFIED | `om_account_budget` + custom | `zgil_budget/models/crossovered_budget.py:28-52` | `test_zgil_budget` (5) | PARTIAL — `project_id` replaced by `analytic_account_id`; `zgil_budget` missing from Tier B (M-9) |
+| BUD-07 / BUD-09 | NOT VERIFIED | tier.validation | `crossovered_budget.py:54-78` | budget tests | VERIFIED |
+| BUD-10 / BUD-11 / PRC-04 / INT-01 | NOT VERIFIED | computed commitments | `crossovered_budget.py:148-235`, `purchase_budget_control.py` | budget tests (count-once) | PARTIAL — only single-currency, single-company path tested |
+| BUD-13 / BUD-14 | NOT VERIFIED | overrun policies | `crossovered_budget.py:245-...`, `purchase_budget_control.py` | budget tests (4 modes) | **DIVERGENT** (B-4) |
+| Sprint 5 E2E | — | integration | `scripts/test_r1_retail_cycle.py` | run by me on fresh DB | VERIFIED (`R1_E2E_ALL_PASSED`) |
+| Pilot (1–2 tenants) | — | — | — | — | MISSING (plan itself unticked) |
+
+---
+
+## 4. Findings
+
+Severity: Blocker / Major / Minor / Nit.
+
+| ID | Sev | Area | Req | What is wrong | Evidence | How to reproduce | Acceptance criterion |
+|---|---|---|---|---|---|---|---|
+| B-1 | **Blocker** | Stock/approval | INV-33 | Tier approval is not bound to the approved value: a 1-unit adjustment is approved, then `inventory_quantity` is raised to 1000 and applied — the control only re-checks `validation_status == 'validated'`. | `zgil_approval/models/stock_quant.py:63-80`; run output: `AssertionError: 1000.0 != 1.0 : INV-33 bypass: approved 1-unit adjustment applied as 1000.0 units after approval` (`scratch/review-adv4.log`) | `-u zgil_approval --test-tags=review` with `tests/test_review_adjustment_after_approval.py` | Approved value is stored on the quant/review and `action_apply_inventory()` rejects any adjustment whose current `inventory_diff_value` differs from the approved value; test passes. |
+| B-2 | **Blocker** | Security/isolation | INV-05 | A user allowed only Warehouse 1 can read `stock.move` **and** `stock.move.line` rows of Warehouse 2. Rules exist only for `stock.warehouse`, `stock.picking.type`, `stock.picking`, `stock.quant`. | `zgil_stock_ext/security/zgil_stock_security.xml` (no `stock.move`/`stock.move.line` rule); run output: `AssertionError: stock.move(40,) != stock.move() : INV-05 leak...` and `stock.move.line(39,)` | `--test-tags=review` → `test_review_warehouse_leak` (2 failures) | Record rules on `stock.move` and `stock.move.line` (domain via `picking_id.picking_type_id.warehouse_id`) + admin exemption; both tests pass. |
+| B-3 | **Blocker** | Money/AR | AR-04, POS-47 | The credit-limit override is a plain writable boolean: a salesperson does `write({'zgil_credit_override': True})` over RPC and confirms an over-limit order. Only the *button* checks a group. | `zgil_sales_ext/models/sale_order.py:17-30`, `:51`; run output: `AssertionError: True is not false : AR-04 bypass: salesperson set zgil_credit_override by plain write()` | `--test-tags=review` → `test_review_credit_override` | Field is `readonly` outside the approval action, guarded in `write()`, and the override records approver + reason; test passes. |
+| B-4 | **Blocker** | Budget | BUD-14 | `zgil_budget_overrun_approved` is a plain writable boolean; the requester self-approves a `block`/`approval` overrun with one write. | `zgil_budget/models/purchase_budget_control.py:9-25` (guard only in `action_approve_budget_overrun`); run output: `AssertionError: AccessError not raised` | `--test-tags=review` → `test_review_overrun_bypass` | `write()` rejects the flag for non-approvers; flag is audit-tracked with approver; test passes. |
+| M-5 | Major | Stock | INV-34, POS-40 | The offline-POS exemption is keyed on a **client-supplied context flag** (`zgil_offline_pos_sync`), so any caller can pass it and bypass the negative-stock block; exceptions are then written by `sudo()` with no server-side verification that the caller is a POS session. | `zgil_stock_ext/models/stock_move.py:20-37`; the module's own test proves the flag is settable at call time (`tests/test_zgil_stock_ext.py:188`) | Call `pos.order.sync_from_ui(..., context={'zgil_offline_pos_sync': True})` for a negative line | Exemption is decided server-side (e.g. order really synced from `pos.session` state/queue), not from context; negative test added. |
+| M-6 | Major | Approval workflow | INV-16, PRC-02, AP-10 | Once `zgil_stock_ext` is installed, approvers with no warehouse assignment cannot read the picking they must approve: `zgil_approval`'s own suite goes 5/5 → 2 pass, 3 error. Sprint 1's "0 failed" gate is not reproducible. | `scratch/review-all.log:97,130,176`: `AccessError ... doesn't have 'read' access to: Transfer (stock.picking)` raised inside `request_validation()` | Install Sprint 1–4 modules on a fresh DB, run `--test-tags=/zgil_approval` | Approval tests stay green with the full Tier A stack; approval of pickings is possible for approvers independent of warehouse assignment (or tests assign warehouses), and a role test covers it. |
+| M-7 | Major | POS audit trail | PRL-13, POS-72 | The audit log that is meant to prove a Manager-PIN reprint can be written by any POS user directly: `grant create=1` to `group_pos_user` on `zgil.pos.audit.log`, and `log_pos_exception()` takes `approver_id` straight from the client payload. | `zgil_pos_ext/security/ir.model.access.csv:2`; `models/zgil_pos_audit_log.py:38-54` | As a cashier, RPC `log_pos_exception({action_type:'reprint', approver_id: <any employee>})` | Create restricted to manager/system (cashier may only create through a verified flow), `approver_id` derived server-side from a validated PIN; audit rows cannot be forged. |
+| M-8 | Major | Finance | AP-02 | `payment_hold` only blocks `account.payment.register._create_payments()` and payments already linked to the held bill. A manually created `account.payment` (or a payment posted before reconciliation) is unaffected and can then be reconciled to a held bill. | `zgil_finance_ext/models/account_payment.py:30-45, 74-90` (`reconciled_bill_ids` is empty at post time) — **code-read, not run** | Create `account.payment` for the vendor with the held bill as `ref`, post it, reconcile | Posting a payment whose reconciled/matched move is on hold is refused; covered by a test. |
+| M-9 | Major | Packaging/tier | Sprint 6 | `zgil_budget` (Sprint 6's only deliverable) is not in `TIER_B_MODULES`, so Finance Pro tenants never receive the budget engine. Also `zgil_sales_ext` (Tier A) depends on `sale_management`, which is not in the Tier A list — an undeclared footprint addition. | `scratch/build_tier_templates.py:57-75` (no `zgil_budget`), `:27-53` (no `sale_management`) | Read the tier lists / build a Tier B template and list installed modules | `zgil_budget` (and Sprint-7 modules when done) in Tier B; declared dependencies match the plan table or the plan is updated. |
+| M-10 | Major | Process/auditability | all | No sprint code is committed. Every `zgil_*` module is untracked; `git log` has 9 commits, none for Sprints 1–6. Nothing can be reviewed per-commit, bisected, or released reproducibly. | `git status --short` → `?? addons/shared/zgil_approval/` … `?? addons/third_party/*` | `git status`, `git log --oneline` | All sprint code committed (module by module, with versions); release tag per sprint. |
+| M-11 | Major | Purchase approval | PRC-09 (shipped early) | `action_create_revision()` sets a confirmed PO back to `draft` with `with_context(zgil_revision_unlock=True)` but leaves `validation_status='validated'`, so a revised PO re-confirms without new approval. | `zgil_purchase_ext/models/purchase_order.py:21-33` — **code-read, not run** | Approve a PO, edit qty via revision, confirm | Revision resets tier validation and requires re-approval; test added. |
+| M-12 | Major | POS security | POS-72, PRL-13 | Reprint gating exists only in JS and only when `config.module_pos_hr` is on: `if (isReprint && this.config?.module_pos_hr)`. A config without `pos_hr`, a direct `print` request, or an offline printer bypasses it; PIN comparison uses `emp._pin` / `emp._role`, which I could not confirm are present in the Odoo 19 POS data model. Runtime NOT VERIFIED (module forbids the live preview; no Puppeteer run performed). | `zgil_pos_ext/static/src/app/pos_controls.js:38-64` | Disable "HR" on the POS config and reprint | Server-side reprint authorisation (or a hard dependency on `pos_hr`) + a headless test proving a reprint without PIN is refused. |
+| m-13 | Minor | Documentation | all | `REVIEW_LOG.md`, `docs/reviews/`, and the requirements register workbook are absent; the plan's Definition of Done requires the register to be updated per sprint. Plan test counts also drift from reality (`zgil_approval`: plan 7, actual 5 test methods; `zgil_pos_ext`: plan 10, actual 6). | `ls REVIEW_LOG.md docs` → not found; `odoo.tests.stats` lines | — | Register + review log present and updated; plan counts match executed tests. |
+| m-14 | Minor | Performance | BUD-10/11 | `precommitted_amount` / `committed_amount` / `available_amount` are non-stored computes that, for **every** budget line, search and loop all approved requisition lines and all confirmed PO lines of the company (`sudo()`), each calling `_convert_to_line_currency`. This is O(lines × documents) on each form open. | `zgil_budget/models/crossovered_budget.py:204-235` | Open a budget with 200+ POs | Stored/aggregated computation or `read_group`-style query; measured query count recorded. |
+| m-15 | Minor | Correctness | AP-02 | In `_compute_zgil_three_way_match` the billed delta is added only while `move.state == 'draft'`; the stored value is recomputed on state change, so the tolerance result depends on evaluation order and can double-count or miss the current invoice. | `zgil_finance_ext/models/account_move.py:75-82` | Create a bill > tolerance, post, re-open | Deterministic comparison (explicit `qty_invoiced` delta) with tests for draft→posted transitions. |
+| m-16 | Minor | Tests | — | Test suites are all `post_install` and `-at_install`, so nothing runs on a plain `-i` and the CI tag list must name every module manually. The POS "HTTP tour" is a single request to `/pos/ui` + one RPC, and cannot authenticate at all under `saas_client` (`AccessDenied: Instance Lockout`) — so it asserts nothing about the POS UI or assets. | `scratch/review-all.log:240-...`; test file `test_zgil_pos_ext.py:328` | `--test-tags=/zgil_pos_ext` on a non-template DB | Suites run `at_install`; POS UI test authenticates and asserts rendered assets. |
+| n-17 | Nit | Manifest/fields | — | `auto_join` on `review_ids` is rejected by Odoo 19 (`unknown parameter 'auto_join'`, 12 warnings); duplicate label `Advance Payments` on `purchase.order`. | `scratch/review-all.log` WARNING lines | `-u` and read the log | No warning on install. |
+| n-18 | Nit | Data | GL-03 | The only shipped `tier.definition` for journal entries is inactive and global; there is no per-company default, so a fresh tenant has no approvals configured until an admin builds them. | `zgil_approval/data/zgil_approval_data.xml:9-19` | Install and open Approvals | Documented setup or a per-company default template. |
+
+---
+
+## 5. Test results
+
+Environment: `odoo-tenant:19.0` (Odoo 19.0-20261112) + throwaway `postgres:16` container
+`review-pg`, repo addons mounted read-only. Harness: `scratch/review_run.sh`,
+`scratch/review_mem.sh`. Databases created and destroyed: `review-s1`, `review-all`, `review-e2e`.
+
+| Run | Command | Result |
+|---|---|---|
+| Fresh install, Sprint 1 only | `-i zgil_approval --test-tags=/zgil_approval` | **5 tests, 0 failed, 0 errors** |
+| Fresh install, all seven modules | `-i zgil_approval,zgil_stock_ext,zgil_pos_ext,zgil_finance_ext,zgil_purchase_ext,zgil_sales_ext,zgil_budget --test-tags=/zgil_…` | **29 tests, 4 errors, 0 failed** (`zgil_approval` 3 errors, `zgil_pos_ext` 1 error) — 108 modules installed in 81 s |
+| Per-module test stats (that run) | — | approval 7\* / budget 5 / finance 7 / pos 10\* / purchase 4 / sales 6 / stock 6 (\* stats counter includes inherited tests; 5 and 6 methods executed) |
+| Review (adversarial) tests | `-u … --test-tags=review` | **5 tests, 3 failed, 2 failed (leak)** → all five bypasses reproduced; see §4 |
+| Upgrade | repeated `-u` of every module across 4 runs on a populated DB | No migration error, no data loss observed (existing records, tier definitions and audit rows survived) |
+| Uninstall (`zgil_pos_ext`, `zgil_stock_ext`) | `button_immediate_uninstall()` | **PASS** — tables `zgil_pos_audit_log`, `zgil_negative_stock_exception`, `zgil_res_users_warehouse_rel` dropped; 0 `Strict Warehouse` rules left; 0 views referencing the modules |
+| Sprint 5 E2E | `odoo shell < scripts/test_r1_retail_cycle.py` on fresh DB | **PASS** — `R1_E2E_ALL_PASSED` (all 6 stages, valuation-vs-GL 0.00 variance) |
+| Memory (512 MiB / 0.5 CPU) | `--memory=512m --cpus=0.5`, POS+stock install and suites | **Peak 180 MiB, OOMKilled=false**; 12 tests, 2 failed + 1 error (the review leak tests and the HTTP test) |
+| Regression | Sprint 1–4 suites re-run on the combined stack | **BROKEN**: `zgil_approval` 3 errors after `zgil_stock_ext` (M-6) |
+
+Warnings recorded in install logs: 12 × `unknown parameter 'auto_join'`, 1 × duplicate label
+`Advance Payments`, 1 × `CRITICAL saas_client_config record is missing` (fail-closed on any
+non-provisioned DB, including every scratch/CI DB).
+
+I did **not** run a browser/Puppeteer pass: project instructions forbid the live preview, and I
+chose to spend the budget on database-level proof. Therefore all POS *client* behaviour
+(reprint PIN dialog, offline queue, printer) is NOT VERIFIED at runtime.
+
+---
+
+## 6. Gap hunt
+
+**1. Required and not delivered**
+- Requirements register and `REVIEW_LOG.md` (plan's Definition of Done) — missing entirely.
+- Sprint 0 items only code-read: nightly backup cron exists, `--no-owner --no-acl` present,
+  `tenant_id` readonly + `write()` guard present, socket-proxy in use. Backup/restore **not executed**.
+- POS-68/POS-62 (offline ESC/POS, print proxy) — no implementation found beyond the theme receipt.
+- TAX-02/05, CSH-03/05 — configuration-only claims, no data or test proving VAT report/bank rec wiring.
+
+**2. Delivered only partly ("loosely implemented")**
+- INV-33 approval exists in the UI but the *value* is not bound to the approval (B-1).
+- INV-05 exists for warehouses/pickings but not for moves (B-2), and over-blocks approvers (M-6).
+- AR-04/POS-47 check runs on SO confirm and POS `_process_order`, but the override is unguarded (B-3).
+- BUD-14 all four modes exist, but the release flag is unguarded (B-4).
+- POS-72 reprint control is client-side only and conditional on `pos_hr` (M-12).
+- `_check_zgil_credit_limit` reads `res.partner.credit_limit`, which is restricted to accounting
+  groups: a salesperson without `account.group_account_invoice` gets
+  `AccessError: You do not have enough rights to access the field "credit_limit"` instead of the
+  intended credit message (observed while running `test_review_credit_override`). The control is
+  therefore unusable for the exact role it targets.
+- 3-way match `payment_hold` mode is enforced on the register wizard only (M-8).
+
+**3. Built but not asked for (in this sprint set) / risk**
+- `zgil_purchase_ext` ships Sprint 7 items: PO revision (PRC-09), mandatory cancel reason
+  (PRC-10), outstanding qty (PRC-12), delivery note (PRC-15), supplier scorecard (PRC-07).
+  Risk: revision flow re-confirms without re-approval (M-11).
+- `zgil_sales_ext` ships an approval-request model (`zgil.credit.override.request`) and
+  `zgil_payment_order_approval` exists although Sprint 7 is "In Progress". Risk: unversioned,
+  untracked, unreviewed code shipping in Tier A/B images.
+- `zgil_theme` changes are outside this scope but are baked into the tenant image.
+
+**4. Plan decisions the code contradicts**
+- Plan §2.1 says `om_account_asset`, `zgil_reporting`, `zgil_budget` are in Finance Pro; the tier
+  script omits `zgil_budget` and `zgil_reporting` (M-9).
+- Plan §2.9 / C1 says approvals apply only to manual journal entries: the shipped tier definition
+  is inactive, so no company actually has that control.
+- Plan Sprint 6 table says `project_id` (`BUD-03`); code implements `analytic_account_id` only.
+
+**5. Plan gaps (not developer faults) — what a real retail tenant hits on day one**
+- Every new internal user gets **zero** warehouse access (INV-05 is strict and has no default),
+  with no onboarding wizard, no admin warning, and — worse — approvers are locked out of the
+  records they must approve. Nothing in the plan covers "first 10 users" setup.
+- No plan item covers **data retention/deletion for budget/tier reviews**, or what happens to
+  `tier.review` history when a user leaves (SoD evidence may dangle).
+- No plan item covers **tenant restore of custom modules** (`customer_statement`, budget data)
+  after a `--no-acl` restore, or backup verification.
+- No plan item covers **multi-company WHT certificate numbering** (sequence is global).
+- No plan item covers **POS cashier PIN provisioning** (how managers get a PIN, PIN reset, role),
+  yet POS-72 depends on it.
+- No plan item addresses **stale `zgil.pos.audit.log`** growth (no retention/purge).
+
+---
+
+## 7. What I could not verify, and what I would need
+
+- **Requirements register verdicts** — file absent. Needed: `ZGIL_ERP_Practical_Requirements_Register.xlsx`
+  (Register / Conflicts / Agent Audit sheets).
+- **Conflict matrix C1–C16** — no source document; only the ones quoted in the plan were checked.
+- **POS client behaviour** (reprint PIN dialog, offline queue, ESC/POS, `_pin`/`_role` on POS
+  employee data) — needs a headless Puppeteer run against a POS session (project rules forbid the
+  live preview). I did not attempt it.
+- **Sprint 0 backup/restore, socket-proxy isolation, tenant lockout, per-plan memory limits** —
+  code-read only; executing them touches the running production stack, which is out of scope for
+  a read-only review.
+- **Pilot metrics** (checkout latency, session close, approval turnaround) — no pilot tenant exists.
+- **Multi-currency / multi-company / multi-warehouse in budget commitments** — not exercised;
+  the seeded tests are single-currency.
+- **Concurrency/race** (two approvers, retry storms, offline double-post) — not exercised beyond
+  the single-threaded idempotency test.
+
+---
+
+## 8. Fix tickets (one per finding, severity order)
+
+1. **FIX-B1 (INV-33)** Store the approved adjustment value; `action_apply_inventory()` must
+   compare current `|inventory_diff_quantity| * standard_price` with the approved value and
+   invalidate the review if it changed. *Acceptance:* `test_review_adjustment_after_approval` passes.
+2. **FIX-B2 (INV-05)** Add `stock.move` / `stock.move.line` record rules mirroring the picking
+   rule, with the same admin/support exemption. *Acceptance:* both `test_review_warehouse_leak`
+   tests pass; existing `test_01` still passes.
+3. **FIX-B3 (AR-04/POS-47)** Make `zgil_credit_override` readonly except through a group-checked
+   action, enforce it in `write()`, track approver + reason; remove the client-settable context
+   path in `_process_order`. *Acceptance:* `test_review_credit_override` passes.
+4. **FIX-B4 (BUD-14)** Guard `zgil_budget_overrun_approved` in `write()` (same groups as the
+   button) and log approver. *Acceptance:* `test_review_overrun_bypass` passes.
+5. **FIX-M5 (INV-34/POS-40)** Decide the offline exemption server-side (POS session/queue state),
+   never from request context; keep exception logging but verify the caller. *Acceptance:* RPC
+   with `zgil_offline_pos_sync=True` from a non-session context still blocks negative stock.
+6. **FIX-M6 (INV-16/PRC-02)** Reconcile INV-05 with the approval workflow: approvers must read
+   what they approve; update approval tests to assign warehouses and add a role test.
+   *Acceptance:* full-stack `--test-tags=/zgil_approval` green.
+7. **FIX-M7 (PRL-13/POS-72)** Remove cashier `create` on `zgil.pos.audit.log`; derive
+   `approver_id` server-side from a validated PIN; add a negative test.
+8. **FIX-M8 (AP-02)** Block posting any payment that relates to a bill on hold (including
+   manually created payments and post-before-reconcile). *Acceptance:* test creates a manual
+   payment for a held bill and expects a `ValidationError`.
+9. **FIX-M9 (Tier lists)** Add `zgil_budget` to `TIER_B_MODULES`; declare or remove
+   `sale_management` from Tier A; regenerate templates and record module lists.
+10. **FIX-M10 (Git)** Commit all sprint code on `main`/release branches with version tags.
+11. **FIX-M11 (PRC-09)** Revision resets `validation_status` and requires re-approval;
+    *Acceptance:* test asserts `need_validation` after `action_create_revision()`.
+12. **FIX-M12 (POS-72)** Enforce reprint authorisation server-side or hard-depend on `pos_hr`;
+    *Acceptance:* headless test shows a reprint without PIN is refused.
+13. **FIX-m13** Restore the register workbook + `REVIEW_LOG.md`; align plan test counts.
+14. **FIX-m14** Store/aggregate budget commitment fields; publish query counts.
+15. **FIX-m15** Make the 3-way billed-quantity comparison deterministic; add draft→posted test.
+16. **FIX-m16** Make suites `at_install`-runnable and fix the POS HTTP test auth (bypass
+    `saas_client` lockout in tests via a provisioning fixture).
+17. **FIX-n17/n18** Remove `auto_join`, fix duplicate label, ship a documented per-company
+    approval default.
+
+---
+
+## 9. Re-review checklist (exact steps I will repeat)
+
+1. `git log` / `git status` — confirm sprint code is committed and versions bumped.
+2. Recreate `review-pg` + `review-net`; `./scratch/review_run.sh review-s1 -i zgil_approval --test-tags=/zgil_approval`.
+3. `./scratch/review_run.sh review-all -i <all modules> --test-tags=/zgil_…` → expect **0 failed, 0 errors**.
+4. `./scratch/review_run.sh review-all -u <modules> --test-tags=review` → my 5 review tests must pass.
+5. Add and run a negative test for the context-flag bypass (M-5) and the manual-payment hold (M-8).
+6. Uninstall `zgil_pos_ext`/`zgil_stock_ext`, query `pg_tables`, `ir_rule`, `ir_ui_view` for orphans.
+7. Re-run `scripts/test_r1_retail_cycle.py` on a fresh DB; expect `R1_E2E_ALL_PASSED`.
+8. Re-run the 512 MiB probe (`scratch/review_mem.sh`); record peak, assert no OOM.
+9. Re-read `scratch/build_tier_templates.py`; confirm `zgil_budget` in Tier B.
+10. Delete `review-*` databases/containers and update `REVIEW_LOG.md` with the new verdict.
