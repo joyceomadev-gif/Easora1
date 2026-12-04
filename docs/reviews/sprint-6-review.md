@@ -601,3 +601,80 @@ Independent evidence beyond the suite:
    diff is reviewable.
 4. Re-run the combined install — expect 46/46 — then the E2E script, the 512 MiB probe and
    the uninstall probe.
+## 13. Round 5 re-review — fourth fix pass (2026-12-04)
+
+### 13.1 Verdict: **REJECT** (1 blocker / 0 majors / 0 minors / 0 nits)
+
+RR-B6 is genuinely closed and RR-n2 is satisfied — the modules are committed
+(`585f718`, 104 files) and the working tree is clean of untracked `zgil_*` paths, so this
+round is reviewable as a diff at last. RR-m2's symptom is gone too.
+
+But the RR-m2 fix introduced a new self-approval hole: the change re-check is now gated on
+`zgil_approval_snapshot_set`, an ordinary writable field. The requester can clear it over
+RPC after approval and apply an inflated adjustment with no re-approval, which is exactly
+what INV-33 exists to stop.
+
+### 13.2 What I re-ran
+
+Fresh `review-pg` + `review-net`, DB `review_r5`, `odoo-tenant:19.0`, addons mounted
+read-only, no product code touched:
+
+```
+./scratch/review_run.sh review_r5 -i <8 zgil modules> --test-tags /zgil_…,/review
+→ 47 post-tests in 85.17s, 1 failed, 0 error(s) of 47 tests
+```
+
+Their 46/46 claim reproduces exactly (with my new probe removed the suite is 46/46). The
+single failure is the new snapshot probe.
+
+| # | Probe | Expected | Observed |
+|---|---|---|---|
+| 1 | `test_review_context_default_flag` ×3 (sales, `purchase.request`, `purchase.order`) | flag refused | **PASS** — RR-B6 closed |
+| 2 | `test_review_create_flag_bypass` ×4 (negative + approver positive) | non-approver refused, approver allowed | **PASS** |
+| 3 | `test_review_unlinked_payment_hold` | post refused | **PASS** |
+| 4 | `test_review_snapshot_flag_reset` (new) | re-approval required | **FAIL** — `assertRaises(ValidationError)` never fired: `action_apply_inventory()` applied 1000 units on a 1-unit approval |
+
+### 13.3 Findings
+
+**BLOCKER (open)**
+
+| ID | Requirement | Finding | Evidence |
+|---|---|---|---|
+| RR-B7 | INV-33 | The post-approval re-check now runs only when `zgil_approval_snapshot_set` is true, and that flag sits beside `zgil_approved_qty` / `zgil_approved_diff_value` as plain writable fields on `stock.quant` (`readonly=True` is UI-only; the ORM accepts the write). A requester who is allowed to adjust stock can, after a legitimate 1-unit approval, `write({"inventory_quantity": 1000, "zgil_approval_snapshot_set": False})` and then `action_apply_inventory()` — the comparison is skipped and 1,000 units are applied. Writing the approved values to match the new quantity achieves the same. The gate's entire state is client-controlled, so INV-33 is again self-approvable. Note the fix also makes every *legacy* validated quant (snapshot false) freely inflatable. | `zgil_approval/models/stock_quant.py:27-33,94-127`; `test_review_snapshot_flag_reset` traceback: `with self.assertRaises(...)` raised no exception |
+
+Fix direction: keep the enforcement unconditional but bootstrap legacy records at upgrade
+time (post-migrate: set snapshot fields from `inventory_diff_quantity` for currently
+validated quants) rather than trusting a writable flag at runtime; and restrict
+`zgil_approved_*` / `zgil_approval_snapshot_set` with `groups=` (or `write()` guards) so
+only the approver group can touch them.
+
+### 13.4 Fixed since round 4 (verified)
+
+| Round-4 ID | Status | Proof |
+|---|---|---|
+| RR-B6 `default_*` context injection | **Fixed** | guard now checks `self.env.context`, `vals_list` **and** the created records; all three `test_review_context_default_flag` probes pass, approver positive probes still pass |
+| RR-m2 pre-upgrade approvals rejected | **Fixed** (symptom) | comparison gated on the snapshot marker; legacy quants apply — but see RR-B7 |
+| RR-n2 modules untracked | **Fixed** | `585f718` commits 104 files; `git status --porcelain addons/shared/zgil_*` → 0 |
+
+### 13.5 Test blind spots observed in this pass
+
+* No test asserts that the approval snapshot fields are not client-writable — the new
+  `zgil_approval_snapshot_set` field has no write-side test at all.
+* The developer's suite still has no probe for a requester clearing or rewriting
+  `zgil_approved_qty` / `zgil_approved_diff_value`.
+
+### 13.6 Not verified this round
+
+* POS UI behaviour (no headless Puppeteer run); all evidence is server-side.
+* `scripts/test_r1_retail_cycle.py`, the 512 MiB probe, the uninstall/orphan probe.
+* Requirements register (`ZGIL_ERP_Practical_Requirements_Register.xlsx`) still absent;
+  requirement-level verdicts remain the review's reconstruction.
+
+### 13.7 Re-review checklist (round 6)
+
+1. RR-B7: make INV-33 enforcement independent of client-writable state (bootstrap legacy
+   snapshots in a migration, restrict `zgil_approved_*` and `zgil_approval_snapshot_set`
+   to the approver group). `test_review_snapshot_flag_reset` must pass **unmodified**, and
+   `test_review_adjustment_after_approval` (inflate after approval) must keep passing.
+2. Re-run the combined install — expect 47/47 — then the E2E script, the 512 MiB probe and
+   the uninstall probe, and state the result for each.
