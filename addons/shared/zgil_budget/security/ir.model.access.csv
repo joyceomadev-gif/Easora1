@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zgil_budget_transfer_user,zgil.budget.transfer.user,model_zgil_budget_transfer,account.group_account_user,1,1,1,0
+access_zgil_budget_transfer_manager,zgil.budget.transfer.manager,model_zgil_budget_transfer,account.group_account_manager,1,1,1,1
+access_zgil_budget_transfer_approver,zgil.budget.transfer.approver,model_zgil_budget_transfer,zgil_budget.group_budget_approver,1,1,1,0

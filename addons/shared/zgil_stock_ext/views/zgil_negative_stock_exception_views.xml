@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_negative_stock_exception_list" model="ir.ui.view">
+        <field name="name">zgil.negative.stock.exception.list</field>
+        <field name="model">zgil.negative.stock.exception</field>
+        <field name="arch" type="xml">
+            <list string="Offline POS Negative Stock Exceptions" create="0" delete="0"
+                  decoration-danger="state=='open'" decoration-success="state=='resolved'">
+                <field name="create_date"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="pos_order_id"/>
+                <field name="picking_id"/>
+                <field name="available_qty"/>
+                <field name="required_qty"/>
+                <field name="shortage_qty"/>
+                <field name="state"/>
+                <button name="action_mark_resolved" string="Resolve" type="object"
+                        class="btn-primary" invisible="state == 'resolved'"
+                        groups="stock.group_stock_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_zgil_negative_stock_exception" model="ir.actions.act_window">
+        <field name="name">Negative Stock Exceptions</field>
+        <field name="res_model">zgil.negative.stock.exception</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_zgil_negative_stock_exception"
+              name="Offline POS Negative Stock Exceptions"
+              parent="stock.menu_warehouse_report"
+              action="action_zgil_negative_stock_exception"
+              sequence="50"
+              groups="stock.group_stock_manager"/>
+</odoo>

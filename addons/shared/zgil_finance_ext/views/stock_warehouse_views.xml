@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_zgil_finance_ext" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.inherit.zgil.finance.ext</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//group" position="inside">
+                <group string="Branch Analytics (ANA-09)">
+                    <field name="branch_analytic_account_id"/>
+                    <field name="analytic_distribution" widget="analytic_distribution"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

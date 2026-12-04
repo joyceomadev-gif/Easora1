@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_zgil_r2" model="ir.ui.view">
+        <field name="name">account.payment.form.zgil.r2</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_wht_certificate"
+                        string="WHT Certificate"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="zgil_wht_amount &lt;= 0"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="zgil_purchase_id" invisible="payment_type != 'outbound' or partner_type != 'supplier'"/>
+                <field name="zgil_wht_rate" invisible="payment_type != 'outbound'"/>
+                <field name="zgil_wht_amount" invisible="zgil_wht_amount &lt;= 0"/>
+                <field name="zgil_wht_cert_number" invisible="not zgil_wht_cert_number"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_zgil_advance" model="ir.ui.view">
+        <field name="name">purchase.order.form.zgil.advance</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_zgil_advance_payments"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-money"
+                        invisible="zgil_advance_payment_count == 0">
+                    <field name="zgil_advance_payment_count" widget="statinfo" string="Advances"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

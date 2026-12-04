@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_goods_in_transit_list" model="ir.ui.view">
+        <field name="name">stock.quant.goods.in.transit.list</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <list string="Goods in Transit" create="0" edit="0" delete="0">
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="lot_id" groups="stock.group_production_lot"/>
+                <field name="quantity"/>
+                <field name="reserved_quantity"/>
+                <field name="product_uom_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_goods_in_transit_search" model="ir.ui.view">
+        <field name="name">stock.quant.goods.in.transit.search</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <search string="Goods in Transit">
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <group>
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Transit Location" name="group_location" context="{'group_by': 'location_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zgil_goods_in_transit" model="ir.actions.act_window">
+        <field name="name">Goods in Transit</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('location_id.usage', '=', 'transit'), ('quantity', '&gt;', 0)]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_zgil_goods_in_transit_list')}),
+        ]"/>
+        <field name="search_view_id" ref="view_zgil_goods_in_transit_search"/>
+    </record>
+
+    <menuitem id="menu_zgil_goods_in_transit"
+              name="Goods in Transit"
+              parent="stock.menu_warehouse_report"
+              action="action_zgil_goods_in_transit"
+              sequence="45"
+              groups="stock.group_stock_user"/>
+</odoo>

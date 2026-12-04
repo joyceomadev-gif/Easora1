@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_credit_override_list" model="ir.ui.view">
+        <field name="name">zgil.credit.override.request.list</field>
+        <field name="model">zgil.credit.override.request</field>
+        <field name="arch" type="xml">
+            <list string="Credit Override Requests">
+                <field name="name"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="requested_amount"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_credit_override_form" model="ir.ui.view">
+        <field name="name">zgil.credit.override.request.form</field>
+        <field name="model">zgil.credit.override.request</field>
+        <field name="arch" type="xml">
+            <form string="Credit Limit Override Request">
+                <header>
+                    <button name="action_approve" string="Approve Override" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sale_order_id" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="requested_amount"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" readonly="state != 'draft'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zgil_credit_override_request" model="ir.actions.act_window">
+        <field name="name">Credit Override Requests</field>
+        <field name="res_model">zgil.credit.override.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_zgil_credit_override_request"
+              name="Credit Override Requests"
+              parent="sale.sale_order_menu"
+              action="action_zgil_credit_override_request"
+              sequence="35"/>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.module.category" id="module_category_zgil_approval">
+        <field name="name">Approvals (SoD)</field>
+        <field name="sequence">35</field>
+    </record>
+
+    <record model="res.groups.privilege" id="res_groups_privilege_zgil_approval">
+        <field name="name">Approvals (SoD)</field>
+        <field name="category_id" ref="module_category_zgil_approval"/>
+    </record>
+
+    <!-- Independent Segregation-of-Duties (SoD) Approver Groups (PRL-08, DR-09) -->
+    <record id="group_internal_transfer_approver" model="res.groups">
+        <field name="name">Internal Transfer Approver</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_zgil_approval"/>
+    </record>
+
+    <record id="group_inventory_adjustment_approver" model="res.groups">
+        <field name="name">Inventory Adjustment Approver</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_zgil_approval"/>
+    </record>
+
+    <record id="group_payment_approver" model="res.groups">
+        <field name="name">Payment Approver</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_zgil_approval"/>
+    </record>
+
+    <record id="group_requisition_approver" model="res.groups">
+        <field name="name">Requisition Approver</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_zgil_approval"/>
+    </record>
+
+    <record id="group_approval_manager" model="res.groups">
+        <field name="name">Approval Manager</field>
+        <field name="implied_ids" eval="[
+            (4, ref('zgil_approval.group_internal_transfer_approver')),
+            (4, ref('zgil_approval.group_inventory_adjustment_approver')),
+            (4, ref('zgil_approval.group_payment_approver')),
+            (4, ref('zgil_approval.group_requisition_approver')),
+        ]"/>
+        <field name="privilege_id" ref="res_groups_privilege_zgil_approval"/>
+    </record>
+</odoo>

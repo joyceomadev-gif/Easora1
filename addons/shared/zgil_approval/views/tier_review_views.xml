@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- DR-06: Centralized Read-Only Authorization History on tier.review -->
+    <record id="view_zgil_authorization_history_list" model="ir.ui.view">
+        <field name="name">tier.review.authorization.history.list</field>
+        <field name="model">tier.review</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Authorization History"
+                  create="0"
+                  edit="0"
+                  delete="0"
+                  decoration-danger="status=='rejected'"
+                  decoration-success="status=='approved'"
+                  decoration-warning="status=='pending'">
+                <field name="create_date" string="Requested On"/>
+                <field name="model" string="Model"/>
+                <field name="res_id" string="Document ID"/>
+                <field name="name" string="Tier Definition"/>
+                <field name="requested_by"/>
+                <field name="todo_by" string="Assigned To"/>
+                <field name="done_by" string="Reviewer"/>
+                <field name="status"/>
+                <field name="reviewed_date" string="Reviewed Date"/>
+                <field name="comment"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_authorization_history_pivot" model="ir.ui.view">
+        <field name="name">tier.review.authorization.history.pivot</field>
+        <field name="model">tier.review</field>
+        <field name="arch" type="xml">
+            <pivot string="Authorization History">
+                <field name="model" type="row"/>
+                <field name="status" type="col"/>
+                <field name="done_by" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_zgil_authorization_history_search" model="ir.ui.view">
+        <field name="name">tier.review.authorization.history.search</field>
+        <field name="model">tier.review</field>
+        <field name="arch" type="xml">
+            <search string="Authorization History">
+                <field name="name"/>
+                <field name="model"/>
+                <field name="requested_by"/>
+                <field name="done_by"/>
+                <field name="comment"/>
+                <filter string="Approved" name="status_approved" domain="[('status', '=', 'approved')]"/>
+                <filter string="Rejected" name="status_rejected" domain="[('status', '=', 'rejected')]"/>
+                <filter string="Pending" name="status_pending" domain="[('status', '=', 'pending')]"/>
+                <filter string="Waiting" name="status_waiting" domain="[('status', '=', 'waiting')]"/>
+                <separator/>
+                <group>
+                    <filter string="Model" name="group_model" context="{'group_by': 'model'}"/>
+                    <filter string="Reviewer" name="group_reviewer" context="{'group_by': 'done_by'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Reviewed Date" name="group_reviewed_date" context="{'group_by': 'reviewed_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zgil_authorization_history" model="ir.actions.act_window">
+        <field name="name">Authorization History</field>
+        <field name="res_model">tier.review</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_zgil_authorization_history_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_zgil_authorization_history_pivot')}),
+        ]"/>
+        <field name="search_view_id" ref="view_zgil_authorization_history_search"/>
+        <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+    </record>
+
+    <menuitem id="menu_zgil_approval_root"
+              name="Approvals"
+              sequence="55"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_zgil_authorization_history"
+              name="Authorization History"
+              parent="menu_zgil_approval_root"
+              action="action_zgil_authorization_history"
+              sequence="10"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_zgil_tier_definitions"
+              name="Tier Definitions"
+              parent="menu_zgil_approval_root"
+              action="base_tier_validation.tier_definition_action"
+              sequence="20"
+              groups="zgil_approval.group_approval_manager,base.group_system"/>
+</odoo>

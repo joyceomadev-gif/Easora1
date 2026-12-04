@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_zgil_wht_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="text-center mb-4">
+                            <h2>Withholding Tax (WHT) Deduction Certificate</h2>
+                            <p class="text-muted" t-if="doc.zgil_wht_cert_number">
+                                Certificate No.: <strong t-field="doc.zgil_wht_cert_number"/>
+                            </p>
+                        </div>
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 35%;">Vendor Name</th>
+                                    <td><span t-field="doc.partner_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Vendor TIN</th>
+                                    <td><span t-esc="doc.partner_id.vat or 'N/A'"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Document Reference</th>
+                                    <td><span t-field="doc.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Document Date</th>
+                                    <td><span t-esc="doc.date"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Gross Amount</th>
+                                    <td>
+                                        <span t-esc="doc.zgil_wht_gross_amount"
+                                              t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>WHT Rate (%)</th>
+                                    <td><span t-esc="f'{doc.zgil_wht_rate:.2f}%'"/></td>
+                                </tr>
+                                <tr>
+                                    <th>WHT Deducted</th>
+                                    <td>
+                                        <strong t-esc="doc.zgil_wht_amount"
+                                                t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_zgil_wht_certificate" model="ir.actions.report">
+        <field name="name">WHT Certificate</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">zgil_finance_ext.report_zgil_wht_certificate</field>
+        <field name="report_file">zgil_finance_ext.report_zgil_wht_certificate</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_zgil_wht_certificate_payment" model="ir.actions.report">
+        <field name="name">WHT Certificate (Payment)</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">zgil_finance_ext.report_zgil_wht_certificate</field>
+        <field name="report_file">zgil_finance_ext.report_zgil_wht_certificate</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

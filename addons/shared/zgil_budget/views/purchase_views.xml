@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_request_form_zgil_budget" model="ir.ui.view">
+        <field name="name">purchase.request.form.zgil.budget</field>
+        <field name="model">purchase.request</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_approve_budget_overrun"
+                        string="Approve Budget Overrun"
+                        type="object"
+                        class="btn-secondary"
+                        groups="zgil_approval.group_approval_manager,account.group_account_manager"
+                        invisible="zgil_budget_overrun_approved or state != 'to_approve'"/>
+            </xpath>
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="zgil_budget_overrun_approved" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_zgil_budget" model="ir.ui.view">
+        <field name="name">purchase.order.form.zgil.budget</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_approve_budget_overrun"
+                        string="Approve Budget Overrun"
+                        type="object"
+                        class="btn-secondary"
+                        groups="zgil_approval.group_approval_manager,account.group_account_manager"
+                        invisible="zgil_budget_overrun_approved or state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="zgil_budget_overrun_approved" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

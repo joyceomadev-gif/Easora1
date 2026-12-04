@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_pos_audit_log_list" model="ir.ui.view">
+        <field name="name">zgil.pos.audit.log.list</field>
+        <field name="model">zgil.pos.audit.log</field>
+        <field name="arch" type="xml">
+            <list string="POS Exception Audit Log" create="0" edit="0" delete="0">
+                <field name="create_date" string="Timestamp"/>
+                <field name="session_id"/>
+                <field name="config_id"/>
+                <field name="order_id"/>
+                <field name="pos_reference"/>
+                <field name="action_type"/>
+                <field name="cashier_id"/>
+                <field name="approver_id"/>
+                <field name="details"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_pos_audit_log_search" model="ir.ui.view">
+        <field name="name">zgil.pos.audit.log.search</field>
+        <field name="model">zgil.pos.audit.log</field>
+        <field name="arch" type="xml">
+            <search string="POS Exception Audit Log">
+                <field name="pos_reference"/>
+                <field name="session_id"/>
+                <field name="cashier_id"/>
+                <field name="approver_id"/>
+                <field name="details"/>
+                <filter string="Reprints" name="filter_reprint" domain="[('action_type', '=', 'reprint')]"/>
+                <filter string="Price Overrides" name="filter_price" domain="[('action_type', '=', 'price_override')]"/>
+                <filter string="Discount Overrides" name="filter_discount" domain="[('action_type', '=', 'discount_override')]"/>
+                <group>
+                    <filter string="Action Type" name="group_action" context="{'group_by': 'action_type'}"/>
+                    <filter string="Session" name="group_session" context="{'group_by': 'session_id'}"/>
+                    <filter string="Cashier" name="group_cashier" context="{'group_by': 'cashier_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zgil_pos_audit_log" model="ir.actions.act_window">
+        <field name="name">POS Exception Audit Log</field>
+        <field name="res_model">zgil.pos.audit.log</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+    </record>
+
+    <menuitem id="menu_zgil_pos_audit_log"
+              name="Exception Audit Log"
+              parent="point_of_sale.menu_point_rep"
+              action="action_zgil_pos_audit_log"
+              sequence="20"
+              groups="point_of_sale.group_pos_manager"/>
+</odoo>

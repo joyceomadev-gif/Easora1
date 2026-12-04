@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crossovered_budget_view_form_zgil" model="ir.ui.view">
+        <field name="name">crossovered.budget.form.zgil</field>
+        <field name="model">crossovered.budget</field>
+        <field name="inherit_id" ref="om_account_budget.crossovered_budget_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="budget_type"/>
+                <field name="analytic_account_id"/>
+                <field name="overrun_policy"/>
+            </xpath>
+            <xpath expr="//field[@name='crossovered_budget_line']/list/field[@name='planned_amount']" position="after">
+                <field name="precommitted_amount" optional="show"/>
+                <field name="committed_amount" optional="show"/>
+                <field name="available_amount" optional="show"/>
+                <field name="overrun_policy" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crossovered_budget_line_tree_zgil" model="ir.ui.view">
+        <field name="name">crossovered.budget.lines.tree.zgil</field>
+        <field name="model">crossovered.budget.lines</field>
+        <field name="inherit_id" ref="om_account_budget.view_crossovered_budget_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='planned_amount']" position="after">
+                <field name="budget_type" optional="show"/>
+                <field name="precommitted_amount"/>
+                <field name="committed_amount"/>
+                <field name="available_amount"/>
+                <field name="overrun_policy" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

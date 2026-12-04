@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_valuation_gl_check_form" model="ir.ui.view">
+        <field name="name">zgil.valuation.gl.check.form</field>
+        <field name="model">zgil.valuation.gl.check</field>
+        <field name="arch" type="xml">
+            <form string="Inventory Valuation vs. GL Reconciliation (INT-07)">
+                <group>
+                    <field name="company_id" readonly="1"/>
+                    <field name="total_variance"/>
+                </group>
+                <field name="line_ids" readonly="1">
+                    <list decoration-danger="has_variance" decoration-success="not has_variance">
+                        <field name="account_id"/>
+                        <field name="valuation_total"/>
+                        <field name="gl_balance"/>
+                        <field name="variance"/>
+                        <field name="has_variance" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_refresh" string="Refresh" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zgil_valuation_gl_check" model="ir.actions.act_window">
+        <field name="name">Inventory Valuation vs. GL Check</field>
+        <field name="res_model">zgil.valuation.gl.check</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_zgil_valuation_gl_check"
+              name="Inventory Valuation vs. GL"
+              parent="account.menu_finance_reports"
+              action="action_zgil_valuation_gl_check"
+              sequence="95"
+              groups="account.group_account_user"/>
+</odoo>

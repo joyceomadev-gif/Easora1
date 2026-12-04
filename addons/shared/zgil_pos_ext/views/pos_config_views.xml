@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_config_view_form_zgil_pos_ext" model="ir.ui.view">
+        <field name="name">pos.config.form.inherit.zgil.pos.ext</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="ZGIL Controls &amp; Analytics" name="zgil_pos_controls">
+                    <group>
+                        <field name="branch_analytic_account_id"/>
+                        <field name="analytic_distribution" widget="analytic_distribution"/>
+                    </group>
+                    <group>
+                        <field name="zgil_variance_tolerance"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

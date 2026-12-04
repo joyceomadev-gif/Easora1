@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_zgil_sales_ext" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.zgil.sales.ext</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_zgil_credit_override"
+                        string="Override Credit Limit"
+                        type="object"
+                        class="btn-warning"
+                        invisible="state not in ('draft', 'sent') or zgil_credit_override"
+                        groups="sales_team.group_sale_manager,account.group_account_manager,zgil_approval.group_approval_manager"/>
+            </xpath>
+            <xpath expr="//sheet//group" position="inside">
+                <group string="Credit Control (AR-04)" invisible="not zgil_credit_override">
+                    <field name="zgil_credit_override" readonly="1"/>
+                    <field name="zgil_credit_override_user_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_zgil_stock_ext" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.zgil.stock.ext</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//notebook" position="inside">
+                <page string="Warehouse Access (INV-05)" name="zgil_warehouse_access">
+                    <group>
+                        <field name="allowed_warehouse_ids" widget="many2many_tags"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

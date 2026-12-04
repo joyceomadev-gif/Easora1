@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tier_definition_approval_manager,tier.definition.approval.manager,base_tier_validation.model_tier_definition,zgil_approval.group_approval_manager,1,1,1,1

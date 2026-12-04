@@ -1,0 +1,33 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "ZGIL Finance Controls & l10n_ng Configuration",
+    "version": "19.0.1.0.0",
+    "category": "Accounting/Accounting",
+    "summary": "3-way PO matching, stock/POS analytic inheritance, Valuation-vs-GL check, and l10n_ng R1 controls",
+    "license": "LGPL-3",
+    "author": "ZGIL",
+    "depends": [
+        "account",
+        "purchase_stock",
+        "stock_account",
+        "point_of_sale",
+        "analytic",
+        "l10n_ng",
+        "om_dynamic_reports",
+        "accounting_pdf_reports",
+        "om_account_reconcile",
+        "om_account_bank_statement_import",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/ir_sequence_data.xml",
+        "report/wht_certificate_report.xml",
+        "views/res_config_settings_views.xml",
+        "views/account_move_views.xml",
+        "views/account_payment_views.xml",
+        "views/stock_warehouse_views.xml",
+        "wizard/zgil_valuation_gl_check_views.xml",
+    ],
+    "installable": True,
+    "application": False,
+}

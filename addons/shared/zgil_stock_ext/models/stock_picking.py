@@ -1,0 +1,41 @@
+# -*- coding: utf-8 -*-
+from collections import defaultdict
+
+from odoo import models
+from odoo.addons.au_restrict_negative_stock.models.negative_stock_utils import (
+    get_available_quantity,
+    get_required_quantity,
+    is_negative_stock_allowed,
+    is_negative_stock_blocked,
+    raise_negative_stock_error,
+)
+
+
+class StockPicking(models.Model):
+    _inherit = "stock.picking"
+
+    def button_validate(self):
+        for picking in self.filtered(lambda p: p.picking_type_code == "internal"):
+            source_location = picking.location_id
+            grouped = defaultdict(float)
+            product_by_key = {}
+            for move in picking.move_ids.filtered(
+                lambda m: m.state != "cancel"
+                and m.quantity > 0
+                and m.picked
+                and m.product_id.is_storable
+                and m.location_id.usage == "internal"
+                and m.location_dest_id.usage == "internal"
+                and not is_negative_stock_allowed(m.product_id, m.location_id)
+            ):
+                key = (move.product_id.id, move.location_id.id)
+                product_by_key[key] = (move.product_id, move.location_id)
+                grouped[key] += get_required_quantity(move.quantity, move.product_uom, move.product_id.uom_id)
+
+            for key, req_qty in grouped.items():
+                product, loc = product_by_key[key]
+                avail_qty = get_available_quantity(product, loc)
+                if is_negative_stock_blocked(product, loc, avail_qty, req_qty):
+                    raise_negative_stock_error(product, avail_qty, req_qty)
+
+        return super().button_validate()

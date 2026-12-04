@@ -1,0 +1,30 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "ZGIL POS Core Controls",
+    "version": "19.0.1.0.0",
+    "category": "Sales/Point of Sale",
+    "summary": "Branch analytic defaults, cash variance tolerance/reason, strict reprint PIN, and POS audit log",
+    "license": "LGPL-3",
+    "author": "ZGIL",
+    "depends": [
+        "point_of_sale",
+        "pos_hr",
+        "pos_discount",
+        "loyalty",
+        "stock_account",
+        "analytic",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "views/pos_config_views.xml",
+        "views/pos_session_views.xml",
+        "views/zgil_pos_audit_log_views.xml",
+    ],
+    "assets": {
+        "point_of_sale._assets_pos": [
+            "zgil_pos_ext/static/src/app/**/*",
+        ],
+    },
+    "installable": True,
+    "application": False,
+}

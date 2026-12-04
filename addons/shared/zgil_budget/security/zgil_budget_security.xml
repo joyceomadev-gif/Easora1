@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_budget_approver" model="res.groups">
+        <field name="name">Budget Approver</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="zgil_approval.res_groups_privilege_zgil_approval"/>
+    </record>
+
+    <record id="zgil_budget_transfer_comp_rule" model="ir.rule">
+        <field name="name">Budget Transfer multi-company</field>
+        <field name="model_id" ref="model_zgil_budget_transfer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

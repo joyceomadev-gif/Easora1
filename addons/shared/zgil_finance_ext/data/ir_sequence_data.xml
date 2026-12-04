@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_zgil_wht_certificate" model="ir.sequence">
+            <field name="name">Nigerian WHT Certificate</field>
+            <field name="code">zgil.wht.certificate</field>
+            <field name="prefix">WHT/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>
