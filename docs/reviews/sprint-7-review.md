@@ -175,3 +175,100 @@ project verdict is REJECT because Sprint 7's own control fails and the commit is
 5. `git status` must show no untracked `addons/third_party/*` module needed by `PLAN-FINANCE`;
    `-i <47 plan modules>` on an empty DB → 47/47.
 6. Re-run the R1 retail E2E (`scripts/test_r1_retail_cycle.py`) on a scratch DB.
+---
+
+## 16. Round 2 — re-review after the fix pass (`82a5322`)
+
+Code under review: `82a5322 fix(sprint7): close PRC-09 lock bypasses and commit saas_master +
+third_party addons` (child of the reviewed `23e5e50`). Round-1 probes were run **unmodified**.
+
+### 16.1 Verdict (round 2)
+
+**REJECT — 0 blockers / 1 major / 4 minors / 1 nit.**
+
+All four round-1 blockers/majors are fixed and verified behaviourally, and Sprints 1–6 stay green.
+It is not an ACCEPT because round-1 checklist item 3 (probes as a non-superuser) exposed a defect
+that makes the primary procurement action fail for procurement roles, and tickets 4–7 of §15.7
+(the four minors and the nit) were not addressed.
+
+### 16.2 What I re-ran
+
+Fresh `review-pg` (postgres:16) + `review-net`, repo `addons/` mounted read-only, empty DBs.
+
+| Check | Command | Result |
+|---|---|---|
+| Full suite, round-1 probes unmodified | `-i <8 zgil modules> --test-tags /zgil_…,/review` on `review_r9` | **0 failed, 0 error(s) of 53 tests** (`scratch/review-r9.log`) — 50 accepted + the 3 PRC-09 probes, all three now passing |
+| Non-superuser probes | `odoo shell` on `review_r9`, script `scratch/probe_s7j.py` | lock holds for a purchase officer; **PO confirm blocked** — see S7r2-M1 (`scratch/probe-s7j.log`) |
+| Clean-checkout install | `git worktree add --detach <fix-tree> 82a5322`; `-i saas_master` on empty `review_fix` | **`Modules loaded.`** (`scratch/review-fix-install.log`) — was a `ValueError` at HEAD in round 1 |
+| Release completeness | `git status --porcelain addons/third_party` | **0 untracked** entries; clean checkout carries **40** third-party module dirs |
+| `PLAN-FINANCE` install | `-i <47 module_names of saas_plan_finance_pro>` on empty `review_fin2` | **47/47 `installed`**, 0 in any other state; only `saas_client`'s fail-closed guard fired |
+| Retail E2E | `scripts/test_r1_retail_cycle.py` via `odoo shell` on `review_r10` (29-module retail plan) | **`R1_E2E_ALL_PASSED`** — PRC-01/02/03, AP-02/10, POS-02/33/47, INT-07 (0.00 variance), INV-05, PRL-05, DR-06 (`scratch/review-r10-e2e.log`) |
+| New round-2 probe, full suite | same 8-module install on `review_r11` incl. `test_review_prc09_officer_rights` | **0 failed, 1 error(s) of 55 tests** — the single error is S7r2-M1 (`scratch/review-r11.log`) |
+
+### 16.3 Round-1 findings — disposition
+
+| ID | Status | Verification |
+|---|---|---|
+| **S7-B1** context key releases the revision lock | **Fixed** | `with_context(zgil_revision_unlock=True)` now raises `ValidationError`; `test_02` passes unmodified; unprivileged `PROBE officer-with-key-price-write: BLOCKED ValidationError`. The key is gone from `purchase_order.py` entirely rather than filtered. |
+| **S7-B2** `saas_master` uninstallable from HEAD | **Fixed** | `saas_plan.memory_limit`/`cpu_limit` committed (`saas_plan.py:24-37`); clean checkout at `82a5322` installs `-i saas_master` to `Modules loaded.` |
+| **S7-M1** new line on a confirmed PO bypasses the lock | **Fixed** | `purchase.order.line.create()` guard added (`purchase_order.py:91-113`); `test_03` passes unmodified; `PROBE officer-add-line-to-confirmed: BLOCKED ValidationError`; positive control `PROBE officer-add-line-after-revision: SUCCEEDED total=320.00` |
+| **S7-M2** 19 third-party modules untracked | **Fixed** | all committed; `git status --porcelain addons/third_party` → 0 entries; 47/47 `PLAN-FINANCE` install from the clean checkout |
+| **S7-m1** plan overstates test counts | **Open** | `ZGIL_ERP_IMPLEMENTATION_PLAN.md:170` still says `7 / 4 / 6 tests`; the developer suites are 5 / 3 / 5 |
+| **S7-m2** CRM-21 tier ships inactive | **Open** | `zgil_sales_ext/data/zgil_sales_tier_data.xml:11` still `active=False`; no setting/view/upgrade step activates it |
+| **S7-m3** PRC-15 is a free-text note | **Open** | `purchase_order.py:71-75` unchanged; no per-date quantities |
+| **S7-m4** `customer_statement` "verified" claim | **Open** | `ZGIL_ERP_IMPLEMENTATION_PLAN.md:166` still "integrated and verified"; no ZGIL code or test touches it |
+| **S7-n1** manifest summary lists only PRC-01/PRC-03 | **Open** | `zgil_purchase_ext/__manifest__.py:6` unchanged |
+
+**Positive control on the lock (new this round).** The fix did not buy the lock by breaking the
+revision path: an officer may still run `action_create_revision()` (`state=draft rev=1`), then edit
+the price (`SUCCEEDED total=120.00`) and add a line (`SUCCEEDED total=320.00`). `test_02` asserts
+both halves.
+
+### 16.4 New finding
+
+| ID | Severity | Area | Req | Finding | Evidence |
+|---|---|---|---|---|---|
+| **S7r2-M1** | **Major** | Procurement / Budget | PRC-01, AP-02 | Once `zgil_budget` is installed, **no non-admin user can confirm a purchase order**. `purchase.order.button_confirm()` calls `_enforce_zgil_overrun_policy()`, which searches `crossovered.budget.lines` in the caller's environment; the only ACL granting read is `Accounting/Administrator`. A purchase officer — and a purchase manager holding `account.group_account_user` — gets `AccessError` before the order ever reaches `purchase`. This affects the Finance Pro plan (which installs `zgil_budget`) and the retail plan's procurement flow. | `zgil_budget/models/purchase_budget_control.py:122-157` → `zgil_budget/models/crossovered_budget.py:250`; `PROBE officer-confirm: BLOCKED AccessError: You are not allowed to access 'Budget Line' (crossovered.budget.lines) records.`; `PROBE purchase-manager+account-user-confirm: BLOCKED AccessError: Uh-oh! Looks like you have stumbled upon some top-secret records.`; test `test_01_purchase_officer_can_confirm_po` → `AccessError ... This operation is allowed for the following groups: - Accounting/Administrator` (`scratch/review-r11.log:review_r11`) |
+
+This is pre-existing `zgil_budget` code surfaced by the round-1 checklist, not a Sprint 7
+regression; it is reported rather than patched, per the read-only rule.
+
+### 16.5 What held up (verified, not just read)
+
+* **Sprint 7's two headline controls now behave as specified**: the confirmed-PO revision lock
+  blocks price edits (plain or with the context key) and line additions for admin *and* for an
+  unprivileged purchase officer, and a revision reopens both while resetting tier approval
+  (round-1 evidence, re-confirmed by `test_03`/`test_02`).
+* **Sprints 1–6 not regressed**: 53 of 55 tests green on a fresh DB; the only failure is the new
+  S7r2-M1 probe.
+* **Retail E2E green end-to-end** on an l10n_ng company: PRC-01/02/03, AP-02/10, POS-02/33/47,
+  INT-07 0.00 variance, INV-05 warehouse isolation, PRL-05 cashier delete block, DR-06 history.
+
+### 16.6 Still unverified
+
+* POS UI/asset behaviour, statement/follow-up/cash-forecast behaviour, 512 MiB / 1 GiB memory
+  probes, uninstall/orphan probe — unchanged from §15.6.
+* `odoo_template_finance` still rejects direct connections, so live tenant provisioning from the
+  template was not exercised.
+* No browser/UI pass was run (headless Puppeteer only, per project rules).
+
+### 16.7 Fix tickets (round 3)
+
+1. **[S7r2-M1]** Make the budget overrun read privileged (`sudo()`/`with_user(SUPERUSER_ID)` the
+   `search`, or grant a read record rule to `purchase.group_purchase_user`), and add a role test
+   that confirms a PO as a plain purchase officer on a DB with `zgil_budget`.
+   `test_01_purchase_officer_can_confirm_po` must pass unmodified.
+2. **[m1, m4, n1]** Correct the test counts (`5 / 3 / 5` plus review probes), drop "verified" from
+   the `customer_statement` line or add a behavioural test, and update the manifest summary.
+3. **[m2]** Decide CRM-21's shipped default and test it.
+4. **[m3]** Implement PRC-15 per-date quantities or narrow the requirement in the plan.
+
+### 16.8 Re-review checklist (round 3)
+
+1. Fresh DB, `-i <8 zgil modules> --test-tags /zgil_…,/review` → expect **55 tests, 0 failed,
+   0 errors** (this round's two officer probes included).
+2. Re-run `scratch/probe_s7j.py`: officer / manager confirm must `SUCCEEDED`; the three lock
+   probes must stay `BLOCKED`; revision positive control must stay `SUCCEEDED`.
+3. `-i saas_master` and `-i <47 plan modules>` from a clean checkout must still load.
+4. `scripts/test_r1_retail_cycle.py` on a retail-plan DB must print `R1_E2E_ALL_PASSED`.
+5. Confirm tickets m1–m4/n1 are closed in the docs/manifest.
