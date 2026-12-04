@@ -497,3 +497,107 @@ group (`_can_override_zgil_credit()` / `_can_approve_budget_overrun()` returning
 The required behaviour is therefore: `create()` applies the same group check as `write()`
 and lets approver-group creators through unchanged. The two `test_02` tests must keep
 passing after that change — blanket rejection of the field is not an acceptable fix.
+## 12. Round 4 re-review — third fix pass (2026-12-04)
+
+### 12.1 Verdict: **REJECT** (1 blocker / 0 majors / 1 minor / 1 nit)
+
+Most of round 3 is genuinely fixed: the explicit-value `create()` guards are in place and
+pass both the negative and the positive probes, POS cashiers are scoped to their own
+warehouse again, the `-u` migration seeds, the unlinked payment hold now blocks, and the
+audit/revision minors are addressed.
+
+One blocker remains: the new `create()` guards inspect only `vals_list`, so a non-approver
+still lands the flag by sending `default_zgil_credit_override` /
+`default_zgil_budget_overrun_approved` in the call context — the same defect one door
+further along. The approval gate is still bypassable by anyone who can open an RPC call.
+
+### 12.2 What I re-ran
+
+Fresh `review-pg` + `review-net`, DB `review_r4`, `odoo-tenant:19.0`, addons mounted
+read-only, no product code touched:
+
+```
+./scratch/review_run.sh review_r4 -i <8 zgil modules> --test-tags /zgil_…,/review
+→ 46 post-tests in 80.85s, 3 failed, 0 error(s) of 46 tests
+```
+
+The developer's claim reproduces: with my new probes removed the suite is **42/42**, the
+same 42 they cite. The 3 failures are the three new context-default probes.
+
+| # | Probe | Expected | Observed |
+|---|---|---|---|
+| 1 | `test_review_context_default_flag` (sales) | flag not granted | **FAIL** — `salesperson set zgil_credit_override via context default` |
+| 2 | `test_review_context_default_flag` (budget, `purchase.request`) | flag not granted | **FAIL** |
+| 3 | `test_review_context_default_flag` (budget, `purchase.order`) | flag not granted | **FAIL** |
+| 4 | `test_review_unlinked_payment_hold` | post refused | **PASS** |
+| 5 | `test_review_create_flag_bypass` ×4 (negative + positive) | non-approver refused, approver allowed | **PASS** |
+
+Independent evidence beyond the suite:
+
+* Upgrade seeding — deleted the seeded rows for `admin`, set
+  `ir_module_module.latest_version='19.0.1.0.0'`, ran `-u zgil_stock_ext`:
+  `module zgil_stock_ext: Running upgrade [19.0.1.0.1>] post-migrate` and
+  `seed_rows_after_clear=0` → `seed_rows_after_upgrade=1`.
+* Cashier fixture probe (`scratch/probe_pos_cashier_r3.py`, real receipt in WH2):
+  `allowed_wh=[]`, `warehouses 0`, `wh2 quants 0`, `pickings 0`, `move lines 0`,
+  `qty(wh2)=0.0` — against `admin wh2 quants 1`.
+
+### 12.3 Findings
+
+**BLOCKER (open)**
+
+| ID | Requirement | Finding | Evidence |
+|---|---|---|---|
+| RR-B6 | AR-04 / BUD-14 | `create()` checks `vals.get("zgil_credit_override")` / `vals.get("zgil_budget_overrun_approved")` only. Odoo applies `default_<field>` from the context *after* the guard has decided, so `with_context(default_zgil_credit_override=True).create({...})` from a salesperson — and the budget equivalent on `purchase.request` and `purchase.order` — lands the flag with no error. Same impact as RR-B3/RR-B4: `action_confirm()` / `button_approved()` skip the credit-limit and overrun checks. Fix: resolve the effective value (`self.default_get`/`_check_company`-style) or read the field after `super().create()` and roll back/raise; a `groups=` restriction on the field alone does not help because `create()` never enforces it here. | `zgil_sales_ext/models/sale_order.py:39-46`; `zgil_budget/models/purchase_budget_control.py:23-31,79-87`; `test_review_context_default_flag` ×3 |
+
+**MINOR (open)**
+
+| ID | Finding |
+|---|---|
+| RR-m2 (round 2, still open) | `zgil_approved_qty` / `zgil_approved_diff_value` are still unset on legacy records, and the check compares against `or 0.0`, so an adjustment approved before the upgrade is rejected as "changed after approval". `zgil_approval/models/stock_quant.py:16-25,99-111` |
+
+**NIT (open, worse this round)**
+
+| ID | Finding |
+|---|---|
+| RR-n2 | Still nothing committed: 33 untracked paths under `addons/shared` (every `zgil_*` module, including `migrations/` and all round-4 edits) plus 8 modified files. The third fix pass exists only in the working tree, so this round cannot be fingerprinted or diffed. |
+
+### 12.4 Fixed since round 3 (verified)
+
+| Round-3 ID | Status | Proof |
+|---|---|---|
+| RR-B3 explicit-vals `create()` guard | **Fixed** | `test_01`/`test_02` sales probes pass |
+| RR-B4 explicit-vals guard on `purchase.request` **and** `purchase.order` | **Fixed** | `test_01`/`test_02` budget probes pass |
+| RR-B5 POS cashier `[(1,'=',1)]` exemption | **Fixed** | cashier probe: 0 warehouses, 0 WH2 quants/pickings/move lines, `qty=0.0`; product test 05 asserts WH1-only |
+| RR-M6 seeding never runs on `-u` | **Fixed** | `migrations/19.0.1.0.1/post-migrate.py` executed on a forced `19.0.1.0.0 → 19.0.1.0.1` upgrade and reseeded (0 → 1 rows); seeds `group_stock_user` and `group_stock_manager` |
+| RR-M7 unlinked payment posts | **Fixed** | `test_review_unlinked_payment_hold` — unlinked outbound supplier payment, partner with a held posted bill, `action_post()` refused |
+| RR-m4 audit `session_id` company trust | **Fixed** | company of the session validated against `user.company_ids` before use (`zgil_pos_audit_log.py:80-85`) |
+| RR-m1 revision destroys approval evidence | **Fixed** | `action_create_revision()` posts the superseded `review_ids` summary to chatter before unlinking (`zgil_purchase_ext/models/purchase_order.py:20-31`) |
+
+### 12.5 Test blind spots observed in this pass
+
+* The developer's new RR-M7 test sets `zgil_purchase_id=po_hold.id`, so it exercises the
+  linked branch only; the unlinked branch they added had no test until mine.
+* `test_05_pos_cashier_without_warehouse_opens_and_closes_session` asserts the warehouse
+  list and WH2 quants, but not pickings, move lines or `qty_available` — covered only by
+  the standalone probe.
+* No test covers the context-default path for any of the three flag fields (RR-B6).
+
+### 12.6 Not verified this round
+
+* POS UI behaviour (no headless Puppeteer run); all evidence is server-side.
+* `scripts/test_r1_retail_cycle.py`, the 512 MiB probe, the uninstall/orphan probe.
+* Requirements register: `ZGIL_ERP_Practical_Requirements_Register.xlsx` is still absent,
+  so requirement-level verdicts (AR-04, BUD-14, INV-05, AP-02…) rest on the review's
+  reconstruction, not the register.
+
+### 12.7 Re-review checklist (round 5)
+
+1. RR-B6: make all three `create()` guards immune to `default_*` context values; the three
+   `test_review_context_default_flag` probes must pass **unmodified**, and the approver
+   positive probes (§11.7) must keep passing.
+2. RR-m2: seed/ignore the legacy `0.0` defaults so pre-upgrade approvals survive.
+3. RR-n2: commit the modules (a single `addons/shared/zgil_*` commit is enough) so the
+   diff is reviewable.
+4. Re-run the combined install — expect 46/46 — then the E2E script, the 512 MiB probe and
+   the uninstall probe.
