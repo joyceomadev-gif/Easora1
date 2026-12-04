@@ -121,3 +121,50 @@ class TestZgilPurchaseExt(TransactionCase):
         po2.zgil_cancel_reason = "Duplicate order"
         po2.button_cancel()
         self.assertEqual(po2.state, "cancel")
+
+    def test_03_po_revision_clears_tier_reviews_and_preserves_chatter(self):
+        """PRC-09: Revision resets tier validation so revised PO requires fresh re-approval."""
+        if "review_ids" not in self.env["purchase.order"]._fields:
+            self.skipTest("purchase_tier_validation not installed")
+        vendor = self.env["res.partner"].create({"name": "Tier Rev Vendor", "supplier_rank": 1})
+        product = self.env["product.product"].create({
+            "name": "Tier Rev Item", "type": "consu", "standard_price": 100.0,
+        })
+        po_mgr = self.env["res.users"].create({
+            "name": "PO Revision Manager",
+            "login": "zgil_po_rev_mgr",
+            "email": "po_rev_mgr@zgil.test",
+            "company_ids": [Command.set([self.company.id])],
+            "company_id": self.company.id,
+            "group_ids": [Command.set([
+                self.env.ref("base.group_user").id,
+                self.env.ref("purchase.group_purchase_manager").id,
+            ])],
+        })
+        self.env["tier.definition"].create({
+            "name": "PO Revision Tier",
+            "model_id": self.env["ir.model"]._get_id("purchase.order"),
+            "review_type": "group",
+            "reviewer_group_id": self.env.ref("purchase.group_purchase_manager").id,
+            "company_id": self.company.id,
+        })
+        po = self.env["purchase.order"].create({
+            "partner_id": vendor.id,
+            "company_id": self.company.id,
+            "order_line": [Command.create({
+                "product_id": product.id, "product_qty": 2.0, "price_unit": 100.0,
+            })],
+        })
+        po.request_validation()
+        po.with_user(po_mgr).validate_tier()
+        po.invalidate_recordset(["review_ids", "validation_status", "need_validation"])
+        self.assertEqual(po.validation_status, "validated")
+        po.button_confirm()
+
+        po.action_create_revision()
+        self.assertEqual(po.zgil_revision, 1)
+        self.assertFalse(po.review_ids)
+        self.assertTrue(po.need_validation)
+        self.assertTrue(
+            any("Superseded tier approval evidence" in (m.body or "") for m in po.message_ids)
+        )

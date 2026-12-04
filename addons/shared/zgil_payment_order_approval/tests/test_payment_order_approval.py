@@ -25,9 +25,16 @@ class TestPaymentOrderApproval(TransactionCase):
             "payment_method_id": pay_method_line.payment_method_id.id,
             "payment_type": "outbound",
         })
+        partner = self.env["res.partner"].create({"name": "Pay Order Vendor", "supplier_rank": 1})
         order = self.env["account.payment.order"].create({
             "payment_mode_id": mode.id,
             "company_id": company.id,
+            "payment_line_ids": [Command.create({
+                "partner_id": partner.id,
+                "amount_currency": 250.0,
+                "currency_id": company.currency_id.id,
+                "communication": "INV-TEST-01",
+            })],
         })
         approver = self.env["res.users"].create({
             "name": "Payment Order Approver",
@@ -50,3 +57,5 @@ class TestPaymentOrderApproval(TransactionCase):
         order.request_validation()
         order.with_user(approver).validate_tier()
         self.assertEqual(order.validation_status, "validated")
+        order.draft2open()
+        self.assertEqual(order.state, "open")

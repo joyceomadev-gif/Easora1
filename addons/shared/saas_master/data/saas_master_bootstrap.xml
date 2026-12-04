@@ -65,44 +65,82 @@
 
         <!-- Default SaaS Plans with bundled business modules -->
         <record id="saas_plan_poultry" model="saas.plan">
-            <field name="name">Commerce &amp; Supply Chain</field>
+            <field name="name">Finance Pro &amp; Supply Chain</field>
             <field name="code">PLAN-COMMERCE</field>
             <field name="price">49.00</field>
             <field name="recurrence">monthly</field>
             <field name="included_users">5</field>
             <field name="max_users">25</field>
+            <field name="memory_limit">1024m</field>
+            <field name="cpu_limit">1.0</field>
             <field name="trial_days">14</field>
-            <field name="template_db">odoo_template_retail</field>
+            <field name="template_db">odoo_template_finance</field>
             <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_stock'), ref('saas_mod_purchase'), ref('saas_mod_sale_management'), ref('saas_mod_account')])]"/>
             <field name="module_names">zgil_theme,stock,purchase,sale_management,account</field>
             <field name="active" eval="True"/>
         </record>
 
         <record id="saas_plan_hr" model="saas.plan">
-            <field name="name">Services &amp; Operations</field>
+            <field name="name">Service Tier &amp; Operations</field>
             <field name="code">PLAN-SERVICES</field>
             <field name="price">39.00</field>
             <field name="recurrence">monthly</field>
             <field name="included_users">5</field>
             <field name="max_users">20</field>
+            <field name="memory_limit">1024m</field>
+            <field name="cpu_limit">1.0</field>
             <field name="trial_days">14</field>
-            <field name="template_db">odoo_template_retail</field>
+            <field name="template_db">odoo_template_service</field>
             <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_project'), ref('saas_mod_hr'), ref('saas_mod_account')])]"/>
             <field name="module_names">zgil_theme,project,hr,account</field>
             <field name="active" eval="True"/>
         </record>
 
         <record id="saas_plan_standard" model="saas.plan">
-            <field name="name">Retail &amp; POS</field>
+            <field name="name">Retail Core (1-2 Tills)</field>
             <field name="code">PLAN-RETAIL</field>
             <field name="price">29.00</field>
             <field name="recurrence">monthly</field>
             <field name="included_users">3</field>
             <field name="max_users">10</field>
+            <field name="memory_limit">512m</field>
+            <field name="cpu_limit">0.5</field>
             <field name="trial_days">14</field>
             <field name="template_db">odoo_template_retail</field>
             <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_point_of_sale'), ref('saas_mod_stock'), ref('saas_mod_account')])]"/>
-            <field name="module_names">zgil_theme,point_of_sale,stock,account</field>
+            <field name="module_names">zgil_theme,point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,base_tier_validation,account_move_tier_validation,purchase_tier_validation,sale_tier_validation,au_restrict_negative_stock,zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="saas_plan_retail_plus" model="saas.plan">
+            <field name="name">Retail Core (3+ Tills)</field>
+            <field name="code">PLAN-RETAIL-PLUS</field>
+            <field name="price">45.00</field>
+            <field name="recurrence">monthly</field>
+            <field name="included_users">5</field>
+            <field name="max_users">20</field>
+            <field name="memory_limit">768m</field>
+            <field name="cpu_limit">1.0</field>
+            <field name="trial_days">14</field>
+            <field name="template_db">odoo_template_retail</field>
+            <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_point_of_sale'), ref('saas_mod_stock'), ref('saas_mod_account')])]"/>
+            <field name="module_names">zgil_theme,point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,base_tier_validation,account_move_tier_validation,purchase_tier_validation,sale_tier_validation,au_restrict_negative_stock,zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="saas_plan_finance_pro" model="saas.plan">
+            <field name="name">Finance Pro (1 GiB / 1.0 CPU)</field>
+            <field name="code">PLAN-FINANCE</field>
+            <field name="price">79.00</field>
+            <field name="recurrence">monthly</field>
+            <field name="included_users">10</field>
+            <field name="max_users">40</field>
+            <field name="memory_limit">1024m</field>
+            <field name="cpu_limit">1.0</field>
+            <field name="trial_days">14</field>
+            <field name="template_db">odoo_template_finance</field>
+            <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_point_of_sale'), ref('saas_mod_stock'), ref('saas_mod_account')])]"/>
+            <field name="module_names">zgil_theme,point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,base_tier_validation,account_move_tier_validation,purchase_tier_validation,sale_tier_validation,au_restrict_negative_stock,zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext,om_account_asset,om_account_budget,zgil_budget,zgil_payment_order_approval,account_payment_order,account_payment_mode,account_payment_partner,om_account_followup,customer_statement,om_account_cash_forecast,om_account_check_printing,om_currency_rate_update,om_currency_revaluation,om_fiscal_year,om_recurring_payments,mis_builder,bi_sql_editor,report_xlsx</field>
             <field name="active" eval="True"/>
         </record>
     </data>

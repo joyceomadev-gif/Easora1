@@ -165,3 +165,28 @@ class TestZgilSalesExt(TransactionCase):
         self.assertTrue(so.zgil_credit_override)
         so.action_confirm()
         self.assertEqual(so.state, "sale")
+
+    def test_04_crm21_discount_tier_threshold(self):
+        """CRM-21: Activating the shipped discount tier gates quotes with zgil_max_discount > 10%."""
+        tier_def = self.env.ref("zgil_sales_ext.tier_def_sale_order_discount_crm21")
+        tier_def.write({"active": True, "company_id": self.env.company.id})
+        partner = self.env["res.partner"].create({"name": "CRM21 Customer", "credit_limit": 0.0})
+
+        so_low = self.env["sale.order"].create({
+            "partner_id": partner.id,
+            "order_line": [Command.create({
+                "product_id": self.product.id, "product_uom_qty": 1.0, "price_unit": 100.0, "discount": 5.0,
+            })],
+        })
+        self.assertFalse(so_low.need_validation)
+
+        so_high = self.env["sale.order"].create({
+            "partner_id": partner.id,
+            "order_line": [Command.create({
+                "product_id": self.product.id, "product_uom_qty": 1.0, "price_unit": 100.0, "discount": 15.0,
+            })],
+        })
+        self.assertTrue(so_high.need_validation)
+        so_high.request_validation()
+        so_high.with_user(self.sales_manager).validate_tier()
+        self.assertEqual(so_high.validation_status, "validated")
