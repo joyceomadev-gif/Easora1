@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class StockQuant(models.Model):
@@ -69,6 +69,34 @@ class StockQuant(models.Model):
             "zgil_approved_qty",
             "zgil_approval_snapshot_set",
         ]
+
+    _PROTECTED_SNAPSHOT_FIELDS = (
+        "zgil_approved_diff_value",
+        "zgil_approved_qty",
+        "zgil_approval_snapshot_set",
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            vals_list = [
+                {k: v for k, v in vals.items() if k not in self._PROTECTED_SNAPSHOT_FIELDS}
+                for vals in vals_list
+            ]
+            clean_ctx = {
+                k: v
+                for k, v in self.env.context.items()
+                if k not in tuple(f"default_{f}" for f in self._PROTECTED_SNAPSHOT_FIELDS)
+            }
+            return super(StockQuant, self.with_context(clean_ctx)).create(vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and any(f in vals for f in self._PROTECTED_SNAPSHOT_FIELDS):
+            vals = {k: v for k, v in vals.items() if k not in self._PROTECTED_SNAPSHOT_FIELDS}
+            if not vals:
+                return True
+        return super().write(vals)
 
     def validate_tier(self):
         res = super().validate_tier()

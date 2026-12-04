@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "ZGIL Unified Approval Engine",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Approvals",
     "summary": "Unified multi-tier approval hooks, SoD groups, and Authorization History",
     "license": "LGPL-3",
