@@ -163,11 +163,11 @@
 
 ### Sprint 7: AP/AR & Procurement Depth (Finance Pro)
 - **Depends:** `account_payment_order`, `account_payment_mode`, `account_payment_partner`, `customer_statement`, `om_account_asset`, `om_account_cash_forecast`, `om_account_check_printing`, `om_account_followup`
-- [x] **Payments & Statements (`AP-09..11`, `AR-09`, `AP-16`):** `account_payment_order` + `customer_statement` integrated and verified.
+- [x] **Payments & Statements (`AP-09..11`, `AR-09`, `AP-16`):** `account_payment_order` integrated with `zgil_payment_order_approval` (tier approval verified); `customer_statement` installed in Finance Pro.
 - [x] **`zgil_finance_ext` R2:** 3-way tolerance % (`AP-04`), PO link on supplier advances (`AP-12`), Nigerian WHT certificates (`TAX-04`).
-- [x] **`zgil_purchase_ext` R2:** Confirmed PO revision lock + re-approval (`PRC-09`), mandatory cancel reason (`PRC-10`), supplier scorecard (`PRC-07`), outstanding PO view (`PRC-12`), scheduled deliveries (`PRC-15`).
-- [x] **`zgil_sales_ext` R2:** Credit-override approval (`AR-05`), quote discount tiers (`CRM-21`).
-- [x] **Verification:** `zgil_finance_ext` (`7 tests`), `zgil_purchase_ext` (`4 tests`), `zgil_sales_ext` (`6 tests`) — `0 failed, 0 error(s)` on Odoo 19.0.
+- [x] **`zgil_purchase_ext` R2:** Confirmed PO revision lock + re-approval (`PRC-09`), mandatory cancel reason (`PRC-10`), supplier scorecard (`PRC-07`), outstanding PO view (`PRC-12`), delivery schedule / split note (`PRC-15`).
+- [x] **`zgil_sales_ext` R2:** Credit-override approval (`AR-05`), quote discount tiers (`CRM-21`, active by default).
+- [x] **Verification:** `zgil_finance_ext` (`5 tests`), `zgil_payment_order_approval` (`3 tests`), `zgil_purchase_ext` (`5 tests`), `zgil_sales_ext` (`5 tests`) plus `/review` probes — `0 failed, 0 error(s)` on Odoo 19.0.
 
 ### Sprint 8: POS Depth, Stock Discrepancy & Reporting
 - [ ] **`zgil_pos_ext` R2:** Role-based discount caps (`POS-18`), supervisor approval above variance threshold (`POS-34`), expired-lot block (`POS-42`), online negative-stock block (`POS-40`), offline sync failure monitor (`POS-69`), override log (`POS-71`).

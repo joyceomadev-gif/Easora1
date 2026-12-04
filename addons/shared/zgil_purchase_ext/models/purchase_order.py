@@ -59,6 +59,10 @@ class PurchaseOrder(models.Model):
                 )
         return super().button_cancel()
 
+    def _create_picking(self):
+        # Purchase officers may confirm POs without direct warehouse operator access (INV-05).
+        return super(PurchaseOrder, self.sudo())._create_picking()
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = "purchase.order.line"

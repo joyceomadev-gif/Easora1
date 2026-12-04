@@ -163,13 +163,17 @@ class TestZgilSalesExt(TransactionCase):
         req.action_approve()
         self.assertEqual(req.state, "approved")
         self.assertTrue(so.zgil_credit_override)
+        # CRM-21 discount tier (> 10%) is active by default, so validate it before confirming
+        so.request_validation()
+        so.with_user(self.sales_manager).validate_tier()
+        so.invalidate_recordset(["need_validation"])
         so.action_confirm()
         self.assertEqual(so.state, "sale")
 
     def test_04_crm21_discount_tier_threshold(self):
-        """CRM-21: Activating the shipped discount tier gates quotes with zgil_max_discount > 10%."""
+        """CRM-21: Shipped discount tier is active by default and gates quotes with zgil_max_discount > 10%."""
         tier_def = self.env.ref("zgil_sales_ext.tier_def_sale_order_discount_crm21")
-        tier_def.write({"active": True, "company_id": self.env.company.id})
+        self.assertTrue(tier_def.active)
         partner = self.env["res.partner"].create({"name": "CRM21 Customer", "credit_limit": 0.0})
 
         so_low = self.env["sale.order"].create({

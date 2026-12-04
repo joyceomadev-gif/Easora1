@@ -51,7 +51,7 @@ class PurchaseRequest(models.Model):
         return True
 
     def button_approved(self):
-        BudgetLine = self.env["crossovered.budget.lines"]
+        BudgetLine = self.env["crossovered.budget.lines"].sudo()
         for req in self:
             if req.state not in self._state_from:
                 continue
@@ -120,7 +120,7 @@ class PurchaseOrder(models.Model):
         return True
 
     def button_confirm(self):
-        BudgetLine = self.env["crossovered.budget.lines"]
+        BudgetLine = self.env["crossovered.budget.lines"].sudo()
         for order in self:
             if order.state not in ("draft", "sent"):
                 continue

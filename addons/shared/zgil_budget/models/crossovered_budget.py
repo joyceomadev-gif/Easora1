@@ -247,7 +247,7 @@ class CrossoveredBudgetLines(models.Model):
         dates = [item["date"] for item in items if item.get("date")]
         if not dates:
             return
-        budget_lines = self.search([
+        budget_lines = self.sudo().search([
             ("company_id", "=", company.id),
             ("crossovered_budget_state", "in", ("confirm", "validate")),
             ("date_from", "<=", max(dates)),
