@@ -61,6 +61,34 @@ class TestReviewSnapshotFlagReset(TransactionCase):
             "zgil_approval.inventory_adjustment_threshold", "0.0"
         )
 
+    def test_02_requester_cannot_rewrite_approved_values_to_match_inflation(self):
+        quant = self.env["stock.quant"].create({
+            "product_id": self.product.id,
+            "location_id": self.warehouse.lot_stock_id.id,
+            "inventory_quantity": 1.0,
+        })
+        quant.with_user(self.requester).request_validation()
+        quant.with_user(self.approver).validate_tier()
+
+        # Requester rewrites the snapshot to match the inflated quantity.
+        quant.with_user(self.requester).write({
+            "inventory_quantity": 1000.0,
+            "zgil_approved_qty": 1000.0,
+            "zgil_approved_diff_value": 100000.0,
+        })
+        with self.assertRaises(
+            ValidationError,
+            msg="INV-33 bypass: the requester rewrote zgil_approved_qty/"
+                "zgil_approved_diff_value to match an inflated adjustment",
+        ):
+            quant.with_user(self.requester).action_apply_inventory()
+        self.assertEqual(
+            quant.quantity,
+            0.0,
+            "INV-33 bypass: applied %s units after rewriting the approved values"
+            % quant.quantity,
+        )
+
     def test_01_requester_cannot_clear_snapshot_flag_to_skip_recheck(self):
         quant = self.env["stock.quant"].create({
             "product_id": self.product.id,

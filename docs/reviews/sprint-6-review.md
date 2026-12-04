@@ -678,3 +678,95 @@ only the approver group can touch them.
    `test_review_adjustment_after_approval` (inflate after approval) must keep passing.
 2. Re-run the combined install — expect 47/47 — then the E2E script, the 512 MiB probe and
    the uninstall probe, and state the result for each.
+## 14. Round 6 re-review — fifth fix pass (2026-12-04)
+
+### 14.1 Verdict: **ACCEPT** (0 blockers / 0 majors / 0 minors / 0 nits open)
+
+RR-B7 is fixed properly. The snapshot fields are no longer client-writable, the legacy
+backfill moved into a migration, and the enforcement no longer depends on state a
+requester can change. The suite is green including both new probes, and the E2E retail
+cycle — carried as "not verified" since round 1 — passes end to end.
+
+Scope of this acceptance: Sprints 1–6, server-side behaviour, on `odoo-tenant:19.0`. POS
+UI rendering and the resource probes listed in 14.5 remain unverified and are not covered
+by this sign-off (see 14.6).
+
+### 14.2 What I re-ran
+
+`git log`: `5fd9028 fix(zgil_approval): strip client writes to snapshot fields and
+backfill legacy quants (RR-B7)` — diff against my review commit touches exactly
+`stock_quant.py`, `migrations/19.0.1.0.1/post-migrate.py` and the manifest version.
+
+Fresh `review-pg` + `review-net`, DB `review_r6`, addons mounted read-only:
+
+```
+./scratch/review_run.sh review_r6 -i <8 zgil modules> --test-tags /zgil_…,/review
+→ 48 post-tests in 83.06s, 0 failed, 0 error(s) of 48 tests
+```
+
+| Probe | Expected | Observed |
+|---|---|---|
+| `test_review_snapshot_flag_reset.test_01` (clear the flag after approval) | re-approval required | **PASS** |
+| `test_review_snapshot_flag_reset.test_02` (new: rewrite approved values to match an inflated qty) | re-approval required | **PASS** |
+| `test_review_context_default_flag` ×3 | flag refused | **PASS** |
+| `test_review_create_flag_bypass` ×4 | non-approver refused, approver allowed | **PASS** |
+| `test_review_unlinked_payment_hold` | post refused | **PASS** |
+| `test_review_adjustment_after_approval` (INV-33 original) | inflation rejected | **PASS** |
+
+Independent checks:
+
+* Migration: forced `zgil_approval` back to `latest_version=19.0.1.0.0`, ran `-u` →
+  `module zgil_approval: Running upgrade [19.0.1.0.1>] post-migrate` (exit 0).
+* E2E: `scripts/test_r1_retail_cycle.py` on `review_r6` →
+  `R1_E2E_ALL_PASSED: PRC-01/02/03, AP-02/10, POS-02/33/47, INT-07 (0.00 variance),
+  INV-05, PRL-05, DR-06`.
+
+### 14.3 Why RR-B7 is closed (not just silenced)
+
+`stock.quant.create`/`write` now strip `zgil_approved_diff_value`, `zgil_approved_qty` and
+`zgil_approval_snapshot_set` from any non-sudo call, and strip the matching `default_*`
+context keys, so neither the flag nor the approved values can be moved by the requester.
+The legitimate write path (`validate_tier`) uses `sudo()` and is unaffected. Both attack
+shapes I probed now fail: clearing the flag, and rewriting the approved values to match an
+inflated quantity. Legacy validated quants are backfilled at upgrade instead of being
+exempted at runtime, which removes the "snapshot false means skip" hole rather than
+relocating it.
+
+One design note, not a finding: a non-sudo write touching only those fields is silently
+ignored (returns `True`) instead of raising. That is acceptable for system-maintained
+fields and matches how the fields are surfaced (readonly in the UI); raising would also be
+fine. No action required for acceptance.
+
+### 14.4 Findings history
+
+| Round | Verdict | Blockers | Majors | Minors | Nits |
+|---|---|---|---|---|---|
+| 1 | REJECT | 4 | 8 | 4 | 2 |
+| 2 | REJECT | 2 | 5 | 2 | 2 |
+| 3 | REJECT | 3 | 2 | 3 | 1 |
+| 4 | REJECT | 1 | 0 | 1 | 1 |
+| 5 | REJECT | 1 | 0 | 0 | 0 |
+| 6 | **ACCEPT** | 0 | 0 | 0 | 0 |
+
+All blockers and majors raised in rounds 1–5 are closed with behavioural proof in
+§9–§14. RR-B6 (context-default injection) and RR-B7 (writable approval snapshot) were the
+last two, both closed with probes that fail on the previous commit and pass on `5fd9028`.
+
+### 14.5 Still unverified
+
+* POS UI behaviour: no headless Puppeteer run at any point; every POS claim in this review
+  is server-side (session, order, audit-log and cashier-access models only).
+* The 512 MiB memory probe and the uninstall/orphan-module probe from the developer's
+  checklists were never executed by me.
+* Requirements register (`ZGIL_ERP_Practical_Requirements_Register.xlsx`) is still absent,
+  so requirement IDs (AR-04, BUD-14, INV-05, AP-02, INV-33…) remain the review's
+  reconstruction from the developer briefs rather than quotes from the register.
+
+### 14.6 Conditions on this sign-off
+
+1. The ACCEPT covers the code at `5fd9028` and the behaviour exercised by the 48 tests, the
+   E2E script and the two standalone probes. Any later change to `zgil_*` re-opens review.
+2. POS UI and the resource probes above are excluded; they must be verified before a
+   customer-facing release, not before Sprint 7 work starts.
+3. Sprint 7 was never in review scope (it was "In Progress" throughout) and has no verdict
+   from this review.
