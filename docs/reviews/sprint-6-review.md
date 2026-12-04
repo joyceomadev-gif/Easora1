@@ -373,3 +373,104 @@ never sends the internal context flag, so it never exercises the bypass.
 5. RR-M5: enforce the hold through a structural link and test a payment with a different memo.
 6. Re-run the combined install (expect 37/37), the E2E script, the 512 MiB probe and the
    uninstall probe; commit the modules so the diff is reviewable.
+---
+
+## 11. Round 3 re-review — second fix pass (2026-12-04)
+
+### 11.1 Verdict: **REJECT** (3 blockers / 2 majors / 3 minors / 1 nit)
+
+This pass genuinely fixes round 2: the context-key escape hatches are gone, the POS
+audit PIN now covers every override type and is scoped to POS managers, the duplicated
+`pos.order` ACL row is removed, and the virtual→virtual move branch closes RR-n1.
+
+But the same two defects are still reachable one door over — the guards were moved from
+a context key into `write()` while `create()` accepts the flag unrestricted — and the
+cashier lockout was "fixed" by exempting every POS user from warehouse isolation
+entirely, which re-opens INV-05 for the largest user population.
+
+### 11.2 What I re-ran
+
+Fresh `review-net` + `review-pg`, fresh DB `review_r3`, `odoo-tenant:19.0`, addons
+mounted read-only:
+
+```
+./scratch/review_run.sh review_r3 -i <8 zgil modules> --test-tags /zgil_…,/review
+→ 40 post-tests in 45.05s, 2 failed, 0 error(s) of 40 tests
+```
+
+The round-2 context-flag probes now pass. The 2 failures are the new `create()` probes.
+Plus a fixture-based shell probe (`scratch/probe_pos_cashier_r3.py`) that builds real
+stock in a second warehouse through a validated receipt.
+
+| Probe | Expected | Observed |
+|---|---|---|
+| `zgil_sales_ext.tests.test_review_create_flag_bypass` | flag refused/ignored | **FAIL** — `AssertionError: True is not false : AR-04 residual bypass: salesperson pre-set zgil_credit_override in create()` |
+| `zgil_budget.tests.test_review_create_flag_bypass` | flag refused/ignored | **FAIL** — `AssertionError: True is not false : BUD-14 residual bypass: requester pre-set zgil_budget_overrun_approved in create()` |
+| POS cashier cross-warehouse read | other warehouse invisible | **FAIL** — cashier with `allowed_warehouse_ids=[]` sees `warehouses 2/2`, wh2 `quants 1`, wh2 `picking 1`, wh2 `move lines 1`, `qty(wh2)=5.0` |
+
+### 11.3 Findings
+
+**BLOCKERS (open)**
+
+| ID | Requirement | Finding | Evidence |
+|---|---|---|---|
+| RR-B3 | AR-04 / POS-47 | The context bypass is closed, but the guard is only in `write()`. A salesperson creating an order with `zgil_credit_override: True` lands the flag (`readonly`/`default` do not filter supplied values in `create()`), after which `action_confirm()` skips the credit-limit check. Fix: override `create()` with the same check, or make the field non-writable for non-managers at the ORM level (`groups=` on the field). | `zgil_sales_ext/models/sale_order.py:45-49`; `test_01_create_cannot_pre_set_credit_override` |
+| RR-B4 | BUD-14 | Same hole for `zgil_budget_overrun_approved` on `purchase.request` (and `purchase.order`): the requester sets it in `create()`. | `zgil_budget/models/purchase_budget_control.py:23-27,75-79`; `test_01_create_cannot_pre_set_overrun_flag` |
+| RR-B5 | INV-05 | The cashier lockout was fixed by exempting `point_of_sale.group_pos_user` from warehouse isolation with a `[(1,'=',1)]` domain on **warehouse, picking type, picking, quant, stock move and move line**. Any POS user therefore reads every warehouse's stock and documents — INV-05's isolation is void for that role, and POS users are the biggest population. Fix: scope cashier access to the warehouses of their POS config(s) (or to `user.allowed_warehouse_ids` with a per-config default), not to everything. | `zgil_stock_ext/security/zgil_stock_security.xml:110-152`; probe output in 11.2 |
+
+**MAJORS**
+
+| ID | Finding | Evidence |
+|---|---|---|
+| RR-M6 | The INV-05 seeding lives in `post_init_hook`, which Odoo runs **only at install**, never on `-u`/upgrade. An existing deployment that upgrades therefore never gets `allowed_warehouse_ids` seeded and every pre-existing stock user stays locked out — the exact failure RR-M1 was meant to prevent. Needs a `migrations/19.0.x.y/post-migrate.py` script. Also seeds only `stock.group_stock_user`, not `stock.group_stock_manager`. | `zgil_stock_ext/__init__.py:4-19`, `__manifest__.py:25` |
+| RR-M7 | Payment-hold enforcement at post now depends on `reconciled_bill_ids`/`invoice_ids` or a `zgil_purchase_id` link. A manually created `account.payment` with neither posts freely (cash leaves); only a later `reconcile()` is blocked. The new developer test covers the linked-PO path only, so the unlinked path is untested. | `zgil_finance_ext/models/account_payment.py:76-92`; `test_zgil_finance_ext.py:430-443` |
+
+**MINORS**
+
+| ID | Finding |
+|---|---|
+| RR-m4 | `log_pos_exception()` browses the caller-supplied `session_id` with elevated rights and copies that session's `company_id` into the audit row, so a cashier can file audit entries against another company's session (cross-company audit pollution and mis-attribution). Validate session ownership/company before use. `zgil_pos_audit_log.py:80-84` |
+| RR-m1 (open, round 2) | `action_create_revision()` still unlinks `review_ids`, destroying approval evidence for the superseded revision. `zgil_purchase_ext/models/purchase_order.py:20-23` |
+| RR-m2 (open, round 2) | `zgil_approved_qty` / `zgil_approved_diff_value` still default to `0.0`, so adjustments approved before the upgrade are rejected as "changed after approval". `zgil_approval/models/stock_quant.py:56-80` |
+
+**NITS**
+
+| ID | Finding |
+|---|---|
+| RR-n2 (open, round 1) | Still nothing committed: every `zgil_*` module is untracked and the second fix pass exists only in the working tree, so this cannot be reviewed as a diff. |
+
+**Test blind spot:** `test_zgil_stock_ext.test_01_strict_warehouse_access_matrix` only
+exercises a `stock.group_stock_user` with no warehouses; no test covers a
+`group_pos_user`-only account, which is exactly where RR-B5 hides.
+
+### 11.4 Fixed since round 2 (test-backed)
+
+| Round-2 ID | Status | Proof |
+|---|---|---|
+| RR-B1 context-key credit override | **Fixed** | `test_review_context_flag_bypass` (sales) passes |
+| RR-B2 context-key overrun flag | **Fixed** | `test_review_context_flag_bypass` (budget) passes |
+| RR-M2 audit override without PIN | **Fixed** | every non-manager action type now requires a PIN |
+| RR-M3 PIN scope | **Fixed** | lookup restricted to session advanced employees, else company POS managers |
+| RR-M4 duplicate `pos.order` ACL | **Fixed** | row removed from `ir.model.access.csv` |
+| RR-n1 virtual→virtual move visibility | **Fixed** | fourth domain branch added |
+| RR-M1 cashier visibility (original) | **Partly** — cashiers can see stock again, but see everything (RR-B5) | probe output |
+
+### 11.5 Not verified this round
+
+* POS UI behaviour (no headless Puppeteer run); all evidence is server-side.
+* `scripts/test_r1_retail_cycle.py`, the 512 MiB probe, the uninstall/orphan probe.
+* Whether `-u` on an existing tenant reproduces the RR-M6 lockout (read from Odoo's
+  hook semantics, not executed).
+
+### 11.6 Re-review checklist (round 4)
+
+1. RR-B3/RR-B4: cover `create()` (or restrict the field by group). The two
+   `test_review_create_flag_bypass` probes must pass **unmodified**.
+2. RR-B5: scope POS-user warehouse access to their POS config's warehouse; a cashier
+   must not read another warehouse's picking, move lines or quants.
+3. RR-M6: add a post-migrate script and show an upgraded DB where a pre-existing stock
+   user still sees their warehouse.
+4. RR-M7: block `action_post()` for an unlinked manual payment to a partner with held bills.
+5. RR-m4: validate `session_id` company/ownership before writing the audit row.
+6. Commit the modules; re-run the combined install (expect 42/42), then the E2E script,
+   the 512 MiB probe and the uninstall probe.
