@@ -464,8 +464,10 @@ exercises a `stock.group_stock_user` with no warehouses; no test covers a
 
 ### 11.6 Re-review checklist (round 4)
 
-1. RR-B3/RR-B4: cover `create()` (or restrict the field by group). The two
-   `test_review_create_flag_bypass` probes must pass **unmodified**.
+1. RR-B3/RR-B4: cover `create()` (or restrict the field by group). The two negative
+   `test_01_create_cannot_pre_set_*` probes must pass **unmodified**, and the two
+   positive `test_02_approver_may_pre_set_*` probes (approver-group creator is allowed
+   — intentional, see §11.7) must still pass.
 2. RR-B5: scope POS-user warehouse access to their POS config's warehouse; a cashier
    must not read another warehouse's picking, move lines or quants.
 3. RR-M6: add a post-migrate script and show an upgraded DB where a pre-existing stock
@@ -474,3 +476,24 @@ exercises a `stock.group_stock_user` with no warehouses; no test covers a
 5. RR-m4: validate `session_id` company/ownership before writing the audit row.
 6. Commit the modules; re-run the combined install (expect 42/42), then the E2E script,
    the 512 MiB probe and the uninstall probe.
+### 11.7 Clarification of RR-B3 / RR-B4 (recorded 2026-12-04)
+
+Product owner clarification: setting the approval flag at **creation** is intended when the
+creator belongs to the approver group. That is now encoded as an explicit positive
+requirement, so the review does not accept a fix that simply blocks the field:
+
+| Test | Expectation | Result on current code |
+|---|---|---|
+| `TestReviewCreateFlagBypass.test_02_approver_may_pre_set_credit_override` | a `sales_team.group_sale_manager` creator may set `zgil_credit_override` in `create()` | **PASS** |
+| `TestReviewCreateFlagBypass.test_02_approver_may_pre_set_overrun_flag` | a `zgil_approval.group_approval_manager` creator may set `zgil_budget_overrun_approved` in `create()` | **PASS** |
+| `...test_01_create_cannot_pre_set_credit_override` | a plain salesperson may not | **FAIL** (flag lands) |
+| `...test_01_create_cannot_pre_set_overrun_flag` | a plain requester may not | **FAIL** (flag lands) |
+
+Re-run: `42 post-tests in 42.25s, 2 failed, 0 error(s) of 42 tests` — the only failures are
+the two non-approver probes.
+
+Consequence for RR-B3 / RR-B4: the finding is scoped to creators **outside** the approver
+group (`_can_override_zgil_credit()` / `_can_approve_budget_overrun()` returning False).
+The required behaviour is therefore: `create()` applies the same group check as `write()`
+and lets approver-group creators through unchanged. The two `test_02` tests must keep
+passing after that change — blanket rejection of the field is not an acceptable fix.

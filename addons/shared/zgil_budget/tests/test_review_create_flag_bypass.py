@@ -28,6 +28,35 @@ class TestReviewCreateFlagBypass(TransactionCase):
             ],
         })
 
+    def test_02_approver_may_pre_set_overrun_flag(self):
+        """Intentional: a creator who is in the approver group may set the flag."""
+        approver_group = self.env.ref(
+            "zgil_approval.group_approval_manager", raise_if_not_found=False
+        )
+        if not approver_group:
+            self.skipTest("zgil_approval not installed")
+        approver = self.env["res.users"].create({
+            "name": "Create Bypass Budget Approver",
+            "login": "review_create_budget_approver",
+            "email": "review_create_budget_approver@zgil.test",
+            "group_ids": [
+                (5, 0, 0),
+                (4, self.env.ref("base.group_user").id),
+                (4, self.env.ref("purchase_request.group_purchase_request_user").id),
+                (4, approver_group.id),
+            ],
+        })
+        req = self.env["purchase.request"].with_user(approver).create({
+            "requested_by": approver.id,
+            "picking_type_id": self.picking_type.id,
+            "zgil_budget_overrun_approved": True,
+        })
+        self.assertTrue(
+            req.sudo().zgil_budget_overrun_approved,
+            "An approver creating a request with the overrun flag must be allowed "
+            "to set it (intentional behaviour).",
+        )
+
     def test_01_create_cannot_pre_set_overrun_flag(self):
         try:
             req = self.env["purchase.request"].with_user(self.requester).create({
