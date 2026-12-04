@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_customer_statement" model="ir.ui.view">
+        <field name="name">res.partner.form.customer.statement</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_cs_overdue_items" type="object" class="oe_stat_button" icon="fa-clock-o"
+                        groups="customer_statement.group_cs_user" invisible="not cs_overdue_count">
+                    <field name="cs_currency_id" invisible="True"/>
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="cs_overdue_amount" widget="monetary"/></span>
+                        <span class="o_stat_text"><field name="cs_overdue_count" nolabel="1"/> overdue invoice(s)</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Statement" name="customer_statement" groups="customer_statement.group_cs_user">
+                    <div class="mb-3">
+                        <button name="action_cs_statement" type="object" string="Statement" class="btn-primary"/>
+                    </div>
+                    <h5>Receivables aging (as of today)</h5>
+                    <table class="table table-sm" style="max-width: 760px; table-layout: fixed;">
+                        <thead>
+                            <tr>
+                                <th class="text-end" style="width: 16%;">Current</th>
+                                <th class="text-end" style="width: 16%;">1-30</th>
+                                <th class="text-end" style="width: 16%;">31-60</th>
+                                <th class="text-end" style="width: 16%;">61-90</th>
+                                <th class="text-end" style="width: 16%;">90+</th>
+                                <th class="text-end" style="width: 16%;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-end"><field name="cs_aging_current" nolabel="1"/></td>
+                                <td class="text-end"><field name="cs_aging_1_30" nolabel="1"/></td>
+                                <td class="text-end"><field name="cs_aging_31_60" nolabel="1"/></td>
+                                <td class="text-end"><field name="cs_aging_61_90" nolabel="1"/></td>
+                                <td class="text-end"><field name="cs_aging_90_plus" nolabel="1"/></td>
+                                <td class="text-end"><field name="cs_aging_total" nolabel="1"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

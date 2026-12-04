@@ -737,6 +737,7 @@ def restore_database(target_db: str, dump_path: str, target_user: str = "odoo"):
         "-U", settings.DB_SUPERUSER,
         "-d", target_db,
         "--no-owner",
+        "--no-acl",
         dump_path,
     ]
     env = {
@@ -763,15 +764,47 @@ def restore_database(target_db: str, dump_path: str, target_user: str = "odoo"):
             cur.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC;")
             cur.execute(sql.SQL("GRANT USAGE, CREATE ON SCHEMA public TO {role};").format(role=sql.Identifier(target_user)))
 
+            cur.execute(sql.SQL("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO {role};").format(
+                role=sql.Identifier(target_user)
+            ))
+            cur.execute(sql.SQL("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO {role};").format(
+                role=sql.Identifier(target_user)
+            ))
+            cur.execute(sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO {role};").format(
+                role=sql.Identifier(target_user)
+            ))
+            cur.execute(sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO {role};").format(
+                role=sql.Identifier(target_user)
+            ))
+
             cur.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public';")
             for (table,) in cur.fetchall():
-                cur.execute(f'ALTER TABLE "{table}" OWNER TO "{target_user}";')
+                cur.execute(sql.SQL("ALTER TABLE {tbl} OWNER TO {role};").format(
+                    tbl=sql.Identifier(table), role=sql.Identifier(target_user)
+                ))
             cur.execute("SELECT sequence_name FROM information_schema.sequences WHERE sequence_schema = 'public';")
             for (seq,) in cur.fetchall():
-                cur.execute(f'ALTER SEQUENCE "{seq}" OWNER TO "{target_user}";')
+                cur.execute(sql.SQL("ALTER SEQUENCE {seq} OWNER TO {role};").format(
+                    seq=sql.Identifier(seq), role=sql.Identifier(target_user)
+                ))
             cur.execute("SELECT table_name FROM information_schema.views WHERE table_schema = 'public';")
             for (view,) in cur.fetchall():
-                cur.execute(f'ALTER VIEW "{view}" OWNER TO "{target_user}";')
+                cur.execute(sql.SQL("ALTER VIEW {vw} OWNER TO {role};").format(
+                    vw=sql.Identifier(view), role=sql.Identifier(target_user)
+                ))
+            cur.execute("SELECT matviewname FROM pg_matviews WHERE schemaname = 'public';")
+            for (mview,) in cur.fetchall():
+                cur.execute(sql.SQL("ALTER MATERIALIZED VIEW {mv} OWNER TO {role};").format(
+                    mv=sql.Identifier(mview), role=sql.Identifier(target_user)
+                ))
+            cur.execute("""
+                SELECT p.oid::regprocedure::text
+                FROM pg_proc p
+                JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname = 'public' AND p.prokind IN ('f', 'p');
+            """)
+            for (fn_sig,) in cur.fetchall():
+                cur.execute(f"ALTER FUNCTION {fn_sig} OWNER TO " + sql.Identifier(target_user).as_string(conn) + ";")
 
             # Re-apply triggers in postgres-owned saas_security schema
             cur.execute("""

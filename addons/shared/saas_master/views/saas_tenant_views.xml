@@ -64,7 +64,7 @@
                         </group>
                         <group string="Instance Identity &amp; Routing">
                             <field name="subdomain"/>
-                            <field name="tenant_id"/>
+                            <field name="tenant_id" readonly="id"/>
                             <field name="url" widget="url"/>
                         </group>
                     </group>

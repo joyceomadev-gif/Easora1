@@ -656,6 +656,26 @@ def set_tenant_expiry(tenant_id: str, req: TenantExpiryRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to update tenant expiry: {str(e)}")
 
+def _prune_old_backups(backup_dir: str, db_name: str, keep: int) -> int:
+    """Keeps the newest `keep` .dump and _filestore.tar.gz files for `db_name` and removes older ones."""
+    if keep <= 0 or not os.path.isdir(backup_dir):
+        return 0
+    removed = 0
+    for suffix in (".dump", "_filestore.tar.gz"):
+        prefix = f"{db_name}_"
+        matches = sorted(
+            [f for f in os.listdir(backup_dir) if f.startswith(prefix) and f.endswith(suffix)],
+            reverse=True,
+        )
+        for old_file in matches[keep:]:
+            try:
+                os.remove(os.path.join(backup_dir, old_file))
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
 @app.post("/tenants/{tenant_id}/backup", response_model=TenantActionResponse, dependencies=[Depends(verify_agent_auth)])
 def backup_tenant(tenant_id: str):
     db_name, _ = resolve_tenant_db_and_role(tenant_id)
@@ -673,11 +693,13 @@ def backup_tenant(tenant_id: str):
         backup_database(target_db=db_name, backup_path=db_file)
         # 2. Filestore archive (Fix H5)
         backup_filestore(tenant_id=tenant_id, db_name=db_name, tar_name=tar_name)
+        # 3. Retention pruning
+        pruned = _prune_old_backups(backup_dir, db_name, settings.BACKUP_RETENTION_COUNT)
         return TenantActionResponse(
             tenant_id=tenant_id,
             action="backup",
             status="done",
-            message=f"Full backup complete: DB ({db_file}) and Filestore ({tar_name})",
+            message=f"Full backup complete: DB ({db_file}) and Filestore ({tar_name}), pruned {pruned} old file(s)",
         )
     except Exception as e:
         if os.path.exists(db_file) and os.path.getsize(db_file) == 0:

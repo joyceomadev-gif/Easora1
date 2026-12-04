@@ -1,0 +1,483 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* customer_statement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-09 16:37+0000\n"
+"PO-Revision-Date: 2026-10-09 16:37+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "%s statement(s) queued for sending."
+msgstr "%s extracto(s) en cola para enviar."
+
+#. module: customer_statement
+#: model:ir.actions.report,print_report_name:customer_statement.action_report_customer_statement
+msgid "'Statement - %s' % (object.name or '')"
+msgstr "'Statement - %s' % (object.name or '')"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "1-30 days"
+msgstr "1-30 días"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "31-60 days"
+msgstr "31-60 días"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "61-90 days"
+msgstr "61-90 días"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "90+ days"
+msgstr "Más de 90 días"
+
+#. module: customer_statement
+#: model:mail.template,body_html:customer_statement.mail_template_customer_statement
+msgid ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"    <p>Dear <t t-out=\"object.name or 'customer'\">Customer</t>,</p>\n"
+"    <p>Please find attached your account statement. If you notice a difference, reply to this email and we will look into it.</p>\n"
+"    <p t-if=\"user.company_id.cs_payment_instructions\" t-out=\"user.company_id.cs_payment_instructions\"/>\n"
+"    <p>Kind regards,<br/><t t-out=\"user.company_id.name\"/></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"    <p>Estimado/a <t t-out=\"object.name or 'customer'\">Cliente</t>:</p>\n"
+"    <p>Adjuntamos su extracto de cuenta. Si observa alguna diferencia, responda a este correo y lo revisaremos.</p>\n"
+"    <p t-if=\"user.company_id.cs_payment_instructions\" t-out=\"user.company_id.cs_payment_instructions\"/>\n"
+"    <p>Saludos cordiales,<br/><t t-out=\"user.company_id.name\"/></p>\n"
+"</div>\n"
+"            "
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "<strong>Payment instructions: </strong>"
+msgstr "<strong>Instrucciones de pago: </strong>"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Aging summary"
+msgstr "Resumen de antigüedad"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Balance"
+msgstr "Saldo"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Closing balance"
+msgstr "Saldo final"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_res_company
+msgid "Companies"
+msgstr "Compañías"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__company_id
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Company"
+msgstr "Compañía"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Credit"
+msgstr "Haber"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Credit note"
+msgstr "Nota de crédito"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_currency_id
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_currency_id
+msgid "Cs Currency"
+msgstr "Moneda del extracto"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__currency_id
+msgid "Currency"
+msgstr "Moneda"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__not_due
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_aging_current
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_aging_current
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Current"
+msgstr "Actual"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__partner_id
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+#: model:mail.template,name:customer_statement.mail_template_customer_statement
+#: model:res.groups.privilege,name:customer_statement.res_groups_privilege_customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Customer Statement"
+msgstr "Extracto de cliente"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_customer_statement_demo_loader
+msgid "Customer Statement Demo Data Loader"
+msgstr "Cargador de datos de demostración del extracto de cliente"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_customer_statement_wizard
+msgid "Customer Statement Options"
+msgstr "Opciones del extracto de cliente"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_report_customer_statement_report_customer_statement
+msgid "Customer Statement Report"
+msgstr "Informe de extracto de cliente"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "Customer statement sent by email."
+msgstr "Extracto de cliente enviado por correo electrónico."
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__partner_ids
+msgid "Customers"
+msgstr "Clientes"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Date"
+msgstr "Fecha"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Debit"
+msgstr "Debe"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_demo_loader__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_report_customer_statement_report_customer_statement__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_res_company__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Document"
+msgstr "Documento"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Due date"
+msgstr "Fecha de vencimiento"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Entry"
+msgstr "Entrada"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__date_from
+msgid "From"
+msgstr "Desde"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__id
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_demo_loader__id
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__id
+#: model:ir.model.fields,field_description:customer_statement.field_report_customer_statement_report_customer_statement__id
+#: model:ir.model.fields,field_description:customer_statement.field_res_company__id
+#: model:ir.model.fields,field_description:customer_statement.field_res_config_settings__id
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__id
+msgid "ID"
+msgstr "ID"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Invoice"
+msgstr "Factura"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: customer_statement
+#: model:ir.model.fields,help:customer_statement.field_customer_statement_wizard__date_from
+msgid "Leave empty for the 12 months before the statement date."
+msgstr "Déjelo vacío para usar los 12 meses anteriores a la fecha del extracto."
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "No email address: %s."
+msgstr "Sin dirección de correo electrónico: %s."
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+msgid "No open receivables"
+msgstr "Sin cuentas por cobrar abiertas"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "None of the selected customers has an email address."
+msgstr "Ninguno de los clientes seleccionados tiene dirección de correo electrónico."
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "Only Statement Managers can email several statements at once."
+msgstr "Solo los gestores de extractos pueden enviar varios extractos por correo a la vez."
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Open in the document currency:"
+msgstr "Abierto en la moneda del documento:"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Opening balance"
+msgstr "Saldo inicial"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Over 90 days"
+msgstr "Más de 90 días"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__overdue
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Overdue"
+msgstr "De retraso"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_overdue_amount
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_overdue_amount
+msgid "Overdue Balance"
+msgstr "Saldo vencido"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_overdue_count
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_overdue_count
+msgid "Overdue Invoices"
+msgstr "Facturas vencidas"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Overdue Items"
+msgstr "Partidas vencidas"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Payment"
+msgstr "Pago"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Payment instructions"
+msgstr "Instrucciones de pago"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Period:"
+msgstr "Período:"
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+msgid "Posted customer invoices, credit notes and unreconciled payments show here, aged by due date."
+msgstr "Aquí se muestran las facturas de cliente publicadas, notas de crédito y pagos no conciliados, ordenados por antigüedad según la fecha de vencimiento."
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+msgid "Print"
+msgstr "Imprimir"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Printed at the bottom of every statement and used in the statement email."
+msgstr "Se imprime al pie de cada extracto y se usa en el correo del extracto."
+
+#. module: customer_statement
+#: model:ir.actions.act_window,name:customer_statement.action_customer_statement_aging
+#: model:ir.model,name:customer_statement.model_customer_statement_aging
+#: model:ir.ui.menu,name:customer_statement.menu_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_list
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_pivot
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Receivables Aging"
+msgstr "Antigüedad de cuentas por cobrar"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Receivables aging (as of today)"
+msgstr "Antigüedad de cuentas por cobrar (a hoy)"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+msgid "Send by Email"
+msgstr "Enviar por correo electrónico"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Statement"
+msgstr "Extracto"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__date_to
+msgid "Statement Date"
+msgstr "Fecha del extracto"
+
+#. module: customer_statement
+#: model:res.groups,name:customer_statement.group_cs_manager
+msgid "Statement Manager"
+msgstr "Gestor de extractos"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_company__cs_payment_instructions
+#: model:ir.model.fields,field_description:customer_statement.field_res_config_settings__cs_payment_instructions
+msgid "Statement Payment Instructions"
+msgstr "Instrucciones de pago del extracto"
+
+#. module: customer_statement
+#: model:res.groups,name:customer_statement.group_cs_user
+msgid "Statement User"
+msgstr "Usuario de extractos"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Statement date:"
+msgstr "Fecha del extracto:"
+
+#. module: customer_statement
+#: model:ir.actions.report,name:customer_statement.action_report_customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Statement of Account"
+msgstr "Estado de cuenta"
+
+#. module: customer_statement
+#: model:ir.actions.act_window,name:customer_statement.action_customer_statement_wizard
+msgid "Statement of Account (options)"
+msgstr "Estado de cuenta (opciones)"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Statements"
+msgstr "Extractos"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Tax ID:"
+msgstr "ID fiscal:"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__total
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_aging_total
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_aging_total
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_list
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Total"
+msgstr "Total"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Total open"
+msgstr "Total abierto"
+
+#. module: customer_statement
+#: model:mail.template,subject:customer_statement.mail_template_customer_statement
+msgid "Your account statement from {{ user.company_id.name }}"
+msgstr "Su estado de cuenta de {{ user.company_id.name }}"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "overdue invoice(s)"
+msgstr "factura(s) vencida(s)"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "to"
+msgstr "a"
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid ", a paid app by the same team. Overdue follow-up levels, customer statements, aging and promise to pay."
+msgstr ", una app de pago del mismo equipo. Niveles de seguimiento de vencidos, extractos de clientes, antigüedad de saldos y promesas de pago."
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Automatic Payment Reminders"
+msgstr "Automatic Payment Reminders"
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Go further with"
+msgstr "Vaya más allá con"

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_customer_statement" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.customer.statement</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="96"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Customer Statement" string="Customer Statement" name="customer_statement" groups="customer_statement.group_cs_manager">
+                    <block title="Statements" name="customer_statement_block">
+                        <setting string="Payment instructions" help="Printed at the bottom of every statement and used in the statement email.">
+                            <field name="cs_payment_instructions" nolabel="1"/>
+                        </setting>
+                        <div class="col-12 text-muted small mt-2 mb-3">Go further with <a href="https://apps.odoo.com/apps/modules/19.0/overdue_followup/" target="_blank" rel="noopener">Automatic Payment Reminders</a>, a paid app by the same team. Overdue follow-up levels, customer statements, aging and promise to pay.</div>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

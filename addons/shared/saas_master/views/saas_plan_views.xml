@@ -11,6 +11,8 @@
                 <field name="recurrence"/>
                 <field name="included_users"/>
                 <field name="max_users"/>
+                <field name="memory_limit"/>
+                <field name="cpu_limit"/>
                 <field name="trial_days"/>
                 <field name="active"/>
             </list>
@@ -38,6 +40,8 @@
                         <group string="Limits &amp; Provisioning">
                             <field name="included_users"/>
                             <field name="max_users"/>
+                            <field name="memory_limit"/>
+                            <field name="cpu_limit"/>
                             <field name="template_id"/>
                             <field name="template_db"/>
                             <field name="module_catalog_ids" widget="many2many_tags"/>

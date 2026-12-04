@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cs_aging_user,customer.statement.aging user,model_customer_statement_aging,group_cs_user,1,0,0,0
+access_cs_aging_manager,customer.statement.aging manager,model_customer_statement_aging,group_cs_manager,1,0,0,0
+access_cs_wizard_user,customer.statement.wizard user,model_customer_statement_wizard,group_cs_user,1,1,1,1
+access_cs_wizard_manager,customer.statement.wizard manager,model_customer_statement_wizard,group_cs_manager,1,1,1,1

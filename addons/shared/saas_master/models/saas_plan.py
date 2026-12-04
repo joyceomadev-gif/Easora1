@@ -21,6 +21,18 @@ class SaasPlan(models.Model):
     trial_days = fields.Integer(string="Trial Days", default=14)
     template_id = fields.Many2one("saas.template", string="Database Template")
     template_db = fields.Char(string="Template DB Name", default="odoo_template_retail")
+    memory_limit = fields.Selection(
+        [
+            ("512m", "512 MiB (Retail Core 1-2 Tills)"),
+            ("768m", "768 MiB (Retail Core 3+ Tills)"),
+            ("1024m", "1024 MiB (Finance / Warehouse / Service)"),
+            ("1g", "1 GiB (Legacy Alias)"),
+        ],
+        string="Container RAM Limit",
+        default="512m",
+        required=True,
+    )
+    cpu_limit = fields.Float(string="Container CPU Limit (vCPU)", default=0.5, required=True)
     module_catalog_ids = fields.Many2many(
         "saas.module.catalog",
         "saas_plan_module_catalog_rel",

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="customer_statement_aging_view_list" model="ir.ui.view">
+        <field name="name">customer.statement.aging.list</field>
+        <field name="model">customer.statement.aging</field>
+        <field name="arch" type="xml">
+            <list string="Receivables Aging" create="0" edit="0" delete="0" decoration-danger="d90 != 0">
+                <field name="partner_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="not_due" sum="Total"/>
+                <field name="d1_30" sum="Total"/>
+                <field name="d31_60" sum="Total"/>
+                <field name="d61_90" sum="Total"/>
+                <field name="d90" sum="Total"/>
+                <field name="overdue" sum="Total"/>
+                <field name="total" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="customer_statement_aging_view_pivot" model="ir.ui.view">
+        <field name="name">customer.statement.aging.pivot</field>
+        <field name="model">customer.statement.aging</field>
+        <field name="arch" type="xml">
+            <pivot string="Receivables Aging" disable_linking="1">
+                <field name="partner_id" type="row"/>
+                <field name="not_due" type="measure"/>
+                <field name="d1_30" type="measure"/>
+                <field name="d31_60" type="measure"/>
+                <field name="d61_90" type="measure"/>
+                <field name="d90" type="measure"/>
+                <field name="total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="customer_statement_aging_view_search" model="ir.ui.view">
+        <field name="name">customer.statement.aging.search</field>
+        <field name="model">customer.statement.aging</field>
+        <field name="arch" type="xml">
+            <search string="Receivables Aging">
+                <field name="partner_id"/>
+                <filter string="Overdue" name="overdue" domain="[('overdue', '!=', 0)]"/>
+                <filter string="Over 90 days" name="over90" domain="[('d90', '!=', 0)]"/>
+                <group>
+                    <filter string="Company" name="by_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_customer_statement_aging" model="ir.actions.act_window">
+        <field name="name">Receivables Aging</field>
+        <field name="res_model">customer.statement.aging</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="customer_statement_aging_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No open receivables</p>
+            <p>Posted customer invoices, credit notes and unreconciled payments show here, aged by due date.</p>
+            <p class="text-muted small">Go further with <a href="https://apps.odoo.com/apps/modules/19.0/overdue_followup/" target="_blank" rel="noopener">Automatic Payment Reminders</a>, a paid app by the same team. Overdue follow-up levels, customer statements, aging and promise to pay.</p>
+        </field>
+    </record>
+</odoo>

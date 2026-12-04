@@ -101,7 +101,15 @@ class SaasTenant(models.Model):
         if self.name and not self.subdomain:
             clean = re.sub(r"[^a-z0-9-]", "", self.name.lower().replace(" ", "-")).strip("-")
             self.subdomain = clean[:23]
-            self.tenant_id = clean[:23]
+            if not self.id:
+                self.tenant_id = clean[:23]
+
+    def write(self, vals):
+        if "tenant_id" in vals:
+            for rec in self:
+                if rec.tenant_id and vals["tenant_id"] != rec.tenant_id:
+                    raise exceptions.UserError(_("Tenant ID cannot be modified after creation."))
+        return super().write(vals)
 
     def action_queue_provision(self, admin_password=None):
         """Fix H5 & C4: Enqueues provisioning asynchronously with pre-hashed customer password payload"""
@@ -165,8 +173,8 @@ class SaasTenant(models.Model):
             "template_db": tmpl_db,
             "plan_code": self.plan_id.code,
             "modules": effective_modules,
-            "memory_limit": "1g",
-            "cpu_limit": 1.0,
+            "memory_limit": self.plan_id.memory_limit or "512m",
+            "cpu_limit": self.plan_id.cpu_limit or 0.5,
         }
 
         # Fix: 180s timeout accommodates plan module bundle installation

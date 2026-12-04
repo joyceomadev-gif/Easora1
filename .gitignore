@@ -12,6 +12,7 @@ __pycache__/
 .idea/
 volumes/
 backups/
+zip modules/
 
 # Scratch / generated output, not source
 previews/

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_customer_statement_aging" name="Receivables Aging"
+              parent="account.menu_finance_receivables" action="action_customer_statement_aging"
+              groups="customer_statement.group_cs_user" sequence="120"/>
+</odoo>

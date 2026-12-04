@@ -180,3 +180,14 @@ When a customer signs up on `https://easorar.com/saas/signup`:
    docker compose exec -T master-odoo odoo shell -d saas_master_db --no-http -c "env['ir.config_parameter'].sudo().set_param('saas.base_domain', 'easorar.com'); env.cr.commit()"
    ```
 8. [ ] Test signup at `https://easorar.com/saas/signup` with an end-to-end trial instance creation.
+
+---
+
+## 6. PostgreSQL Connection Pooling (PgBouncer) Threshold
+
+- **Current Baseline:** PostgreSQL `max_connections = 250` and each Odoo container defaults to `db_maxconn = 32` in `docker/odoo.conf`.
+- **Saturation Threshold (~20 Tenants):** Even with idle/low-concurrency tenants holding 5–12 connections each (plus `saas-master-odoo`, `saas-agent`, and ephemeral install/backup sessions), **20+ active tenants** approaches the 250-connection ceiling during concurrent bursts or module upgrades.
+- **Action Before >20 Tenants:**
+  1. Deploy **PgBouncer** (`transaction` pooling mode, `pool_mode = transaction`, `max_client_conn = 1000`, `default_pool_size = 20` per DB/user) on `saas_control_net` / `saas_tenant_net`.
+  2. Point tenant `HOST` / `db_host` to `pgbouncer:6432` while keeping `saas-agent` superuser DDL/backup/restore operations pointed directly at `db:5432`.
+  3. Lower `db_maxconn` in `docker/odoo.conf` from `32` to `8–16` for 512 MiB / 1 GiB single-worker tenant containers.

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_customer_statement" model="ir.actions.report">
+        <field name="name">Statement of Account</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">customer_statement.report_customer_statement</field>
+        <field name="report_file">customer_statement.report_customer_statement</field>
+        <field name="print_report_name">'Statement - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_customer_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="statement" t-value="statements[o.id]"/>
+                <t t-set="aging" t-value="statement['aging']"/>
+                <t t-set="currency" t-value="company.currency_id"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-3">
+                            <div class="col-7">
+                                <h2>Statement of Account</h2>
+                                <p class="mb-0">Statement date: <span t-out="statement['date_to']" t-options="{'widget': 'date'}"/></p>
+                                <p>Period: <span t-out="statement['date_from']" t-options="{'widget': 'date'}"/> to <span t-out="statement['date_to']" t-options="{'widget': 'date'}"/></p>
+                            </div>
+                            <div class="col-5">
+                                <div t-field="o.commercial_partner_id" t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                                <div t-if="o.commercial_partner_id.vat">Tax ID: <span t-field="o.commercial_partner_id.vat"/></div>
+                            </div>
+                        </div>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Document</th>
+                                    <th>Due date</th>
+                                    <th class="text-end">Debit</th>
+                                    <th class="text-end">Credit</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="fw-bold">
+                                    <td colspan="5">Opening balance</td>
+                                    <td class="text-end"><span t-out="statement['opening']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                </tr>
+                                <tr t-foreach="statement['lines']" t-as="line">
+                                    <td><span t-out="line['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td>
+                                        <span t-out="line['document']"/> <span class="text-muted small" t-out="line['kind']"/>
+                                        <div t-if="line['foreign']" class="small text-muted"><span t-out="line['foreign']"/></div>
+                                    </td>
+                                    <td><span t-if="line['due_date']" t-out="line['due_date']" t-options="{'widget': 'date'}"/></td>
+                                    <td class="text-end"><span t-if="line['debit']" t-out="line['debit']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-if="line['credit']" t-out="line['credit']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="line['balance']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="3">Closing balance</td>
+                                    <td class="text-end"><span t-out="statement['debit']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="statement['credit']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="statement['closing']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h5 class="mt-4">Aging summary</h5>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-end">Current</th>
+                                    <th class="text-end">1-30 days</th>
+                                    <th class="text-end">31-60 days</th>
+                                    <th class="text-end">61-90 days</th>
+                                    <th class="text-end">90+ days</th>
+                                    <th class="text-end">Total open</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-end"><span t-out="aging['buckets']['current']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="aging['buckets']['d1_30']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="aging['buckets']['d31_60']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="aging['buckets']['d61_90']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end"><span t-out="aging['buckets']['d90']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    <td class="text-end fw-bold"><span t-out="aging['total']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="aging['foreign']" class="small">
+                            Open in the document currency:
+                            <t t-foreach="aging['foreign'].items()" t-as="item"><span t-out="item[0]"/> <span t-out="'{:,.2f}'.format(item[1])"/> </t>
+                        </p>
+                        <p t-if="company.cs_payment_instructions" class="mt-3">
+                            <strong>Payment instructions: </strong><span t-field="company.cs_payment_instructions"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

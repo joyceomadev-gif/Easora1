@@ -33,7 +33,7 @@ class PurchaseOrder(models.Model):
                     % (order.zgil_revision, summary)
                 )
                 order.sudo().review_ids.unlink()
-            order.with_context(zgil_revision_unlock=True).write({
+            order.write({
                 "state": "draft",
                 "zgil_revision": new_rev,
             })
@@ -81,10 +81,29 @@ class PurchaseOrderLine(models.Model):
             else:
                 line.zgil_qty_outstanding = max(0.0, (line.product_qty or 0.0) - (line.qty_received or 0.0))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        order_ids = [
+            v["order_id"]
+            for v in vals_list
+            if v.get("order_id") and not v.get("display_type")
+        ]
+        if order_ids:
+            locked_orders = self.env["purchase.order"].browse(order_ids).filtered(
+                lambda o: o.state in ("purchase", "done")
+            )
+            if locked_orders:
+                raise ValidationError(
+                    _(
+                        "Cannot add lines to confirmed Purchase Order %s directly. "
+                        "Use 'Create Revision' first (PRC-09)."
+                    )
+                    % ", ".join(locked_orders.mapped("display_name"))
+                )
+        return super().create(vals_list)
+
     def write(self, vals):
-        if not self.env.context.get("zgil_revision_unlock") and (
-            "product_qty" in vals or "price_unit" in vals
-        ):
+        if "product_qty" in vals or "price_unit" in vals:
             locked = self.filtered(
                 lambda l: not l.display_type and l.order_id.state in ("purchase", "done")
             )

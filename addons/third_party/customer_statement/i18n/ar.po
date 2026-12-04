@@ -1,0 +1,483 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* customer_statement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-09 16:37+0000\n"
+"PO-Revision-Date: 2026-10-09 16:37+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "%s statement(s) queued for sending."
+msgstr "تم وضع %s كشف حساب في قائمة الإرسال."
+
+#. module: customer_statement
+#: model:ir.actions.report,print_report_name:customer_statement.action_report_customer_statement
+msgid "'Statement - %s' % (object.name or '')"
+msgstr "'Statement - %s' % (object.name or '')"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "1-30 days"
+msgstr "1-30 يوماً"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "31-60 days"
+msgstr "31-60 يوماً"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "61-90 days"
+msgstr "61-90 يوماً"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "90+ days"
+msgstr "أكثر من 90 يوماً"
+
+#. module: customer_statement
+#: model:mail.template,body_html:customer_statement.mail_template_customer_statement
+msgid ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"    <p>Dear <t t-out=\"object.name or 'customer'\">Customer</t>,</p>\n"
+"    <p>Please find attached your account statement. If you notice a difference, reply to this email and we will look into it.</p>\n"
+"    <p t-if=\"user.company_id.cs_payment_instructions\" t-out=\"user.company_id.cs_payment_instructions\"/>\n"
+"    <p>Kind regards,<br/><t t-out=\"user.company_id.name\"/></p>\n"
+"</div>\n"
+"            "
+msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"    <p>عزيزي <t t-out=\"object.name or 'customer'\">العميل</t>،</p>\n"
+"    <p>تجدون مرفقاً كشف حسابكم. إذا لاحظتم أي اختلاف، يرجى الرد على هذه الرسالة وسنراجع الأمر.</p>\n"
+"    <p t-if=\"user.company_id.cs_payment_instructions\" t-out=\"user.company_id.cs_payment_instructions\"/>\n"
+"    <p>مع أطيب التحيات،<br/><t t-out=\"user.company_id.name\"/></p>\n"
+"</div>\n"
+"            "
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "<strong>Payment instructions: </strong>"
+msgstr "<strong>تعليمات الدفع: </strong>"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Aging summary"
+msgstr "ملخص أعمار الديون"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Closing balance"
+msgstr "الرصيد الختامي"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__company_id
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Company"
+msgstr "الشركة"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_res_config_settings
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Credit"
+msgstr "الدائن"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_currency_id
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_currency_id
+msgid "Cs Currency"
+msgstr "عملة كشف الحساب"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__not_due
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_aging_current
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_aging_current
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Current"
+msgstr "الحالي"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__partner_id
+msgid "Customer"
+msgstr "العميل"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+#: model:mail.template,name:customer_statement.mail_template_customer_statement
+#: model:res.groups.privilege,name:customer_statement.res_groups_privilege_customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Customer Statement"
+msgstr "كشف حساب العميل"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_customer_statement_demo_loader
+msgid "Customer Statement Demo Data Loader"
+msgstr "محمّل بيانات العرض التجريبي لكشف حساب العميل"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_customer_statement_wizard
+msgid "Customer Statement Options"
+msgstr "خيارات كشف حساب العميل"
+
+#. module: customer_statement
+#: model:ir.model,name:customer_statement.model_report_customer_statement_report_customer_statement
+msgid "Customer Statement Report"
+msgstr "تقرير كشف حساب العميل"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "Customer statement sent by email."
+msgstr "تم إرسال كشف حساب العميل بالبريد الإلكتروني."
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__partner_ids
+msgid "Customers"
+msgstr "العملاء"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Debit"
+msgstr "المدين"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_demo_loader__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_report_customer_statement_report_customer_statement__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_res_company__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Document"
+msgstr "المستند"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Entry"
+msgstr "القيد"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__date_from
+msgid "From"
+msgstr "من"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__id
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_demo_loader__id
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__id
+#: model:ir.model.fields,field_description:customer_statement.field_report_customer_statement_report_customer_statement__id
+#: model:ir.model.fields,field_description:customer_statement.field_res_company__id
+#: model:ir.model.fields,field_description:customer_statement.field_res_config_settings__id
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: customer_statement
+#: model:ir.model.fields,help:customer_statement.field_customer_statement_wizard__date_from
+msgid "Leave empty for the 12 months before the statement date."
+msgstr "اتركه فارغاً لاستخدام الـ 12 شهراً التي تسبق تاريخ الكشف."
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "No email address: %s."
+msgstr "لا يوجد عنوان بريد إلكتروني: %s."
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+msgid "No open receivables"
+msgstr "لا توجد ذمم مدينة مفتوحة"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "None of the selected customers has an email address."
+msgstr "لا يملك أي من العملاء المحددين عنوان بريد إلكتروني."
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+msgid "Only Statement Managers can email several statements at once."
+msgstr "يمكن لمديري كشوف الحساب فقط إرسال عدة كشوف بالبريد دفعة واحدة."
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Open in the document currency:"
+msgstr "مفتوح بعملة المستند:"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Opening balance"
+msgstr "الرصيد الافتتاحي"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Over 90 days"
+msgstr "أكثر من 90 يوماً"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__overdue
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Overdue"
+msgstr "متأخر"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_overdue_amount
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_overdue_amount
+msgid "Overdue Balance"
+msgstr "الرصيد المتأخر"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_overdue_count
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_overdue_count
+msgid "Overdue Invoices"
+msgstr "الفواتير المتأخرة"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Overdue Items"
+msgstr "البنود المتأخرة"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/models/res_partner.py:0
+msgid "Payment"
+msgstr "الدفع"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Payment instructions"
+msgstr "تعليمات الدفع"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Period:"
+msgstr "الفترة:"
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+msgid "Posted customer invoices, credit notes and unreconciled payments show here, aged by due date."
+msgstr "تظهر هنا فواتير العملاء المرحّلة والإشعارات الدائنة والمدفوعات غير المسوّاة، مصنفة حسب تاريخ الاستحقاق."
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+msgid "Print"
+msgstr "طباعة"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Printed at the bottom of every statement and used in the statement email."
+msgstr "تُطبع أسفل كل كشف حساب وتُستخدم في البريد الإلكتروني للكشف."
+
+#. module: customer_statement
+#: model:ir.actions.act_window,name:customer_statement.action_customer_statement_aging
+#: model:ir.model,name:customer_statement.model_customer_statement_aging
+#: model:ir.ui.menu,name:customer_statement.menu_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_list
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_pivot
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_search
+msgid "Receivables Aging"
+msgstr "أعمار الذمم المدينة"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Receivables aging (as of today)"
+msgstr "أعمار الذمم المدينة (حتى اليوم)"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_wizard_view_form
+msgid "Send by Email"
+msgstr "الإرسال عبر البريد الإلكتروني"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Statement"
+msgstr "كشف الحساب"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_wizard__date_to
+msgid "Statement Date"
+msgstr "تاريخ الكشف"
+
+#. module: customer_statement
+#: model:res.groups,name:customer_statement.group_cs_manager
+msgid "Statement Manager"
+msgstr "مدير كشوف الحساب"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_res_company__cs_payment_instructions
+#: model:ir.model.fields,field_description:customer_statement.field_res_config_settings__cs_payment_instructions
+msgid "Statement Payment Instructions"
+msgstr "تعليمات دفع كشف الحساب"
+
+#. module: customer_statement
+#: model:res.groups,name:customer_statement.group_cs_user
+msgid "Statement User"
+msgstr "مستخدم كشوف الحساب"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Statement date:"
+msgstr "تاريخ الكشف:"
+
+#. module: customer_statement
+#: model:ir.actions.report,name:customer_statement.action_report_customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Statement of Account"
+msgstr "كشف حساب"
+
+#. module: customer_statement
+#: model:ir.actions.act_window,name:customer_statement.action_customer_statement_wizard
+msgid "Statement of Account (options)"
+msgstr "كشف حساب (خيارات)"
+
+#. module: customer_statement
+#. odoo-python
+#: code:addons/customer_statement/wizard/statement_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Statements"
+msgstr "كشوفات الحسابات"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Tax ID:"
+msgstr "الرقم الضريبي:"
+
+#. module: customer_statement
+#: model:ir.model.fields,field_description:customer_statement.field_customer_statement_aging__total
+#: model:ir.model.fields,field_description:customer_statement.field_res_partner__cs_aging_total
+#: model:ir.model.fields,field_description:customer_statement.field_res_users__cs_aging_total
+#: model_terms:ir.ui.view,arch_db:customer_statement.customer_statement_aging_view_list
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "Total open"
+msgstr "إجمالي المفتوح"
+
+#. module: customer_statement
+#: model:mail.template,subject:customer_statement.mail_template_customer_statement
+msgid "Your account statement from {{ user.company_id.name }}"
+msgstr "كشف حسابكم من {{ user.company_id.name }}"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_partner_view_form_customer_statement
+msgid "overdue invoice(s)"
+msgstr "فاتورة (فواتير) متأخرة"
+
+#. module: customer_statement
+#: model_terms:ir.ui.view,arch_db:customer_statement.report_customer_statement
+msgid "to"
+msgstr "إلى"
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid ", a paid app by the same team. Overdue follow-up levels, customer statements, aging and promise to pay."
+msgstr "، وهو تطبيق مدفوع من الفريق نفسه. مستويات متابعة المتأخرات، وكشوف حساب العملاء، وأعمار الديون، والوعود بالدفع."
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Automatic Payment Reminders"
+msgstr "Automatic Payment Reminders"
+
+#. module: customer_statement
+#: model_terms:ir.actions.act_window,help:customer_statement.action_customer_statement_aging
+#: model_terms:ir.ui.view,arch_db:customer_statement.res_config_settings_view_form_customer_statement
+msgid "Go further with"
+msgstr "انتقل إلى مستوى أعلى مع"

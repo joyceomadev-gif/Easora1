@@ -108,10 +108,24 @@ def seed_retail(force=False):
     for stmt in stmts:
         run_cmd(f'docker compose exec -T db psql -U postgres -d {RETAIL_TEMPLATE} -c "{stmt}"')
 
-    print("3. Installing retail suite (om_account_accountant, point_of_sale, pos_discount, pos_hr, pos_loyalty, l10n_ng)...")
-    retail_modules = "om_account_accountant,point_of_sale,pos_discount,pos_hr,pos_loyalty,l10n_ng"
-    run_cmd(f'docker compose exec -T master-odoo odoo -d {RETAIL_TEMPLATE} -i {retail_modules} --stop-after-init')
-    print("   Retail modules installed successfully.")
+    print("3. Installing lean Retail Core R1 suite (with 6 zgil_* modules) in 768m container...")
+    retail_modules = (
+        "point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,"
+        "purchase,purchase_request,account,l10n_ng,accounting_pdf_reports,om_dynamic_reports,"
+        "om_report_engine,om_account_reconcile,om_account_bank_statement_import,"
+        "base_tier_validation,account_move_tier_validation,purchase_tier_validation,"
+        "sale_tier_validation,au_restrict_negative_stock,"
+        "zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext"
+    )
+    run_cmd(
+        f"docker run --rm --network saas_control_net --memory 768m --memory-swap 768m "
+        f"-v odoo-saas_odoo-filestore:/var/lib/odoo "
+        f"-e HOST=db -e PORT=5432 -e USER=odoo -e PASSWORD={DB_PASSWORD} "
+        f"-e PGHOST=db -e PGPORT=5432 -e PGUSER=odoo -e PGPASSWORD={DB_PASSWORD} "
+        f"odoo-tenant:19.0 odoo --db_host=db --db_port=5432 --db_user=odoo "
+        f"-d {RETAIL_TEMPLATE} -i {retail_modules} --no-http --stop-after-init --logfile="
+    )
+    print("   Retail R1 modules installed successfully.")
 
     print("4. Applying Retail preset (AVCO costing, real_time valuation, COGS location, pos_discount) & scrubbing...")
     preset_script = """
@@ -217,11 +231,25 @@ open_sessions = env['pos.session'].search([('state', '!=', 'closed')])
 for s in open_sessions:
     s.action_pos_session_closing_control()
 
-# 8. Scrub install noise
+# 8. Scrub install noise & excluded bloat modules
 env['mail.message'].search([('model', 'in', ['hr.employee', 'loyalty.program', 'pos.config'])]).unlink()
+excl_mods = env['ir.module.module'].search([
+    ('state', '=', 'installed'),
+    '|', '|',
+    ('name', 'like', 'om_spreadsheet_account%'),
+    ('name', 'like', 'spreadsheet_dashboard%'),
+    ('name', 'in', ['hr_skills', 'hr_org_chart', 'iot_base', 'snailmail']),
+])
+req_mods = set(retail_modules.split(','))
+safe_excl = excl_mods.filtered(lambda m: not (set(m.downstream_dependencies(m).mapped('name')) & req_mods))
+if safe_excl:
+    safe_excl.button_immediate_uninstall()
+
+# 9. Pre-generate asset bundles so first tenant login avoids compile spike
+env['ir.qweb']._pregenerate_assets_bundles()
 
 env.cr.commit()
-print('Preset and scrubbing complete.')
+print('Preset, scrubbing, and asset pregeneration complete.')
 """
     # Run preset script via odoo shell
     process = subprocess.Popen(

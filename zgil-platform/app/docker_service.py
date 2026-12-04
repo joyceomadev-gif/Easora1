@@ -518,12 +518,25 @@ def create_tenant_container(
 
     nano_cpus = int(cpu_limit * 1e9)
 
+    # Align Odoo's internal memory limits with the container's per-plan memory_limit
+    mem_str = (memory_limit or "512m").strip().lower()
+    if mem_str.endswith("g"):
+        mem_bytes = int(float(mem_str[:-1]) * 1024 * 1024 * 1024)
+    elif mem_str.endswith("m"):
+        mem_bytes = int(float(mem_str[:-1]) * 1024 * 1024)
+    else:
+        mem_bytes = int(mem_str)
+    limit_memory_soft = int(mem_bytes * 0.75)
+    limit_memory_hard = int(mem_bytes * 0.9375)
+
     # Command enforces isolated database and db-filter, using tenant credentials (password passed securely via environment)
     cmd = (
         f"odoo --db_host={settings.DB_HOST} --db_port={settings.DB_PORT} "
         f"--db_user={db_user} "
         f"-d {db_name} --db-filter=^{db_name}$ "
-        f"--load=base,web,zgil_theme,saas_client"
+        f"--load=base,web,zgil_theme,saas_client "
+        f"--limit-memory-soft={limit_memory_soft} "
+        f"--limit-memory-hard={limit_memory_hard}"
     )
 
     # Production Container Hardening:

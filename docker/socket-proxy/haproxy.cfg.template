@@ -45,7 +45,9 @@ backend docker-events
 
 frontend dockerfrontend
     bind ${BIND_CONFIG}
-    http-request deny unless METH_GET || { env(POST) -m bool }
+    acl is_post method POST
+    acl is_delete method DELETE
+    http-request deny unless METH_GET || is_post { env(POST) -m bool } || is_delete { env(DELETE) -m bool }
 
     # Rewrite outdated API versions (e.g. Traefik's default v1.24) to v1.44 for Docker 29+ compatibility
     http-request replace-path ^/v1\.(1[0-9]|2[0-9]|3[0-9])/(.*) /v1.44/\2
