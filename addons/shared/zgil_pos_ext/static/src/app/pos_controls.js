@@ -3,8 +3,22 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
+import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
+
+patch(PosOrder.prototype, {
+    serializeForORM() {
+        const res = super.serializeForORM(...arguments);
+        if (this._zgilDiscountApproverPin) {
+            res.zgil_discount_approver_pin = this._zgilDiscountApproverPin;
+        }
+        if (this._zgilPriceApproverPin) {
+            res.zgil_price_approver_pin = this._zgilPriceApproverPin;
+        }
+        return res;
+    },
+});
 
 patch(PosStore.prototype, {
     async _zgilLogException(actionType, order, details, approver = null, approverPin = null) {
@@ -88,6 +102,9 @@ patch(PosStore.prototype, {
             }
         }
         const res = await super.setDiscountFromUI(line, val);
+        if (auth?.pin && line?.order_id) {
+            line.order_id._zgilDiscountApproverPin = auth.pin;
+        }
         if (numVal > 0 && line) {
             await this._zgilLogException(
                 "discount_override",
@@ -112,6 +129,9 @@ patch(PosStore.prototype, {
                 if (!auth) {
                     await super.setUnitPriceFromUI(line, prevPrice);
                     return false;
+                }
+                if (auth.pin && line.order_id) {
+                    line.order_id._zgilPriceApproverPin = auth.pin;
                 }
             }
             await this._zgilLogException(

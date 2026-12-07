@@ -36,7 +36,37 @@ class PosOrder(models.Model):
 
     def action_pos_order_paid(self):
         self._check_zgil_online_stock_and_lots()
-        return super().action_pos_order_paid()
+        res = super().action_pos_order_paid()
+        AuditLog = self.env["zgil.pos.audit.log"].sudo()
+        for order in self:
+            if (order.amount_total or 0.0) < 0.0:
+                AuditLog.create({
+                    "session_id": order.session_id.id,
+                    "order_id": order.id,
+                    "order_uuid": order.uuid or False,
+                    "pos_reference": order.pos_reference or order.name,
+                    "cashier_id": order.employee_id.id if order.employee_id else False,
+                    "action_type": "refund",
+                    "details": _("POS refund finalized (total=%.2f)") % order.amount_total,
+                    "company_id": order.company_id.id,
+                })
+        return res
+
+    def action_pos_order_cancel(self):
+        res = super().action_pos_order_cancel()
+        AuditLog = self.env["zgil.pos.audit.log"].sudo()
+        for order in self:
+            AuditLog.create({
+                "session_id": order.session_id.id,
+                "order_id": order.id,
+                "order_uuid": order.uuid or False,
+                "pos_reference": order.pos_reference or order.name,
+                "cashier_id": order.employee_id.id if order.employee_id else False,
+                "action_type": "order_cancel",
+                "details": _("POS order cancelled"),
+                "company_id": order.company_id.id,
+            })
+        return res
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -53,14 +83,16 @@ class PosOrder(models.Model):
     @api.model
     def _process_order(self, order, existing_order):
         if isinstance(order, dict):
+            payload = order.get("data") if isinstance(order.get("data"), dict) else order
             if not self.env.su:
                 order.pop("zgil_is_offline_sync", None)
-            disc_pin = order.pop("zgil_discount_approver_pin", None)
-            price_pin = order.pop("zgil_price_approver_pin", None)
+                payload.pop("zgil_is_offline_sync", None)
+            disc_pin = order.pop("zgil_discount_approver_pin", None) or payload.pop("zgil_discount_approver_pin", None)
+            price_pin = order.pop("zgil_price_approver_pin", None) or payload.pop("zgil_price_approver_pin", None)
             if disc_pin or price_pin:
                 disc_pins = dict(self.env.context.get("zgil_discount_pins_by_ref") or {})
                 price_pins = dict(self.env.context.get("zgil_price_pins_by_ref") or {})
-                for key in (order.get("uuid"), order.get("pos_reference"), order.get("name")):
+                for key in (payload.get("uuid"), payload.get("pos_reference"), payload.get("name")):
                     if key:
                         if disc_pin:
                             disc_pins[key] = disc_pin
@@ -79,14 +111,14 @@ class PosOrder(models.Model):
         for o in (orders or []):
             if not isinstance(o, dict):
                 continue
-            # S8-B2: Strip client-supplied offline flag unconditionally at the RPC boundary.
+            payload = o.get("data") if isinstance(o.get("data"), dict) else o
+            # S8-B2 / F-m2: Strip client-supplied offline flag unconditionally (flat or nested data).
             o.pop("zgil_is_offline_sync", None)
-            if isinstance(o.get("data"), dict):
-                o["data"].pop("zgil_is_offline_sync", None)
-            disc_pin = o.pop("zgil_discount_approver_pin", None)
-            price_pin = o.pop("zgil_price_approver_pin", None)
+            payload.pop("zgil_is_offline_sync", None)
+            disc_pin = o.pop("zgil_discount_approver_pin", None) or payload.pop("zgil_discount_approver_pin", None)
+            price_pin = o.pop("zgil_price_approver_pin", None) or payload.pop("zgil_price_approver_pin", None)
             if disc_pin or price_pin:
-                for key in (o.get("uuid"), o.get("pos_reference"), o.get("name")):
+                for key in (payload.get("uuid"), payload.get("pos_reference"), payload.get("name")):
                     if key:
                         if disc_pin:
                             disc_pins[key] = disc_pin
@@ -102,13 +134,14 @@ class PosOrder(models.Model):
         except Exception as exc:
             SyncLog = self.env["zgil.pos.sync.log"].sudo()
             for o in (orders or []):
-                data = o if isinstance(o, dict) else {}
+                raw = o if isinstance(o, dict) else {}
+                data = raw.get("data") if isinstance(raw.get("data"), dict) else raw
                 SyncLog.log_sync_event({
                     "name": data.get("pos_reference") or data.get("name") or data.get("uuid") or "POS-SYNC-ERR",
                     "session_id": data.get("session_id") or False,
                     "state": "failed",
                     "error_message": str(exc),
-                    "payload_json": json.dumps(data, default=str)[:4000],
+                    "payload_json": json.dumps(raw, default=str)[:4000],
                 })
             raise
 
@@ -174,26 +207,39 @@ class PosOrderLine(models.Model):
 
     def _ensure_zgil_pricing_audit(self, order, approver, action_type, details):
         AuditLog = self.env["zgil.pos.audit.log"].sudo()
-        already_logged = AuditLog.search_count([
-            ("action_type", "=", action_type),
-            ("order_id", "=", order.id),
-        ])
-        if not already_logged:
-            AuditLog.create({
-                "session_id": order.session_id.id,
-                "order_id": order.id,
-                "order_uuid": order.uuid or False,
-                "pos_reference": order.pos_reference or order.name,
-                "cashier_id": order.employee_id.id if order.employee_id else False,
-                "approver_id": approver.id if approver else False,
-                "action_type": action_type,
-                "details": details,
-                "company_id": order.company_id.id,
-            })
+        or_parts = [("order_id", "=", order.id)]
+        if order.uuid:
+            or_parts.append(("order_uuid", "=", order.uuid))
+        match_domain = or_parts[0:1] if len(or_parts) == 1 else ["|"] + or_parts
+        existing = AuditLog.search(
+            [
+                ("action_type", "=", action_type),
+                ("session_id", "=", order.session_id.id),
+            ] + match_domain,
+            limit=1,
+        )
+        if existing:
+            if not existing.order_id:
+                existing.write({
+                    "order_id": order.id,
+                    "pos_reference": order.pos_reference or order.name or existing.pos_reference,
+                })
+            return
+        AuditLog.create({
+            "session_id": order.session_id.id,
+            "order_id": order.id,
+            "order_uuid": order.uuid or False,
+            "pos_reference": order.pos_reference or order.name,
+            "cashier_id": order.employee_id.id if order.employee_id else False,
+            "approver_id": approver.id if approver else False,
+            "action_type": action_type,
+            "details": details,
+            "company_id": order.company_id.id,
+        })
 
     def _check_zgil_pricing_controls(self):
         for line in self:
-            if line.qty <= 0.0 or not line.order_id:
+            if line.qty == 0.0 or not line.order_id:
                 continue
             order = line.order_id
             config = order.session_id.config_id
@@ -223,7 +269,7 @@ class PosOrderLine(models.Model):
                     % (disc, line.product_id.display_name, max_pct),
                 )
 
-            # 2. POS-71 / S8r2-B1: Price override check (decrease below product/pricelist price)
+            # 2. POS-71 / S8r2-B1 / F-m3: Price override check (sales decrease OR refund price change)
             if line.product_id:
                 base_price = line.product_id.lst_price or 0.0
                 if order.currency_id and order.company_id.currency_id and order.currency_id != order.company_id.currency_id:
@@ -232,11 +278,16 @@ class PosOrderLine(models.Model):
                     )
                 if order.pricelist_id:
                     pl_price = order.pricelist_id._get_product_price(
-                        line.product_id, line.qty, uom=line.product_uom_id
+                        line.product_id, abs(line.qty), uom=line.product_uom_id
                     )
                     if pl_price > 0.0:
                         base_price = min(base_price, pl_price) if base_price > 0.0 else pl_price
-                if base_price > 0.0 and (line.price_unit or 0.0) < base_price - 0.01:
+                unit_p = line.price_unit or 0.0
+                is_violation = (
+                    (line.qty > 0.0 and base_price > 0.0 and unit_p < base_price - 0.01)
+                    or (line.qty < 0.0 and base_price > 0.0 and abs(unit_p - base_price) > 0.01)
+                )
+                if is_violation:
                     approver, ok = self._resolve_zgil_pricing_approver(
                         order, "price_override", "zgil_price_pins_by_ref"
                     )

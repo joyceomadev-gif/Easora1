@@ -52,6 +52,17 @@ class PosSession(models.Model):
             "zgil_variance_approved_by": self.env.user.id,
             "zgil_variance_approved_at": fields.Datetime.now(),
         })
+        AuditLog = self.env["zgil.pos.audit.log"].sudo()
+        approver_emp = self.env["hr.employee"].sudo().search([("user_id", "=", self.env.user.id)], limit=1)
+        for session in self:
+            AuditLog.create({
+                "session_id": session.id,
+                "approver_id": approver_emp.id if approver_emp else False,
+                "action_type": "cash_variance",
+                "details": _("Cash variance approved (diff=%.2f, reason=%s)")
+                % (session.cash_register_difference or 0.0, session.zgil_variance_reason or ""),
+                "company_id": session.company_id.id,
+            })
         return True
 
     def _check_zgil_cash_variance(self):

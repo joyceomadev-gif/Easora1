@@ -138,6 +138,7 @@ class TestZgilStockExt(TransactionCase):
             "journal_id": sales_j.id,
             "picking_type_id": self.wh1.pos_type_id.id,
             "payment_method_ids": [Command.set([pm.id])],
+            "zgil_block_negative_stock": False,
         })
         session = self.env["pos.session"].create({"config_id": cfg.id})
         session.action_pos_session_open()

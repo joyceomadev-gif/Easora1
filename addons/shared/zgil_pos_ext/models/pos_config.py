@@ -38,12 +38,12 @@ class PosConfig(models.Model):
     )
     zgil_block_negative_stock = fields.Boolean(
         string="Block Online Negative Stock",
-        default=False,
+        default=True,
         help="When online, block selling storable products below qty_available (POS-40).",
     )
     zgil_block_expired_lots = fields.Boolean(
         string="Block Expired Lots",
-        default=False,
+        default=True,
         help="When online, block selling lots whose expiration date has passed (POS-42).",
     )
 

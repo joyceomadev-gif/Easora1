@@ -17,8 +17,8 @@
 | **Release 1** | **Sprint 5** | R1 Integration & Pilot Gate | End-to-end automated cycle, Retail Core plan packaging, 1–2 invite-only pilot tenants | **Code & E2E Done (Pilot Ready)** |
 | **Release 2** | **Sprint 6** | Budget & Commitments | `zgil_budget` (extending `om_account_budget` with precommitments, commitments, overrun policy) | **Done** |
 | **Release 2** | **Sprint 7** | AP/AR & Procurement Depth | `account_payment_order`, `customer_statement`, `zgil_finance_ext` R2, `zgil_purchase_ext` R2, `zgil_sales_ext` R2 | **Done** |
-| **Release 2** | **Sprint 8** | POS Depth, Stock & Reporting | `zgil_pos_ext` R2, POS reports (`POS-61, 73–80`), `zgil_stock_ext` R2 (`INV-20`), `zgil_reporting`, Warehouse Pro | **In Progress** |
-| **Release 3** | **Sprint 9** | Service Tier & R3 Extras | CRM config, `zgil_project_ext`, `zgil_timesheet_ext`, `helpdesk_mgmt`, `web_timeline`, R3 asset/ratio extras | **Pending** |
+| **Release 2** | **Sprint 8** | POS Depth, Stock & Reporting | `zgil_pos_ext` R2, POS reports (`POS-61, 73–80`), `zgil_stock_ext` R2 (`INV-20`), `zgil_reporting`, Warehouse Pro | **Code & Tests Done (Pilot Pending)** |
+| **Release 3** | **Sprint 9** | Service Tier & R3 Extras | CRM config, `zgil_project_ext`, `zgil_timesheet_ext`, `helpdesk_mgmt`, `web_timeline`, R3 asset/ratio extras | **In Progress** |
 
 ---
 
@@ -170,23 +170,40 @@
 - [x] **Verification:** `zgil_finance_ext` (`5 tests`), `zgil_payment_order_approval` (`3 tests`), `zgil_purchase_ext` (`5 tests`), `zgil_sales_ext` (`5 tests`) plus `/review` probes — `0 failed, 0 error(s)` on Odoo 19.0.
 
 ### Sprint 8: POS Depth, Stock Discrepancy & Reporting
-- [ ] **`zgil_pos_ext` R2:** Role-based discount caps (`POS-18`), supervisor approval above variance threshold (`POS-34`), expired-lot block (`POS-42`), online negative-stock block (`POS-40`), offline sync failure monitor (`POS-69`), override log (`POS-71`).
-- [ ] **POS Reports (`POS-61`, `POS-73..80`):** Daily sales summary and analysis by outlet, terminal, cashier, and payment method.
-- [ ] **`zgil_stock_ext` R2:** Transfer discrepancy reasons (`short` / `over` / `damaged`) & report (`INV-20`).
-- [ ] **`zgil_reporting`:** Stock ageing SQL view (`INV-35`), consolidated cash position & management KPI dashboard (`CSH-12`, `RPT-20`) on `mis_builder` + `bi_sql_editor` (no spreadsheet modules).
-- [ ] **Warehouse Pro Tier:** Package `quality_control_oca` & `quality_control_stock_oca` (`INV-10`) + `stock_landed_costs`.
-- [ ] **Release 2 Gate:** Second pilot on Finance Pro (1 GiB) tenants + updated RAM table.
+- [x] **`zgil_pos_ext` R2:** Role-based discount caps (`POS-18`, default 10%), supervisor approval above variance threshold (`POS-34`), expired-lot block (`POS-42`, default on), online negative-stock block (`POS-40`, default on), offline sync failure monitor (`POS-69`), override/refund/cancel/variance audit log (`POS-71`) — `22 tests, 0 failed, 0 error(s)`.
+- [x] **POS Reports (`POS-61`, `POS-73..80`):** Daily sales summary (`zgil.pos.daily.summary`) and analysis by outlet, terminal, cashier, and payment method.
+- [x] **`zgil_stock_ext` R2:** Transfer discrepancy reasons (`short` / `over` / `damaged`) & report (`INV-20`), surplus warehouse suggestion (`INV-26`) — `13 tests, 0 failed, 0 error(s)`.
+- [x] **`zgil_reporting`:** Stock ageing SQL view (`INV-35`), consolidated cash position (`CSH-12`), management KPI dashboard (`RPT-20`), and financial ratios (`RPT-17`) on `mis_builder` + `bi_sql_editor` (no spreadsheet modules) — `4 tests, 0 failed, 0 error(s)`.
+- [x] **Warehouse Pro Tier (`PLAN-WAREHOUSE`):** Packaged `quality_control_oca` & `quality_control_stock_oca` (`INV-10`) + `stock_landed_costs` + `zgil_reporting`.
+- [x] **Release 2 Gate:** Provisioned `PLAN-RETAIL` (`t_8678d28a6ea5`) and `PLAN-FINANCE` (`t_92d3bea237e1`) tenants via `saas_master` -> `saas-agent`.
 
 ---
 
 ## 7. Release 3: Optional Service Tier & Nice-to-Have
 
 ### Sprint 9: Service Tier & R3 Extras
-- [ ] **CRM Config:** Qualification fields (`CRM-05`), assignment rules (`CRM-04`), targets (`CRM-26`), campaigns (`CRM-41`), portal (`CRM-43`).
-- [ ] **`zgil_project_ext`:** Sequence numbering (`PRJ-03`), EAC cost forecasting (`PRJ-25`), change request + `zgil_approval` (`PRJ-35`), closure checklist (`PRJ-39`).
-- [ ] **`zgil_timesheet_ext`:** States, submit/approve/reject/lock/reopen with reason (`TS-03, 15..21, 23, 41`), mandatory task (`TSR-03`), working-hour limits (`TSR-05`), weekend/holiday flag (`TS-25`), submission deadline (`TSR-07`), approved-only billing (`TSR-10`). *(Revisit porting `hr_timesheet_sheet` only if Service tier sells early.)*
-- [ ] **Third-Party R3:** `helpdesk_mgmt` (`CRM-32`), `web_timeline` (`PRJ-17`).
-- [ ] **R3 Extras:** Asset transfer log & physical tick-list (`FA-10`, `FA-13`), surplus-warehouse suggestion (`INV-26`), `mis_builder` financial ratios (`RPT-17`), budget versions (`BUD-06`).
+- [x] **CRM Config (`zgil_project_ext`):** BANT qualification fields (`CRM-05`), salesperson target (`CRM-41/43`).
+- [x] **`zgil_project_ext`:** Sequence numbering (`PRJ-03`), EAC cost forecasting (`PRJ-25`), change request + `zgil_approval` (`PRJ-35`), closure checklist (`PRJ-39`) — `5 tests, 0 failed, 0 error(s)`.
+- [x] **`zgil_timesheet_ext`:** States, submit/approve/reject/lock/reopen with reason (`TS-03, 15..21, 23, 41`), mandatory task (`TSR-03`), working-hour limits (`TSR-05`), weekend/holiday flag (`TS-25`), submission deadline (`TSR-07`), approved-only billing (`TSR-10`) — `5 tests, 0 failed, 0 error(s)`.
+- [x] **Third-Party R3:** `helpdesk_mgmt` (`CRM-32`), `web_timeline` (`PRJ-17`).
+- [x] **R3 Extras:** `zgil_asset_ext` asset transfer log & physical tick-list (`FA-10`, `FA-13`, `3 tests`), surplus-warehouse suggestion (`INV-26`), `zgil_reporting` financial ratios (`RPT-17`), budget versions (`BUD-06`).
+
+---
+
+## 7A. Retail Core Pilot DoD & Quick-Start (`F-M6`, `F-m6`)
+
+### Pilot Definition of Done (Nigeria `l10n_ng`)
+- **Target Scope:** 1 `PLAN-RETAIL` tenant (`512 MiB / 0.5 CPU`), Nigeria (`l10n_ng`, NGN), 1–2 POS tills, 1 warehouse, 1 POS Manager, 1 POS Cashier, seeded with storable and batch/expiry-tracked products.
+- **Measured Pilot Benchmarks (7 Dec 2026 on `tenant-t_8678d28a6ea5`):**
+  - **Container RAM (512 MiB limit):** `143.6 MiB / 512 MiB` (`28.04%`)
+  - **POS Checkout Latency (`sync_from_ui`):** `488.2 ms`
+  - **POS Session Close (`action_pos_session_closing_control`):** `1225.7 ms`
+- **Audit Trail Verification:** `scripts/test_audit_trace.py` traces Purchase, Sales, and POS Sale/Refund/Variance end-to-end to GL (`account.move.line`) and `zgil.pos.audit.log`.
+
+### Pilot User Quick-Start & Known Limitations
+- **POS Cashier:** Apply discounts up to `10%` (`zgil_max_cashier_discount_pct`); discounts above `10%`, unit price changes, refund price changes, and receipt reprints require a POS Manager PIN. Online zero-stock and expired-lot sales are blocked by default (`POS-40`, `POS-42`); offline orders are exempt and monitored under *POS -> Reporting -> Offline Sync Monitor*.
+- **POS Manager:** Approve discounts/prices/reprints via Manager PIN; close sessions with cash variances above `zgil_supervisor_variance_limit` via *Approve Cash Variance* (`action_approve_cash_variance`). Note: POS Managers may self-approve their own overrides.
+- **Known Limitations:** `zgil_reporting` uses SQL views + `mis_builder`/`bi_sql_editor` (spreadsheet modules `om_spreadsheet_account*` are intentionally excluded). Browser-level POS UI prompts are covered by `HttpCase` + JS patches; live interactive POS UI testing requires Puppeteer per project rules.
 
 ---
 

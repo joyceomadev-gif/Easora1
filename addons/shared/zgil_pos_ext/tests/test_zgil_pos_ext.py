@@ -350,6 +350,9 @@ class TestZgilPosExt(TransactionCase):
             "company_id": self.company.id,
             "expiration_date": fields.Datetime.now() - timedelta(days=5),
         })
+        self.env["stock.quant"]._update_available_quantity(
+            lot_prod, self.pos_config.picking_type_id.warehouse_id.lot_stock_id, 5.0, lot_id=expired_lot
+        )
         self.pos_config.zgil_block_expired_lots = True
         res = self.pos_config.zgil_check_online_stock_and_lots([
             {"product_id": lot_prod.id, "qty": 1.0, "lot_id": expired_lot.id},
@@ -577,6 +580,78 @@ class TestZgilPosExt(TransactionCase):
         res = self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([payload])
         order = self.env["pos.order"].browse(res["pos.order"][0]["id"])
         self.assertEqual(order.state, "paid")
+        # F-M1: Exactly one audit row linked to the synced order (not duplicated)
+        audit_rows = self.env["zgil.pos.audit.log"].search([
+            ("order_id", "=", order.id),
+            ("action_type", "=", "discount_override"),
+        ])
+        self.assertEqual(len(audit_rows), 1)
+
+    def test_16_f_b3_default_stock_and_expiry_active(self):
+        """F-B3: Fresh pos.config has zgil_block_negative_stock=True and zgil_block_expired_lots=True by default."""
+        from datetime import timedelta
+
+        fresh_cfg = self.env["pos.config"].create({
+            "name": "Fresh Default Safety Till",
+            "company_id": self.company.id,
+            "journal_id": self.sales_journal.id,
+            "payment_method_ids": [Command.set([self.pm_card.id])],
+        })
+        self.assertTrue(fresh_cfg.zgil_block_negative_stock)
+        self.assertTrue(fresh_cfg.zgil_block_expired_lots)
+
+        storable = self.env["product.product"].create({
+            "name": "Default Block Storable",
+            "type": "consu",
+            "is_storable": True,
+            "list_price": 50.0,
+            "available_in_pos": True,
+        })
+        res_stock = fresh_cfg.zgil_check_online_stock_and_lots([{"product_id": storable.id, "qty": 1.0}])
+        self.assertFalse(res_stock["ok"])
+
+        lot_prod = self.env["product.product"].create({
+            "name": "Default Block Lot",
+            "type": "consu",
+            "is_storable": True,
+            "tracking": "lot",
+            "use_expiration_date": True,
+            "list_price": 50.0,
+            "available_in_pos": True,
+        })
+        exp_lot = self.env["stock.lot"].create({
+            "name": "LOT-DEF-EXP",
+            "product_id": lot_prod.id,
+            "company_id": self.company.id,
+            "expiration_date": fields.Datetime.now() - timedelta(days=2),
+        })
+        wh = fresh_cfg.picking_type_id.warehouse_id
+        self.env["stock.quant"]._update_available_quantity(lot_prod, wh.lot_stock_id, 5.0, lot_id=exp_lot)
+        res_lot = fresh_cfg.zgil_check_online_stock_and_lots([{"product_id": lot_prod.id, "qty": 1.0, "lot_name": "LOT-DEF-EXP"}])
+        self.assertFalse(res_lot["ok"])
+
+    def test_17_f_m3_refund_price_manipulation_and_audit(self):
+        """F-m3 & F-M3: Refund price manipulation is blocked without manager PIN; valid refunds log audit row."""
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+
+        # Cashier attempts refund with inflated unit price (250 vs list_price 100)
+        bad_refund = self._build_order_payload(session, -250.0, [(self.pm_card, -250.0)], qty=-1.0)
+        bad_refund["lines"][0][2]["price_unit"] = 250.0
+        with self.assertRaises(ValidationError) as ctx:
+            self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([bad_refund])
+        self.assertIn("POS-71", str(ctx.exception))
+
+        # Legitimate refund at list_price=100 succeeds and creates a refund audit row
+        ok_refund = self._build_order_payload(session, -100.0, [(self.pm_card, -100.0)], qty=-1.0)
+        res = self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([ok_refund])
+        order = self.env["pos.order"].browse(res["pos.order"][0]["id"])
+        self.assertEqual(order.state, "paid")
+        refund_log = self.env["zgil.pos.audit.log"].search([
+            ("order_id", "=", order.id),
+            ("action_type", "=", "refund"),
+        ])
+        self.assertTrue(refund_log)
 
 
 @tagged("post_install", "-at_install", "zgil_pos_ext")

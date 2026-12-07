@@ -3,7 +3,7 @@
     "name": "ZGIL POS Core Controls",
     "version": "19.0.1.0.0",
     "category": "Sales/Point of Sale",
-    "summary": "Branch analytic defaults, cash variance tolerance/reason, strict reprint PIN, and POS audit log",
+    "summary": "Branch analytics, POS-18/34/40/42/61/69/71/73..80 supervisor controls, offline sync monitor, daily summary, and POS audit log",
     "license": "LGPL-3",
     "author": "ZGIL",
     "depends": [

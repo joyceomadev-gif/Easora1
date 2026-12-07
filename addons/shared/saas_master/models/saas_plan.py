@@ -60,9 +60,12 @@ class SaasPlan(models.Model):
 
     def get_effective_module_list(self):
         self.ensure_one()
+        mods = [m.strip() for m in (self.module_names or "").split(",") if m.strip()]
+        if mods:
+            return mods
         if self.module_catalog_ids:
             return self.module_catalog_ids.mapped("technical_name")
-        return [m.strip() for m in (self.module_names or "").split(",") if m.strip()]
+        return []
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -72,8 +75,8 @@ class SaasPlan(models.Model):
                 if tmpl.exists():
                     vals["template_db"] = tmpl.db_name
         records = super().create(vals_list)
-        for rec in records:
-            if rec.module_catalog_ids:
+        for rec, vals in zip(records, vals_list):
+            if rec.module_catalog_ids and not vals.get("module_names"):
                 rec.module_names = ",".join(rec.module_catalog_ids.mapped("technical_name"))
         return records
 
@@ -83,7 +86,7 @@ class SaasPlan(models.Model):
             if tmpl.exists():
                 vals["template_db"] = tmpl.db_name
         res = super().write(vals)
-        if "module_catalog_ids" in vals:
+        if "module_catalog_ids" in vals and "module_names" not in vals:
             for rec in self:
                 rec.module_names = ",".join(rec.module_catalog_ids.mapped("technical_name"))
         return res
