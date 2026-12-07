@@ -272,3 +272,119 @@ regression; it is reported rather than patched, per the read-only rule.
 3. `-i saas_master` and `-i <47 plan modules>` from a clean checkout must still load.
 4. `scripts/test_r1_retail_cycle.py` on a retail-plan DB must print `R1_E2E_ALL_PASSED`.
 5. Confirm tickets m1–m4/n1 are closed in the docs/manifest.
+
+---
+
+## 17. Round 3 — re-review after the fix pass (`dea7cb8`)
+
+Code under review: `dea7cb8 fix(sprint7-r3): resolve S7r2-M1 non-admin PO confirm, CRM-21 default,
+and doc/manifest tickets` (child of the round-2 review commit `0765fe9`). Round-2 probes and the
+whole accepted suite were run **unmodified**.
+
+### 17.1 Verdict (round 3)
+
+**REJECT — 0 blockers / 0 majors / 1 minor / 0 nits.**
+
+Every round-2 blocker and major is now fixed and verified behaviourally, including the one that
+forced the last REJECT. The only open ticket is a documentation count in the plan (S7-m1). The
+CRM-21 delivery finding raised earlier in this round was withdrawn: the owner confirmed on
+2026-12-07 that the platform is still in development with **no active or provisioned tenants**, so
+fresh installs are the only path that exists (see §17.4).
+
+### 17.2 What I re-ran
+
+Fresh `review-pg` (postgres:16) + `review-net`, repo `addons/` mounted read-only, empty DBs. All
+round-2 test files and probes were executed unchanged.
+
+| Check | Command | Result |
+|---|---|---|
+| Full suite (55 tests, incl. round-2 officer probes) | `-i <8 zgil modules> --test-tags /zgil_…,/review` on `review_r12` | **0 failed, 0 error(s) of 55 tests** (`scratch/review-r12.log:1794`) |
+| Non-superuser behaviour | `odoo shell` on `review_r12`, script `scratch/probe_s7k.py` | officer **and** purchase-manager confirm `SUCCEEDED`; three lock probes `BLOCKED ValidationError`; revision controls `SUCCEEDED`; budget-block positive control `BLOCKED` (`scratch/probe-s7k.log`) |
+| Clean-checkout install | `git worktree add --detach scratch/fix-tree3 dea7cb8`; `-i saas_master` on empty `review_fix3` | **`Modules loaded.`** (`scratch/review-fix3-install.log:656`) |
+| Release completeness | `git status --porcelain addons/third_party` | **0** untracked entries; clean checkout carries **40** third-party module dirs |
+| `PLAN-FINANCE` install | `-i <47 plan modules>` from the clean checkout on empty `review_fin3` | **47/47 `installed`**, 0 in any other state; includes `customer_statement`, `zgil_budget`, `zgil_payment_order_approval` |
+| Retail E2E | `scripts/test_r1_retail_cycle.py` on `review_r13` (29-module retail plan) | **`R1_E2E_ALL_PASSED`** — PRC-01/02/03, AP-02/10, POS-02/33/47, INT-07 (0.00 variance), INV-05, PRL-05, DR-06 (`scratch/review-r13-e2e.log`) |
+| CRM-21 upgrade path | record set `active=False`, then `-u zgil_sales_ext`, then read back | **still `active=False`** — expected; moot, no tenant is provisioned (`scratch/review-crm21-upgrade.log`) |
+
+**Note on the working tree.** The checkout was clean when this round started and is **not** clean
+now: uncommitted Sprint 8 edits (`zgil_pos_ext`, `zgil_stock_ext` INV-20 fields, `zgil_reporting`,
+`Dockerfile.tenant`) appeared in the working tree at ~06:25Z, mid-run. My first retail E2E attempt
+mixed that code with a DB installed from `dea7cb8` and died on `column "zgil_discrepancy_reason"
+of relation "stock_picking" does not exist`; rerunning install-free E2E from the clean checkout
+passed. Every result above describes `dea7cb8`; the uncommitted work is outside this review.
+
+### 17.3 Round-2 findings — disposition
+
+| ID | Status | Verification |
+|---|---|---|
+| **S7r2-M1** no non-admin could confirm a PO with `zgil_budget` | **Fixed** | budget read is now privileged (`crossovered_budget.py:250` `self.sudo().search`, plus `sudo()` on the `BudgetLine` recordset in `purchase_budget_control.py:54,124`); `PROBE officer-confirm: SUCCEEDED state=purchase picking=True`; `PROBE purchase-manager+account-user-confirm: SUCCEEDED`; `test_01_purchase_officer_can_confirm_po` passes unmodified (55/55) |
+| **S7-m1** plan overstates test counts | **Still open** | `ZGIL_ERP_IMPLEMENTATION_PLAN.md:170` now says `5 / 3 / 5 / 5`. Actual developer suites: `zgil_finance_ext` 5, **`zgil_payment_order_approval` 1**, **`zgil_purchase_ext` 3** (+5 review probes), `zgil_sales_ext` 5 |
+| **S7-m2** CRM-21 tier ships inactive | **Fixed for new installs** | `zgil_sales_tier_data.xml` now `active` default `True`, global `company_id`; `test_04` asserts the shipped record is active and gates >10% quotes. An existing DB would keep it inactive; withdrawn as not applicable — see §17.4 |
+| **S7-m3** PRC-15 is a free-text note | **Closed by narrowing** | plan now claims "delivery schedule / split note" and the manifest lists PRC-15; no per-date quantities exist and none are claimed |
+| **S7-m4** `customer_statement` "verified" claim | **Fixed** | plan line 166 now says "installed in Finance Pro"; `customer_statement` actually reaches `installed` in the 47-module run |
+| **S7-n1** manifest summary lists only PRC-01/PRC-03 | **Fixed** | `zgil_purchase_ext/__manifest__.py:6` now lists PRC-01/03/07/09/10/12/15 |
+
+**Positive controls (all run as an unprivileged purchase officer).** The sudo budget read did not
+turn the guard into a rubber stamp: with a `block`-policy budget line, `PROBE
+officer-overrun-po-confirm: BLOCKED ValidationError: Budget overrun blocked for P00030`. The
+revision path still reopens the lock (`state=draft rev=1`, price write `SUCCEEDED total=120.00`,
+add line `SUCCEEDED total=320.00`), and the three lock probes stay blocked.
+
+The new `_create_picking()` sudo override is not what attributes the receipt to the system user:
+Odoo 19's `purchase_stock` already creates pickings with `SUPERUSER_ID` (`purchase_stock/
+models/purchase_order.py:386`), so `picking_create_uid=__system__` is upstream behaviour, not a
+regression from this commit.
+
+### 17.4 Findings withdrawn (owner-confirmed not applicable)
+
+**S7r3-m1 — CRM-21 default and `noupdate` — withdrawn.** The record sits inside
+`<data noupdate="1">` (`zgil_sales_ext/data/zgil_sales_tier_data.xml:3`), so `-u zgil_sales_ext`
+leaves an existing record untouched: on `review_r12`, `active=False` stayed `False` after the
+update (`scratch/review-crm21-upgrade.log`). That only affects databases provisioned before this
+commit. The owner confirmed on 2026-12-07 that the platform is in development with no active or
+already-provisioned tenant, so every database is a fresh install and receives `active=True`
+(`test_04_crm21_discount_tier_threshold`, 55/55 suite). Re-open this ticket before the first tenant
+is provisioned if the default ever has to reach an existing database.
+
+### 17.5 What held up (verified, not just read)
+
+* **S7r2-M1 is genuinely closed**: a plain purchase officer and a purchase manager holding
+  `account.group_account_user` both confirm a PO to `purchase`, with the receipt created, on a DB
+  with `zgil_budget` installed.
+* **The budget guard still bites**: the privileged read is read-only; block policy still raises for
+  an unprivileged confirmer.
+* **Sprint 7 controls unchanged**: revision lock blocks plain/keyed edits and line additions for an
+  officer; `action_create_revision()` reopens both.
+* **Sprints 1–6 not regressed**: 55/55 green, including all `zgil_approval`, `zgil_stock_ext`,
+  `zgil_pos_ext` and `/review` probes.
+* **Packaging holds**: clean checkout installs `saas_master` and all 47 Finance Pro modules; retail
+  E2E passes end-to-end.
+
+### 17.6 Still unverified
+
+* POS UI/asset behaviour, statement/follow-up/cash-forecast behaviour, 512 MiB / 1 GiB memory
+  probes, uninstall/orphan probe — unchanged from §15.6/§16.6.
+* `odoo_template_finance` still rejects direct connections, so live tenant provisioning from the
+  template was not exercised.
+* CRM-21 on a multi-company database (the tier is shipped global) was not exercised.
+* No browser/UI pass was run (headless Puppeteer only, per project rules).
+* Whether `_create_picking()`'s sudo override is required at all: round 2 never reached it (the
+  budget guard failed first), so its necessity is unproven; behaviour with it is correct.
+
+### 17.7 Fix ticket (round 4)
+
+1. **[S7-m1]** Correct the two remaining counts in `ZGIL_ERP_IMPLEMENTATION_PLAN.md:170`
+   (`zgil_payment_order_approval` has 1 test, `zgil_purchase_ext` has 3 of its own plus 5 review
+   probes), or state the counting rule explicitly.
+
+### 17.8 Re-review checklist (round 4)
+
+1. Fresh DB, `-i <8 zgil modules> --test-tags /zgil_…,/review` → expect **55 tests, 0 failed,
+   0 errors**.
+2. A fresh install must still ship the CRM-21 tier active (`test_04`). No upgrade path is required
+   while no tenant is provisioned.
+3. `scratch/probe_s7k.py` → officer/manager confirm `SUCCEEDED`, three lock probes `BLOCKED`,
+   revision controls `SUCCEEDED`, overrun confirm `BLOCKED`.
+4. `-i saas_master` and `-i <47 plan modules>` from the reviewed commit; retail E2E must print
+   `R1_E2E_ALL_PASSED`.
+5. Plan test counts must match the suites actually shipped.
