@@ -111,3 +111,88 @@ The retail E2E, `saas_master` and the 47-module install were re-verified in roun
    payload-flag orders must be **BLOCKED**; the plain POS-40/42 blocks must stay **BLOCKED**.
 4. `saas_master` plan install must include `zgil_reporting` in the resulting module set.
 5. Retail E2E must still print `R1_E2E_ALL_PASSED`.
+
+---
+
+## 8. Round 2 re-review — commit `16a2d09`
+
+**Reviewed revision:** `16a2d09` ("feat(sprint8): implement R2 POS/Stock/Reporting and resolve Sprint 8
+review blockers"). Sprint 8 is now committed; only `ZGIL_ERP_IMPLEMENTATION_PLAN.md` is dirty.
+
+> **Verdict: REJECT — 1 blocker / 2 majors / 1 minor / 0 nits.**
+
+All five round-1 findings are **closed** and the suite grew from 63 to 65 tests with no failures.
+The discount cap, the payload-flag strip, the record rules and the plan packaging are real fixes,
+not cosmetic ones. What keeps this round open is that the fix covered **one** of the two override
+controls in `pos_controls.js`: a cashier can still cut a line price to 1 % of list with no PIN and
+no `zgil.pos.audit.log` row, and the manager-approval path the server now demands is never wired
+from the browser.
+
+### 8.1 Checklist result
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Sprint 8 committed | **PASS** — `16a2d09` |
+| 2 | Fresh DB `-i <48 plan modules> --test-tags /zgil_…,/review` | **PASS** — `0 failed, 0 error(s) of 65 tests` (`scratch/review-s8r2.log:2028`) |
+| 3 | 50 % discount / payload-flag orders blocked | **PASS** — probes below |
+| 4 | `zgil_reporting` reaches `installed` from the plan list | **PASS** — `ir_module_module`: `zgil_reporting | installed` after the 48-module plan install |
+| 5 | Retail E2E still `R1_E2E_ALL_PASSED` | **NOT RUN** — the tenant provisioning harness (`odoo_template_finance`) still refuses connections; no E2E script exists in `scratch/` (only old logs) |
+
+### 8.2 Round-1 findings — verification
+
+| ID | Status | Evidence |
+|---|---|---|
+| **S8-B1** discount cap server-side | **CLOSED** | `pos18-discount-50pct: BLOCKED ValidationError: Discount 50.00% … exceeds the cashier limit of 10.00% … (POS-18)`; `pos18-discount-5pct: SUCCEEDED … audit_rows=0`; `pos18-discount-50-pin-ok: SUCCEEDED … audit_rows=1`; `pos18-discount-50-pin-bad: BLOCKED` (`scratch/probe_s8r2.py`) |
+| **S8-B2** payload flag stripped | **CLOSED** | `pos40-no-stock-payload-flag: BLOCKED … (POS-40)`; `pos42-expired-lot-payload-flag: BLOCKED` (`scratch/probe_s8r2b.py`) |
+| **S8-M1** `zgil_reporting` in a plan | **CLOSED** | `saas_master_bootstrap.xml:143` appends `zgil_reporting`; the 48-module plan list installs it to `installed` |
+| **S8-m1** record rules on the new models | **CLOSED** | `security/zgil_pos_security.xml`, `security/zgil_reporting_security.xml`; cashier sees 0 rows of another company and `create` in another company raises `AccessError` (`rule-sync-log`, `rule-sync-log-create`) |
+| **S8-m2** POS-42 end-to-end | **CLOSED** | `pos42-expired-lot-in-stock: BLOCKED ValidationError: Lot 'R2D-EXP' expired on … (POS-42)` with 10 units on hand (`scratch/probe_s8r2d.py`); `test_12` covers the sync path |
+
+### 8.3 New findings this round
+
+| ID | Severity | Area | Req | Finding | Evidence |
+|---|---|---|---|---|---|
+| **S8r2-B1** | **Blocker** | POS / Pricing | POS-71, POS-72, PRL-13 | **Price overrides are still enforced only in the browser.** `_check_zgil_discount_cap()` covers `discount` percentages only; nothing on the server constrains `price_unit`. A cashier syncing through `pos.order.sync_from_ui` books a ₦100 item at ₦1.00, state `paid`, with **no Manager PIN and no `zgil.pos.audit.log` row**. `pos_controls.js` demands a PIN for any unit-price change and logs `price_override`, so the server accepts what the UI refuses — the same class as round-1 S8-B1, and the plan explicitly requires logging "price/discount overrides" (`ZGIL_ERP_IMPLEMENTATION_PLAN.md:40`). | `pos_order.py:128-146` (discount only); `pos_controls.js:102-124`; `PROBE pos71-price-override-50: SUCCEEDED … unit=50.00 audit_rows=0` and `PROBE pos71-price-override-1: SUCCEEDED … unit=1.00 disc=0.00 total=1.00 audit_rows=0` (`scratch/probe_s8r2.py`) |
+| **S8r2-M1** | Major | POS / Stock | POS-40 | **Lot quantities are double counted, so legitimate multi-lot sales are refused.** `_check_zgil_online_stock_and_lots()` appends one payload entry per `pack_lot_ids` line, each carrying the *whole* line `qty`. A single line of qty 2 covered by two lots against 2 units on hand is summed as “requested 4.00” and blocked. | `pos_order.py:24-38`; `PROBE lot-stock: available=2.00` then `PROBE pos40-two-lots-stock-ok: BLOCKED ValidationError: Insufficient stock for 'R2B Lot Item': available 2.00, requested 4.00 (POS-40)` (`scratch/probe_s8r2b.py`) |
+| **S8r2-M2** | Major | POS / Pricing | POS-18, POS-71 | **The manager-approval path the server now requires is never wired from the client.** No JS writes `zgil_discount_approver_pin` (only `test_11` does), so the only accepted approvals are the payload PIN and the audit-log fallback. That fallback compares the *server-generated* `pos_reference`/`name` with the reference the client logged when the discount was set, and the client cannot know the server reference before sync: reproducing the UI sequence (audit row with the client order ref, then sync) still raises POS-18. Net effect: a cashier who gets a manager PIN in the POS cannot complete a discount above the cap. | `grep zgil_discount_approver_pin` → only `pos_order.py:65,84` and `tests/test_zgil_pos_ext.py:414`; `pos_controls.js:10-30` logs `pos_reference: order?.pos_reference \|\| order?.name`; `pos_order.py:160-172`; `PROBE ui-audit-row: created … ref='Order 00042-001-0007' approver=R2C Manager Emp` → `PROBE ui-flow-discount-50-after-approval: BLOCKED ValidationError: … (POS-18)` (`scratch/probe_s8r2c.py`) |
+| **S8r2-m1** | Minor | Packaging | POS-18 | The cap is **off by default**: `zgil_max_cashier_discount_pct` defaults to `100.0`, i.e. "no cap", and no `pos.config` data record or plan provisioning step sets it. A freshly provisioned tenant has no discount cap until an administrator sets one. | `pos_config.py:29-34`; `grep zgil_max_cashier_discount_pct` shows only the field, the JS read, the view, the settings field and `test_11` |
+
+### 8.4 What held up this round
+
+* **Suite 65/65 green** (63 previously + `test_11` discount cap and `test_12` payload strip), no
+  Sprint 1–7 regression.
+* **Discount cap is genuinely server-side** for the PIN path: wrong PIN blocked, right PIN accepted
+  and audited once.
+* **Payload-flag strip works** at the RPC boundary for POS-40 and POS-42, on both the top-level and
+  nested-key shapes; the old context route stays closed.
+* **Record rules work** on `zgil.pos.sync.log` (and by the same pattern on the other four models):
+  cross-company reads return nothing, cross-company `create` raises `AccessError`.
+* **`zgil_reporting` installs from the plan list** and the tenant image already copies it.
+* **POS-42 expiry now fires on its own merits** with stock on hand (round-1 S8-m2).
+
+### 8.5 Still unverified
+
+* **POS browser behaviour** — still no live preview and no headless Puppeteer run, so the PIN popup,
+  the price-override prompt and the `pay()` guard remain read-only review (this is what hides
+  S8r2-M2's production impact).
+* **POS-34 approval staleness** — the harness could not produce a non-zero `cash_register_difference`
+  in `odoo shell` (balance stayed 0 after a cash sale), so an approval granted before a recount is
+  neither confirmed nor refuted. `scratch/probe_s8r2e.py` is inconclusive by construction.
+* **Retail E2E / tenant provisioning** — unchanged blocker: `odoo_template_finance` rejects direct
+  connections.
+* **Warehouse Pro Tier** and the **Release 2 gate** — still not implemented/run.
+
+### 8.6 Fix tickets (round 3)
+
+1. **[S8r2-B1]** Enforce price overrides on the server the way the discount cap is enforced: compare
+   `price_unit` to the product's list price (or a per-config floor) in `pos.order.line` `create`/
+   `write`, require a manager approval for a decrease beyond the allowed tolerance, and write the
+   `price_override` audit row from that path.
+2. **[S8r2-M1]** Count lot-tracked quantities once per line (the pack-lot records carry no `qty`),
+   not once per lot, and add a regression test with qty 2 across two lots against 2 units on hand.
+3. **[S8r2-M2]** Carry the approved PIN (or an approval token) into the sync payload from
+   `pos_controls.js`, or record the override against the order `uuid` and resolve the audit row by
+   `uuid` in `_check_zgil_discount_cap`. Add a test that replays the UI sequence — audit row first,
+   sync second — and expects `paid`.
+4. **[S8r2-m1]** Decide the shipped default cap (data record or provisioning step) and prove a
+   provisioned tenant starts with the control active.
