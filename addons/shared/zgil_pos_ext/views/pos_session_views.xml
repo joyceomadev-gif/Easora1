@@ -5,13 +5,24 @@
         <field name="model">pos.session</field>
         <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_approve_cash_variance"
+                        type="object"
+                        string="Approve Cash Variance"
+                        class="btn-primary"
+                        groups="point_of_sale.group_pos_manager"
+                        invisible="zgil_variance_approved_by or zgil_supervisor_variance_limit &lt;= 0"/>
+            </xpath>
             <xpath expr="//sheet" position="inside">
                 <group string="ZGIL Session Controls" name="zgil_session_controls">
                     <group>
                         <field name="analytic_distribution" widget="analytic_distribution"/>
+                        <field name="zgil_supervisor_variance_limit"/>
                     </group>
                     <group>
                         <field name="zgil_variance_reason"/>
+                        <field name="zgil_variance_approved_by"/>
+                        <field name="zgil_variance_approved_at"/>
                     </group>
                 </group>
             </xpath>

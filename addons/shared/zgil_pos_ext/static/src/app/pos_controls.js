@@ -69,16 +69,90 @@ patch(PosStore.prototype, {
         return await super.printReceipt({ order, ...opts });
     },
 
+    _zgilIsManagerCashier() {
+        const cashier = this.getCashier ? this.getCashier() : null;
+        return cashier?._role === "manager";
+    },
+
     async setDiscountFromUI(line, val) {
-        const res = await super.setDiscountFromUI(line, val);
         const numVal = parseFloat(val || 0);
+        const maxDiscount = this.config?.zgil_max_cashier_discount_pct ?? 100.0;
+        let auth = null;
+        if (!this._zgilIsManagerCashier() && numVal > maxDiscount) {
+            auth = await this._zgilRequireManagerPin(
+                _t("Manager PIN Required for Discount > %s%%", maxDiscount)
+            );
+            if (!auth) {
+                return false;
+            }
+        }
+        const res = await super.setDiscountFromUI(line, val);
         if (numVal > 0 && line) {
             await this._zgilLogException(
                 "discount_override",
                 line.order_id,
-                _t("Discount %s%% applied to %s", numVal, line.product_id?.display_name || "line")
+                _t("Discount %s%% applied to %s", numVal, line.product_id?.display_name || "line"),
+                auth?.approver || null,
+                auth?.pin || null
             );
         }
         return res;
+    },
+
+    async setUnitPriceFromUI(line, val) {
+        const prevPrice = line ? line.get_unit_price?.() ?? line.price_unit : null;
+        const res = await super.setUnitPriceFromUI(line, val);
+        const numVal = parseFloat(val || 0);
+        if (line && prevPrice !== null && numVal !== prevPrice) {
+            const isMgr = this._zgilIsManagerCashier();
+            let auth = null;
+            if (!isMgr) {
+                auth = await this._zgilRequireManagerPin(_t("Manager PIN Required for Price Override"));
+                if (!auth) {
+                    await super.setUnitPriceFromUI(line, prevPrice);
+                    return false;
+                }
+            }
+            await this._zgilLogException(
+                "price_override",
+                line.order_id,
+                _t("Price changed from %s to %s on %s", prevPrice, numVal, line.product_id?.display_name || "line"),
+                auth?.approver || null,
+                auth?.pin || null
+            );
+        }
+        return res;
+    },
+
+    async pay() {
+        const order = this.getOrder();
+        if (
+            typeof navigator !== "undefined" &&
+            navigator.onLine &&
+            order &&
+            (this.config?.zgil_block_negative_stock || this.config?.zgil_block_expired_lots)
+        ) {
+            const linesPayload = (order.get_orderlines?.() || order.lines || []).map((l) => ({
+                product_id: l.product_id?.id || false,
+                qty: l.qty || 0,
+                lot_name: l.pack_lot_ids?.[0]?.lot_name || false,
+            }));
+            try {
+                const check = await this.data.call(
+                    "pos.config",
+                    "zgil_check_online_stock_and_lots",
+                    [[this.config.id], linesPayload]
+                );
+                if (check && !check.ok) {
+                    this.notification.add(check.reason || _t("Order blocked by stock/lot control."), {
+                        type: "danger",
+                    });
+                    return false;
+                }
+            } catch {
+                // Offline fallback (POS-40 offline exempt per Conflict C3)
+            }
+        }
+        return await super.pay(...arguments);
     },
 });

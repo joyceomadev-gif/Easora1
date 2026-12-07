@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_pos_sync_log_list" model="ir.ui.view">
+        <field name="name">zgil.pos.sync.log.list</field>
+        <field name="model">zgil.pos.sync.log</field>
+        <field name="arch" type="xml">
+            <list string="POS Offline Sync Monitor">
+                <field name="create_date" string="Logged At"/>
+                <field name="name"/>
+                <field name="session_id"/>
+                <field name="config_id"/>
+                <field name="order_id"/>
+                <field name="cashier_id"/>
+                <field name="state" decoration-danger="state == 'failed'" decoration-warning="state == 'pending'" decoration-success="state == 'synced'"/>
+                <field name="retry_count"/>
+                <field name="last_attempt_at"/>
+                <field name="error_message"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_pos_sync_log_form" model="ir.ui.view">
+        <field name="name">zgil.pos.sync.log.form</field>
+        <field name="model">zgil.pos.sync.log</field>
+        <field name="arch" type="xml">
+            <form string="POS Offline Sync Log">
+                <header>
+                    <button name="action_mark_synced" type="object" string="Mark Synced" class="btn-primary" invisible="state == 'synced'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="session_id"/>
+                            <field name="config_id"/>
+                            <field name="order_id"/>
+                        </group>
+                        <group>
+                            <field name="cashier_id"/>
+                            <field name="retry_count"/>
+                            <field name="last_attempt_at"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Error &amp; Payload">
+                        <field name="error_message"/>
+                        <field name="payload_json"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_zgil_pos_sync_log_search" model="ir.ui.view">
+        <field name="name">zgil.pos.sync.log.search</field>
+        <field name="model">zgil.pos.sync.log</field>
+        <field name="arch" type="xml">
+            <search string="POS Offline Sync Monitor">
+                <field name="name"/>
+                <field name="session_id"/>
+                <field name="cashier_id"/>
+                <filter string="Failed" name="filter_failed" domain="[('state', '=', 'failed')]"/>
+                <filter string="Pending" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Synced" name="filter_synced" domain="[('state', '=', 'synced')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="POS Config" name="group_config" context="{'group_by': 'config_id'}"/>
+                    <filter string="Session" name="group_session" context="{'group_by': 'session_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zgil_pos_sync_log" model="ir.actions.act_window">
+        <field name="name">Offline Sync Monitor</field>
+        <field name="res_model">zgil.pos.sync.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_failed': 1}</field>
+    </record>
+
+    <menuitem id="menu_zgil_pos_sync_log"
+              name="Offline Sync Monitor"
+              parent="point_of_sale.menu_point_rep"
+              action="action_zgil_pos_sync_log"
+              sequence="25"
+              groups="point_of_sale.group_pos_user"/>
+</odoo>

@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_zgil_pos_audit_log_user,zgil.pos.audit.log.user,model_zgil_pos_audit_log,point_of_sale.group_pos_user,1,0,0,0
 access_zgil_pos_audit_log_manager,zgil.pos.audit.log.manager,model_zgil_pos_audit_log,point_of_sale.group_pos_manager,1,0,1,0
+access_zgil_pos_sync_log_user,zgil.pos.sync.log.user,model_zgil_pos_sync_log,point_of_sale.group_pos_user,1,0,1,0
+access_zgil_pos_sync_log_manager,zgil.pos.sync.log.manager,model_zgil_pos_sync_log,point_of_sale.group_pos_manager,1,1,1,0
+access_zgil_pos_daily_summary_user,zgil.pos.daily.summary.user,model_zgil_pos_daily_summary,point_of_sale.group_pos_user,1,0,0,0
+access_zgil_pos_daily_summary_manager,zgil.pos.daily.summary.manager,model_zgil_pos_daily_summary,point_of_sale.group_pos_manager,1,0,0,0

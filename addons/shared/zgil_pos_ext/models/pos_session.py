@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class PosSession(models.Model):
@@ -15,6 +15,44 @@ class PosSession(models.Model):
         string="Cash Variance Reason",
         help="Required explanation when closing cash difference exceeds the configured tolerance.",
     )
+    zgil_supervisor_variance_limit = fields.Float(
+        related="config_id.zgil_supervisor_variance_limit",
+        string="Supervisor Variance Limit",
+        readonly=True,
+    )
+    zgil_variance_approved_by = fields.Many2one(
+        "res.users",
+        string="Variance Approved By",
+        readonly=True,
+        copy=False,
+    )
+    zgil_variance_approved_at = fields.Datetime(
+        string="Variance Approved At",
+        readonly=True,
+        copy=False,
+    )
+
+    def write(self, vals):
+        if "zgil_variance_approved_by" in vals and not self.env.su:
+            if not (
+                self.env.user.has_group("point_of_sale.group_pos_manager")
+                or self.env.user.has_group("base.group_system")
+            ):
+                raise AccessError(_("Only a POS Manager can approve cash variances (POS-34)."))
+        return super().write(vals)
+
+    def action_approve_cash_variance(self):
+        if not (
+            self.env.su
+            or self.env.user.has_group("point_of_sale.group_pos_manager")
+            or self.env.user.has_group("base.group_system")
+        ):
+            raise AccessError(_("Only a POS Manager can approve cash variances above the supervisor limit (POS-34)."))
+        self.sudo().write({
+            "zgil_variance_approved_by": self.env.user.id,
+            "zgil_variance_approved_at": fields.Datetime.now(),
+        })
+        return True
 
     def _check_zgil_cash_variance(self):
         for session in self:
@@ -29,6 +67,15 @@ class PosSession(models.Model):
                         "Please provide a Cash Variance Reason before closing."
                     )
                     % (diff, tolerance, session.name)
+                )
+            sup_limit = session.config_id.zgil_supervisor_variance_limit or 0.0
+            if sup_limit > 0.0 and diff > sup_limit and not session.zgil_variance_approved_by:
+                raise ValidationError(
+                    _(
+                        "Cash variance of %.2f exceeds the supervisor approval limit of %.2f for %s. "
+                        "A POS Manager must approve the variance before closing (POS-34)."
+                    )
+                    % (diff, sup_limit, session.name)
                 )
 
     def set_zgil_variance_reason(self, reason):

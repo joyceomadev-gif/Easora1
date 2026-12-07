@@ -245,3 +245,17 @@ class TestZgilStockExt(TransactionCase):
         self.assertFalse(wh2_quants)
         session.with_user(cashier).action_pos_session_closing_control()
         self.assertEqual(session.state, "closed")
+
+    def test_06_inv20_transfer_discrepancy_reason_and_report(self):
+        """INV-20: Transfer discrepancy reason & notes recorded on picking and visible in report."""
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": self.wh1.int_type_id.id,
+            "location_id": self.wh1.lot_stock_id.id,
+            "location_dest_id": self.wh2.lot_stock_id.id,
+            "zgil_discrepancy_reason": "short",
+            "zgil_discrepancy_notes": "2 units missing on arrival",
+        })
+        self.assertEqual(picking.zgil_discrepancy_reason, "short")
+        report_action = self.env.ref("zgil_stock_ext.action_zgil_transfer_discrepancy_report")
+        matched = self.env["stock.picking"].search(eval(report_action.domain))
+        self.assertIn(picking, matched)

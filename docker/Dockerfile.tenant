@@ -26,6 +26,7 @@ COPY addons/shared/zgil_purchase_ext /opt/odoo/addons/shared/zgil_purchase_ext
 COPY addons/shared/zgil_sales_ext /opt/odoo/addons/shared/zgil_sales_ext
 COPY addons/shared/zgil_budget /opt/odoo/addons/shared/zgil_budget
 COPY addons/shared/zgil_payment_order_approval /opt/odoo/addons/shared/zgil_payment_order_approval
+COPY addons/shared/zgil_reporting /opt/odoo/addons/shared/zgil_reporting
 COPY addons/third_party /opt/odoo/addons/third_party
 
 RUN chown -R odoo:odoo /opt/odoo/addons

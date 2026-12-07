@@ -13,6 +13,10 @@
                     </group>
                     <group>
                         <field name="zgil_variance_tolerance"/>
+                        <field name="zgil_supervisor_variance_limit"/>
+                        <field name="zgil_max_cashier_discount_pct"/>
+                        <field name="zgil_block_negative_stock"/>
+                        <field name="zgil_block_expired_lots"/>
                     </group>
                 </group>
             </xpath>

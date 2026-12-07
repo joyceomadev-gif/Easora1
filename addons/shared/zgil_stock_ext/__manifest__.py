@@ -12,6 +12,7 @@
         "point_of_sale",
         "au_restrict_negative_stock",
         "saas_client",
+        "zgil_approval",
     ],
     "data": [
         "security/zgil_stock_security.xml",
@@ -19,6 +20,7 @@
         "views/res_users_views.xml",
         "views/goods_in_transit_views.xml",
         "views/zgil_negative_stock_exception_views.xml",
+        "views/stock_picking_discrepancy_views.xml",
     ],
     "installable": True,
     "application": False,

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from collections import defaultdict
 
-from odoo import models
+from odoo import fields, models
 from odoo.addons.au_restrict_negative_stock.models.negative_stock_utils import (
     get_available_quantity,
     get_required_quantity,
@@ -13,6 +13,23 @@ from odoo.addons.au_restrict_negative_stock.models.negative_stock_utils import (
 
 class StockPicking(models.Model):
     _inherit = "stock.picking"
+
+    zgil_discrepancy_reason = fields.Selection(
+        [
+            ("none", "None"),
+            ("short", "Shortage"),
+            ("over", "Overage"),
+            ("damaged", "Damaged"),
+        ],
+        string="Discrepancy Reason",
+        default="none",
+        tracking=True,
+        help="Transfer discrepancy classification recorded at receipt/validation (INV-20).",
+    )
+    zgil_discrepancy_notes = fields.Text(
+        string="Discrepancy Notes",
+        help="Detailed explanation of any transfer shortage, overage, or damage (INV-20).",
+    )
 
     def button_validate(self):
         for picking in self.filtered(lambda p: p.picking_type_code == "internal"):

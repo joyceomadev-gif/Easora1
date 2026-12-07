@@ -117,8 +117,13 @@ class TestZgilPosExt(TransactionCase):
             "name": "POS Cashier",
             "login": "zgil_pos_cashier",
             "email": "pos_cashier@zgil.test",
-            "group_ids": [Command.set([cls.env.ref("point_of_sale.group_pos_user").id])],
+            "group_ids": [Command.set([
+                cls.env.ref("base.group_user").id,
+                cls.env.ref("point_of_sale.group_pos_user").id,
+            ])],
         })
+        if "allowed_warehouse_ids" in cls.env["res.users"]._fields and cls.pos_config.picking_type_id.warehouse_id:
+            cls.cashier_user.allowed_warehouse_ids = [Command.set([cls.pos_config.picking_type_id.warehouse_id.id])]
         cls.cashier_emp = cls.env["hr.employee"].create({
             "name": "Cashier One",
             "user_id": cls.cashier_user.id,
@@ -278,6 +283,194 @@ class TestZgilPosExt(TransactionCase):
         session.action_pos_session_closing_control()
         income_lines = session.move_id.line_ids.filtered(lambda l: l.account_id == self.income_account)
         self.assertEqual(sum(income_lines.mapped("credit")), 100.0)
+
+    def test_06_pos34_supervisor_variance_approval(self):
+        """POS-34: Variance above supervisor limit is blocked until POS Manager approves."""
+        from odoo.exceptions import AccessError
+
+        self.pos_config.zgil_supervisor_variance_limit = 10.0
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+        self.env["pos.order"].sync_from_ui([
+            self._build_order_payload(session, 100.0, [(self.pm_cash, 100.0)], qty=1.0),
+        ])
+        session.cash_register_balance_end_real = 75.0  # diff 25.0 > limit 10.0
+        session.set_zgil_variance_reason("Cash shortage")
+
+        with self.assertRaises(ValidationError):
+            session.action_pos_session_closing_control()
+
+        with self.assertRaises(AccessError):
+            session.with_user(self.cashier_user).action_approve_cash_variance()
+
+        session.action_approve_cash_variance()
+        self.assertTrue(session.zgil_variance_approved_by)
+        session.action_pos_session_closing_control()
+        self.assertEqual(session.state, "closed")
+
+    def test_07_pos40_online_negative_stock_block(self):
+        """POS-40: Online negative stock check blocks selling storable product below qty_available."""
+        storable = self.env["product.product"].create({
+            "name": "POS40 Storable Item",
+            "type": "consu",
+            "is_storable": True,
+            "list_price": 50.0,
+            "available_in_pos": True,
+        })
+        self.pos_config.zgil_block_negative_stock = True
+        res = self.pos_config.zgil_check_online_stock_and_lots([
+            {"product_id": storable.id, "qty": 5.0},
+        ])
+        self.assertFalse(res["ok"])
+        self.assertIn("POS-40", res["reason"])
+
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+        payload = self._build_order_payload(session, 50.0, [(self.pm_cash, 50.0)], qty=1.0)
+        payload["lines"][0][2]["product_id"] = storable.id
+        with self.assertRaises(ValidationError):
+            self.env["pos.order"].sync_from_ui([payload])
+
+    def test_08_pos42_expired_lot_blocked(self):
+        """POS-42: Selling an expired lot is blocked when zgil_block_expired_lots is enabled."""
+        from datetime import timedelta
+
+        lot_prod = self.env["product.product"].create({
+            "name": "POS42 Lot Item",
+            "type": "consu",
+            "is_storable": True,
+            "tracking": "lot",
+            "use_expiration_date": True,
+            "list_price": 50.0,
+            "available_in_pos": True,
+        })
+        expired_lot = self.env["stock.lot"].create({
+            "name": "LOT-EXP-001",
+            "product_id": lot_prod.id,
+            "company_id": self.company.id,
+            "expiration_date": fields.Datetime.now() - timedelta(days=5),
+        })
+        self.pos_config.zgil_block_expired_lots = True
+        res = self.pos_config.zgil_check_online_stock_and_lots([
+            {"product_id": lot_prod.id, "qty": 1.0, "lot_id": expired_lot.id},
+        ])
+        self.assertFalse(res["ok"])
+        self.assertIn("POS-42", res["reason"])
+
+    def test_09_pos69_sync_failure_log(self):
+        """POS-69: Offline sync failure monitor tracks pending/failed/synced events."""
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+        log = self.env["zgil.pos.sync.log"].log_sync_event({
+            "name": "POS-OFFLINE-001",
+            "session_id": session.id,
+            "cashier_id": self.cashier_emp.id,
+            "state": "pending",
+        })
+        self.assertEqual(log.state, "pending")
+        log.action_mark_failed("Network timeout")
+        self.assertEqual(log.state, "failed")
+        self.assertEqual(log.retry_count, 1)
+        log.action_mark_synced()
+        self.assertEqual(log.state, "synced")
+
+    def test_10_pos61_daily_sales_summary(self):
+        """POS-61, POS-73..80: Daily sales summary SQL view aggregates sales, discounts, and refunds."""
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+        self.env["pos.order"].sync_from_ui([
+            self._build_order_payload(session, 100.0, [(self.pm_cash, 100.0)], qty=1.0),
+            self._build_order_payload(session, -40.0, [(self.pm_cash, -40.0)], qty=-1.0),
+        ])
+        rows = self.env["zgil.pos.daily.summary"].search([
+            ("config_id", "=", self.pos_config.id),
+        ])
+        self.assertTrue(rows)
+        self.assertAlmostEqual(sum(rows.mapped("net_sales")), 60.0, places=2)
+        self.assertAlmostEqual(sum(rows.mapped("refund_total")), 40.0, places=2)
+
+    def test_11_pos18_server_discount_cap_and_audit(self):
+        """S8-B1 / POS-18 / POS-71: Cashier discount > cap is blocked server-side unless Manager PIN approved."""
+        self.pos_config.zgil_max_cashier_discount_pct = 10.0
+        mgr_emp = self.env["hr.employee"].create({
+            "name": "POS Manager PIN",
+            "company_id": self.company.id,
+            "pin": "9876",
+            "user_id": self.env.user.id,
+        })
+        self.pos_config.advanced_employee_ids = [Command.link(mgr_emp.id)]
+
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+
+        payload = self._build_order_payload(session, 50.0, [(self.pm_cash, 50.0)], qty=1.0)
+        payload["lines"][0][2]["discount"] = 50.0
+        with self.assertRaises(ValidationError):
+            self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([payload])
+
+        # With valid Manager PIN in payload -> allowed and audited
+        payload_ok = self._build_order_payload(session, 50.0, [(self.pm_cash, 50.0)], qty=1.0)
+        payload_ok["lines"][0][2]["discount"] = 50.0
+        payload_ok["zgil_discount_approver_pin"] = "9876"
+        self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([payload_ok])
+        audit = self.env["zgil.pos.audit.log"].search([
+            ("session_id", "=", session.id),
+            ("action_type", "=", "discount_override"),
+            ("approver_id", "=", mgr_emp.id),
+        ])
+        self.assertTrue(audit)
+
+    def test_12_pos40_pos42_payload_flag_stripped_and_expired_lot_e2e(self):
+        """S8-B2 & S8-m2: Payload zgil_is_offline_sync is stripped; expired lot with stock is blocked via sync_from_ui."""
+        from datetime import timedelta
+
+        storable = self.env["product.product"].create({
+            "name": "POS40 Zero Stock",
+            "type": "consu",
+            "is_storable": True,
+            "list_price": 50.0,
+            "available_in_pos": True,
+        })
+        lot_prod = self.env["product.product"].create({
+            "name": "POS42 In-Stock Lot Item",
+            "type": "consu",
+            "is_storable": True,
+            "tracking": "lot",
+            "use_expiration_date": True,
+            "list_price": 50.0,
+            "available_in_pos": True,
+        })
+        expired_lot = self.env["stock.lot"].create({
+            "name": "LOT-EXP-E2E",
+            "product_id": lot_prod.id,
+            "company_id": self.company.id,
+            "expiration_date": fields.Datetime.now() - timedelta(days=3),
+        })
+        wh = self.pos_config.picking_type_id.warehouse_id
+        self.env["stock.quant"]._update_available_quantity(lot_prod, wh.lot_stock_id, 5.0, lot_id=expired_lot)
+
+        self.pos_config.write({
+            "zgil_block_negative_stock": True,
+            "zgil_block_expired_lots": True,
+        })
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+
+        # S8-B2: Payload flag zgil_is_offline_sync=True must NOT bypass POS-40
+        p_stock = self._build_order_payload(session, 50.0, [(self.pm_cash, 50.0)], qty=1.0)
+        p_stock["lines"][0][2]["product_id"] = storable.id
+        p_stock["zgil_is_offline_sync"] = True
+        with self.assertRaises(ValidationError):
+            self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([p_stock])
+
+        # S8-m2: In-stock product with expired lot must be blocked end-to-end by POS-42
+        p_lot = self._build_order_payload(session, 50.0, [(self.pm_cash, 50.0)], qty=1.0)
+        p_lot["lines"][0][2]["product_id"] = lot_prod.id
+        p_lot["lines"][0][2]["pack_lot_ids"] = [[0, 0, {"lot_name": "LOT-EXP-E2E"}]]
+        p_lot["zgil_is_offline_sync"] = True
+        with self.assertRaises(ValidationError) as ctx:
+            self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([p_lot])
+        self.assertIn("POS-42", str(ctx.exception))
 
 
 @tagged("post_install", "-at_install", "zgil_pos_ext")

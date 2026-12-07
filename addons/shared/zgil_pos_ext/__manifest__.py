@@ -12,13 +12,17 @@
         "pos_discount",
         "loyalty",
         "stock_account",
+        "product_expiry",
         "analytic",
     ],
     "data": [
+        "security/zgil_pos_security.xml",
         "security/ir.model.access.csv",
         "views/pos_config_views.xml",
         "views/pos_session_views.xml",
         "views/zgil_pos_audit_log_views.xml",
+        "views/zgil_pos_sync_log_views.xml",
+        "views/zgil_pos_daily_summary_views.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [

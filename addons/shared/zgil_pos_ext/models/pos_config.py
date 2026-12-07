@@ -26,6 +26,79 @@ class PosConfig(models.Model):
         help="Maximum absolute cash register difference allowed without a variance reason. "
              "Set to 0.0 to require a reason for any non-zero difference.",
     )
+    zgil_max_cashier_discount_pct = fields.Float(
+        string="Max Cashier Discount (%)",
+        default=100.0,
+        help="Maximum discount percentage a non-manager cashier may apply without Manager PIN override (POS-18).",
+    )
+    zgil_supervisor_variance_limit = fields.Float(
+        string="Supervisor Cash Variance Limit",
+        default=0.0,
+        help="Absolute cash variance above this limit requires POS Manager approval before closing (0.0 = disabled) (POS-34).",
+    )
+    zgil_block_negative_stock = fields.Boolean(
+        string="Block Online Negative Stock",
+        default=False,
+        help="When online, block selling storable products below qty_available (POS-40).",
+    )
+    zgil_block_expired_lots = fields.Boolean(
+        string="Block Expired Lots",
+        default=False,
+        help="When online, block selling lots whose expiration date has passed (POS-42).",
+    )
+
+    def zgil_check_online_stock_and_lots(self, lines):
+        """RPC helper for POS UI to validate online stock availability and lot expiry (POS-40, POS-42)."""
+        self.ensure_one()
+        if not lines:
+            return {"ok": True}
+        cfg_sudo = self.sudo()
+        location = cfg_sudo.picking_type_id.warehouse_id.lot_stock_id if cfg_sudo.picking_type_id and cfg_sudo.picking_type_id.warehouse_id else False
+        if self.zgil_block_negative_stock:
+            qty_by_product = {}
+            for line in lines:
+                pid = line.get("product_id")
+                qty = float(line.get("qty") or 0.0)
+                if pid and qty > 0:
+                    qty_by_product[pid] = qty_by_product.get(pid, 0.0) + qty
+            if qty_by_product:
+                products = self.env["product.product"].sudo().browse(list(qty_by_product.keys()))
+                for prod in products:
+                    if not prod.is_storable:
+                        continue
+                    avail = (prod.with_context(location=location.id).qty_available if location else prod.qty_available)
+                    if avail < qty_by_product[prod.id]:
+                        return {
+                            "ok": False,
+                            "reason": (
+                                f"Insufficient stock for '{prod.display_name}': "
+                                f"available {avail:.2f}, requested {qty_by_product[prod.id]:.2f} (POS-40)."
+                            ),
+                        }
+        if self.zgil_block_expired_lots:
+            now = fields.Datetime.now()
+            Lot = self.env["stock.lot"].sudo()
+            for line in lines:
+                lot_id = line.get("lot_id")
+                lot_name = line.get("lot_name")
+                pid = line.get("product_id")
+                lot = Lot
+                if lot_id:
+                    lot = Lot.browse(lot_id).exists()
+                elif lot_name and pid:
+                    lot = Lot.search([
+                        ("name", "=", lot_name),
+                        ("product_id", "=", pid),
+                        ("company_id", "in", [False, self.company_id.id]),
+                    ], limit=1)
+                if lot:
+                    exp = getattr(lot, "expiration_date", False)
+                    if exp and exp < now:
+                        return {
+                            "ok": False,
+                            "reason": f"Lot '{lot.name}' expired on {exp} and cannot be sold (POS-42).",
+                        }
+        return {"ok": True}
 
     @api.depends("branch_analytic_account_id")
     def _compute_analytic_distribution(self):

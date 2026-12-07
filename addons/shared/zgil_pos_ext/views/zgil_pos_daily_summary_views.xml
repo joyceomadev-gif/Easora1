@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_pos_daily_summary_list" model="ir.ui.view">
+        <field name="name">zgil.pos.daily.summary.list</field>
+        <field name="model">zgil.pos.daily.summary</field>
+        <field name="arch" type="xml">
+            <list string="POS Daily Sales Summary" create="0" edit="0" delete="0">
+                <field name="sale_date"/>
+                <field name="config_id"/>
+                <field name="employee_id"/>
+                <field name="user_id"/>
+                <field name="payment_method_id"/>
+                <field name="order_count" sum="Orders"/>
+                <field name="gross_sales" sum="Gross Sales"/>
+                <field name="discount_total" sum="Discounts"/>
+                <field name="refund_total" sum="Refunds"/>
+                <field name="net_sales" sum="Net Sales"/>
+                <field name="margin_total" sum="Margin"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_pos_daily_summary_pivot" model="ir.ui.view">
+        <field name="name">zgil.pos.daily.summary.pivot</field>
+        <field name="model">zgil.pos.daily.summary</field>
+        <field name="arch" type="xml">
+            <pivot string="POS Daily Sales Analysis">
+                <field name="sale_date" interval="day" type="row"/>
+                <field name="config_id" type="col"/>
+                <field name="order_count" type="measure"/>
+                <field name="gross_sales" type="measure"/>
+                <field name="discount_total" type="measure"/>
+                <field name="refund_total" type="measure"/>
+                <field name="net_sales" type="measure"/>
+                <field name="margin_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_zgil_pos_daily_summary_search" model="ir.ui.view">
+        <field name="name">zgil.pos.daily.summary.search</field>
+        <field name="model">zgil.pos.daily.summary</field>
+        <field name="arch" type="xml">
+            <search string="POS Daily Sales Summary">
+                <field name="config_id"/>
+                <field name="employee_id"/>
+                <field name="user_id"/>
+                <field name="payment_method_id"/>
+                <group>
+                    <filter string="Day" name="group_day" context="{'group_by': 'sale_date:day'}"/>
+                    <filter string="Outlet / Terminal" name="group_config" context="{'group_by': 'config_id'}"/>
+                    <filter string="Cashier" name="group_cashier" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Payment Method" name="group_payment_method" context="{'group_by': 'payment_method_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zgil_pos_daily_summary" model="ir.actions.act_window">
+        <field name="name">Daily Sales Summary</field>
+        <field name="res_model">zgil.pos.daily.summary</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+
+    <menuitem id="menu_zgil_pos_daily_summary"
+              name="Daily Sales Summary"
+              parent="point_of_sale.menu_point_rep"
+              action="action_zgil_pos_daily_summary"
+              sequence="15"
+              groups="point_of_sale.group_pos_user"/>
+</odoo>

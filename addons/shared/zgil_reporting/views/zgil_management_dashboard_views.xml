@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_management_kpi_list" model="ir.ui.view">
+        <field name="name">zgil.management.kpi.list</field>
+        <field name="model">zgil.management.kpi</field>
+        <field name="arch" type="xml">
+            <list string="Management KPI Dashboard (RPT-20)" create="0" edit="0" delete="0">
+                <field name="company_id"/>
+                <field name="currency_id"/>
+                <field name="cash_balance"/>
+                <field name="ar_balance"/>
+                <field name="ap_balance"/>
+                <field name="revenue_mtd"/>
+                <field name="expense_mtd"/>
+                <field name="pos_sales_today"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_management_kpi_kanban" model="ir.ui.view">
+        <field name="name">zgil.management.kpi.kanban</field>
+        <field name="model">zgil.management.kpi</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0">
+                <field name="company_id"/>
+                <field name="cash_balance"/>
+                <field name="ar_balance"/>
+                <field name="ap_balance"/>
+                <field name="revenue_mtd"/>
+                <field name="expense_mtd"/>
+                <field name="pos_sales_today"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="p-3">
+                            <h5 class="fw-bold mb-2"><field name="company_id"/></h5>
+                            <div class="row g-2">
+                                <div class="col-6">Cash &amp; Bank: <strong><field name="cash_balance"/></strong></div>
+                                <div class="col-6">POS Today: <strong><field name="pos_sales_today"/></strong></div>
+                                <div class="col-6">AR: <strong><field name="ar_balance"/></strong></div>
+                                <div class="col-6">AP: <strong><field name="ap_balance"/></strong></div>
+                                <div class="col-6">Revenue MTD: <strong><field name="revenue_mtd"/></strong></div>
+                                <div class="col-6">Expense MTD: <strong><field name="expense_mtd"/></strong></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_zgil_management_kpi" model="ir.actions.act_window">
+        <field name="name">Management KPI Dashboard</field>
+        <field name="res_model">zgil.management.kpi</field>
+        <field name="view_mode">kanban,list</field>
+    </record>
+
+    <menuitem id="menu_zgil_management_root"
+              name="Management Reporting"
+              parent="account.menu_finance_reports"
+              sequence="55"
+              groups="account.group_account_user"/>
+
+    <menuitem id="menu_zgil_management_kpi"
+              name="Management KPI Dashboard"
+              parent="menu_zgil_management_root"
+              action="action_zgil_management_kpi"
+              sequence="10"
+              groups="account.group_account_user"/>
+</odoo>
