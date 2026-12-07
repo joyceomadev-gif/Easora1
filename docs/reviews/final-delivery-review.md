@@ -40,6 +40,9 @@ Coverage against the client document, measured row by row on the 485-row registe
 | Tests executed at HEAD | 70 passed, 0 failed |
 | Cross-module E2E scenarios executed | 1 (R1 retail cycle, 12 requirement IDs) |
 | Tiers provisionable through the real flow | **0 of 4** |
+| Client/PM decisions received | **6 of 6** (2026-12-07, §13) |
+
+All six decisions requested in §11.6 were answered on 2026-12-07 and are recorded in §13. They approve scope (Nigeria, the deviations, the AGPL/migration risk, manager self-approval) and set the pilot's definition of done. They close three findings **by decision** (F-M2, F-M4, F-m4) and close none by code: F-B1, F-B2, F-B3 and F-M1 remain open against `f2576ba`, so the verdict below is unchanged.
 
 ---
 
@@ -107,7 +110,7 @@ Coverage against the client document, measured row by row on the 485-row registe
 
 ## 5. Coverage against the client document
 
-Counts derive from `docs/reviews/final-coverage.csv` (one row per register row, 485 rows). Convention used: **CONFIRMED** = I executed it in this review and it worked; **PARTIAL** = delivered (native, OCA or ZGIL) but not exercised by me, or delivered with a named limitation; **PENDING** = planned for R2/R3 and not built; **REPLACED** = met by another row/module; **DROPPED** = register decided not to deliver.
+Counts derive from `docs/reviews/final-coverage.csv` (one row per register row, 485 rows). Convention used: **CONFIRMED** = I executed it in this review and it worked; **PARTIAL** = delivered (native, OCA or ZGIL) but not exercised by me, or delivered with a named limitation; **PENDING** = planned for R2/R3 and not built; **REPLACED** = met by another row/module; **DROPPED** = register decided not to deliver. The 18 DROPPED rows, 48 REPLACED rows and the R1/R2/R3 re-phasing were accepted by the client on 2026-12-07 (§13), so they are approved scope rather than open questions; the counts themselves stay as measured.
 
 | Client section | Confirmed | Partial | Pending | Replaced | Dropped | Total |
 |---|---|---|---|---|---|---|
@@ -234,6 +237,7 @@ Service tier (installed manually, not via a plan): TS-15, TS-16, TS-20, PRJ-03, 
 | Release 1 (before pilot) | Provisioning/control-plane upgrade (F-B1), tier packaging (F-B2/F-M5), POS safety defaults (F-B3), approval UI path (F-M1), licence pack (F-M2), audit trace test (F-M3), pilot tenant with measurements | Platform/infra, backend, POS frontend, PM/legal |
 | Release 2 | Budgets at scale, assets in a live cycle, bank reconciliation, WHT certificates, payment orders, reporting in Retail Core, 1 GiB pilot and RAM table | Finance backend + PM |
 | Release 3 | Package the Service tier (CRM, project, timesheet, helpdesk, timeline), 42 timesheet rules end to end, Warehouse Pro tier | Service backend + PM |
+| Accepted risk (decisions of 2026-12-07, §13) | F-M2 AGPL/licence notice — Jetsoft owns the bundled modules; F-M4 migrations — no legacy client databases to migrate; F-m4 manager self-approval — allowed; PRL-08 deviation approved | Jetsoft (Easorar) / PM |
 | Deferred/dropped (needs client sign-off) | GL-07/08, FA-07/08/11/12, INV-27, POS-25/39/67, CRM-35/42, PRJ-20/44, TS-39, TAX-10, BUD-16, PCT-07, CSH-08 | PM + client |
 
 ---
@@ -317,7 +321,7 @@ What the team does well: server-side enforcement after review pressure (the pric
 
 **Must not promise:** tiered self-service provisioning; Service or Warehouse Pro tiers; POS hardware integration; Nigerian VAT/WHT/e-invoicing output; multi-company consolidation; audit-trail coverage as an audited control; performance at the advertised memory limits.
 
-**Decisions needed from the client:** (1) confirm Nigeria / `l10n_ng` as the first country; (2) accept or reject the 18 dropped / 48 replaced rows and the re-phased releases (C5); (3) accept AGPL third-party dependencies, or fund replacements; (4) agree plan limits and pricing given the measured 512 MiB constraint; (5) decide whether manager self-approval is allowed (PRL-08); (6) confirm the pilot's definition of done (till count, data, training).
+**Decisions needed from the client:** (1) confirm Nigeria / `l10n_ng` as the first country; (2) accept or reject the 18 dropped / 48 replaced rows and the re-phased releases (C5); (3) accept AGPL third-party dependencies, or fund replacements; (4) agree plan limits and pricing given the measured 512 MiB constraint; (5) decide whether manager self-approval is allowed (PRL-08); (6) confirm the pilot's definition of done (till count, data, training). **All six were answered on 2026-12-07 — see §13.**
 
 ### 11.7 Recommendation
 
@@ -348,6 +352,45 @@ What the team does well: server-side enforcement after review pressure (the pric
 * Multi-company consolidation and inter-company transfers.
 * The Release 2 pilot and the Warehouse Pro tier (not built).
 * Developer reports and server agent measurement reports (documents absent from the repo).
+
+---
+
+## 13. Decision record (client/PM, 2026-12-07)
+
+All six decisions requested in §11.6 were answered. They convert open questions into approved scope and they close three findings by acceptance; they do not fix, and are not evidence for, any code or platform defect. Nothing in this section was executed against a tenant.
+
+| # | Question | Decision | Effect on this review |
+|---|---|---|---|
+| 1 | First country | **Nigeria (`l10n_ng`) confirmed** | `l10n_ng` is already in every tier's module list, so no packaging change follows. It also becomes the baseline for §6 acceptance: VAT return, WHT certificate and e-invoicing output on real `l10n_ng` data remain **not run** (§12) and must not be promised to the client yet. |
+| 2 | Deviations | **Accepted** — 18 DROPPED rows, 48 REPLACED rows and the R1/R2/R3 re-phasing in `final-coverage.csv` (C4, C5, C7, C13, C14, C15) are approved | These rows are now agreed scope, not reviewer proposals. No status is upgraded: accepted-drop is still not delivery. §5 and the CSV stand as measured. |
+| 3 | Third-party / AGPL (F-M2) and migrations (F-M4) | **Accepted / deferred** — Jetsoft (owner of Easorar) assumes ownership and responsibility for the bundled modules; licence-key and AGPL-notice tracking (`F-M2`) ignored for now; `F-M4` ignored because there are no existing client databases to migrate | **F-M2 and F-M4 closed by decision (accepted risk), owner Jetsoft** — not by code, and not remediated. Two carry-overs remain on record: the AGPL source-offer obligation travels with the bundle to whoever operates the tenants, and `F-M4` re-opens the first time a live tenant is upgraded (12 of 14 modules still have no `migrations/`). |
+| 4 | Plan limits and Retail Core reporting | **UI-configurable** — `memory_limit`, `cpu_limit`, `included_users`, `max_users`, `price` and module lists are maintained from the `saas.plan` form once the master DB is upgraded (`F-B1`); `zgil_reporting` to be added to the Retail Core defaults (`F-M5`) | `F-M5` changes from "wrong packaging" to a configuration task on the upgraded control plane; `F-n1` (plan name/price mismatch) is likewise a UI edit. **`F-B1` is untouched by this decision** and remains the platform gate: the running `saas_plan` has no limit columns and no tier rows, so there is nothing to edit in the UI yet. |
+| 5 | Manager self-approval (PRL-08 / F-m4) | **Allowed** — a POS Manager may approve their own discount or price override without a second manager's PIN | **F-m4 closed by decision (accepted behaviour)**: the deviation from PRL-08 is approved, and it leaves the pilot gate. The approval itself must still reach the server through the POS sync path (`F-M1`), which is a separate defect. |
+| 6 | Pilot definition of done | **Accepted as stated** (below) | §13.2 replaces the vaguer §11.3 conditions as the gate this review will test against on the next pass. |
+
+### 13.1 Finding status after the decisions
+
+| Set | Count | Findings |
+|---|---|---|
+| Closed by decision (accepted risk / approved deviation) | 3 | F-M2, F-M4, F-m4 |
+| **Still open at `f2576ba`** | **3 blockers / 4 majors / 5 minors / 3 nits** | F-B1, F-B2, F-B3 · F-M1, F-M3, F-M5, F-M6 · F-m1, F-m2, F-m3, F-m5, F-m6 · F-n1, F-n2, F-n3 |
+
+**Verdict unchanged: REJECT / NOT READY FOR PILOT.** Accepting the AGPL and migration risk removes two majors from the client's decision list; it does not make the platform provisionable, does not put the R3 modules in a committed plan, does not turn the POS safety controls on in the reviewed revision, and does not make the POS approval path work. Decision 4 is explicitly conditional on `F-B1` being fixed first.
+
+### 13.2 Accepted pilot definition of done (the next gate)
+
+| Area | Accepted criterion | Testable as |
+|---|---|---|
+| Environment | One `PLAN-RETAIL` tenant provisioned through the real flow on Nigeria (`l10n_ng`), 1–2 POS tills, 1 warehouse, 1 POS Manager, 1 Cashier | Provisioning run + tenant `running`; installed set contains `l10n_ng` |
+| Seed data | Sample storable products, batch/expiry-tracked products, a customer with a credit limit, opening stock | Data present on the tenant, usable from POS |
+| Functional gate | Full R1 retail cycle (`R1_E2E_ALL_PASSED`), POS safety defaults **on** (`F-B3`), POS UI PIN-approval sync working (`F-M1`), audit trail trace verified (`F-M3`) | E2E script re-run on the tenant; default values read from a fresh `pos.config`; UI-sequence replay probe yields `paid`; a repeatable trace script over 20 transactions |
+| Measurements and docs | Tenant RAM measured against the 512 MiB limit, POS checkout latency, session-close time; a pilot quick-start and known-limitations guide (`F-m6`) | Measurement log with commands and timestamps; documents in the repo |
+
+Two of these gates cannot be met by the reviewed revision even in principle, because the artefacts do not exist: the 20-transaction audit trace script (`F-M3`) and the POS UI replay through a real client (`F-M1`). Both must be produced, not asserted.
+
+### 13.3 Working tree observed while recording these decisions (not reviewed)
+
+The developer's tree was dirty at the time of writing, with uncommitted attempts at several findings: `pos_config.py` defaults `zgil_block_negative_stock`/`zgil_block_expired_lots` changed to `True` (F-B3); `saas_master_bootstrap.xml` adding `zgil_reporting` to both Retail plans, `zgil_asset_ext` to Finance, the R3 modules to `PLAN-SERVICES`, a new `PLAN-WAREHOUSE`, and renamed plans (F-B2, F-M5, F-n1); new `refund`/`order_cancel`/`cash_variance` audit types and a cash-variance audit row in `pos_session.py` (F-m3); and a new `addons/shared/saas_master/tests/` (no plan-install assertion seen). Mid-record the tree also gained attempts at the two findings I had called irreducible: `pos_controls.js` now serialises `zgil_discount_approver_pin`/`zgil_price_approver_pin` onto the order and `pos_order.py` reads them from a flat or nested payload and re-links a pre-existing audit row by `order_id`/`order_uuid` (the F-M1 mechanism), while `pos_order.py` also audits refunds and cancellations and `scripts/test_audit_trace.py` is a new forward/backward trace script (F-M3, F-m3, F-m2). None of it is committed, installed, or executed by me: per this review's rules it is **CLAIMED-ONLY** and is not counted as a fix. Note in particular that the new agent code is exactly the sequence that failed as `probe_s8r2c.py` before, and that its audit-row search now depends on `order_uuid`/`session_id` matching — only a replay proves it. If committed and re-tested, this work could close F-B3, F-M5, F-m3, F-m2, F-M1 and F-M3 and part of F-B2/F-n1; it cannot close F-B1, because the live master database is untouched.
 
 ---
 
