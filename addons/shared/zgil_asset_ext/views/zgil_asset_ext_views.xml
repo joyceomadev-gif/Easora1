@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_asset_asset_form_zgil_ext" model="ir.ui.view">
+        <field name="name">account.asset.asset.form.inherit.zgil.asset.ext</field>
+        <field name="model">account.asset.asset</field>
+        <field name="inherit_id" ref="om_account_asset.view_account_asset_asset_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Location &amp; Transfers (FA-10)" name="zgil_transfers">
+                    <group>
+                        <field name="zgil_location"/>
+                        <field name="zgil_department"/>
+                    </group>
+                    <field name="zgil_transfer_ids" readonly="1">
+                        <list>
+                            <field name="transfer_date"/>
+                            <field name="from_location"/>
+                            <field name="to_location"/>
+                            <field name="from_department"/>
+                            <field name="to_department"/>
+                            <field name="user_id"/>
+                            <field name="notes"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_zgil_asset_verification_list" model="ir.ui.view">
+        <field name="name">zgil.asset.verification.list</field>
+        <field name="model">zgil.asset.verification</field>
+        <field name="arch" type="xml">
+            <list string="Physical Asset Verification (FA-13)">
+                <field name="name"/>
+                <field name="verification_date"/>
+                <field name="state"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_asset_verification_form" model="ir.ui.view">
+        <field name="name">zgil.asset.verification.form</field>
+        <field name="model">zgil.asset.verification</field>
+        <field name="arch" type="xml">
+            <form string="Physical Asset Verification (FA-13)">
+                <header>
+                    <button name="action_populate_assets" type="object" string="Populate Open Assets" invisible="state != 'draft'"/>
+                    <button name="action_complete" type="object" string="Complete Verification" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="verification_date"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="asset_id"/>
+                            <field name="expected_location"/>
+                            <field name="verified"/>
+                            <field name="condition"/>
+                            <field name="notes"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zgil_asset_verification" model="ir.actions.act_window">
+        <field name="name">Physical Asset Verification</field>
+        <field name="res_model">zgil.asset.verification</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_zgil_asset_verification"
+              name="Asset Verification (FA-13)"
+              parent="account.menu_finance_entries"
+              action="action_zgil_asset_verification"
+              sequence="90"
+              groups="account.group_account_user"/>
+</odoo>

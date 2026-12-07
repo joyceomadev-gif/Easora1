@@ -28,7 +28,7 @@ class PosConfig(models.Model):
     )
     zgil_max_cashier_discount_pct = fields.Float(
         string="Max Cashier Discount (%)",
-        default=100.0,
+        default=10.0,
         help="Maximum discount percentage a non-manager cashier may apply without Manager PIN override (POS-18).",
     )
     zgil_supervisor_variance_limit = fields.Float(
@@ -79,19 +79,21 @@ class PosConfig(models.Model):
             now = fields.Datetime.now()
             Lot = self.env["stock.lot"].sudo()
             for line in lines:
-                lot_id = line.get("lot_id")
-                lot_name = line.get("lot_name")
                 pid = line.get("product_id")
-                lot = Lot
-                if lot_id:
-                    lot = Lot.browse(lot_id).exists()
-                elif lot_name and pid:
-                    lot = Lot.search([
-                        ("name", "=", lot_name),
-                        ("product_id", "=", pid),
-                        ("company_id", "in", [False, self.company_id.id]),
-                    ], limit=1)
-                if lot:
+                lot_names = list(line.get("lot_names") or [])
+                if line.get("lot_name") and line.get("lot_name") not in lot_names:
+                    lot_names.append(line.get("lot_name"))
+                lots_to_check = Lot
+                if line.get("lot_id"):
+                    lots_to_check |= Lot.browse(line["lot_id"]).exists()
+                for lname in lot_names:
+                    if lname and pid:
+                        lots_to_check |= Lot.search([
+                            ("name", "=", lname),
+                            ("product_id", "=", pid),
+                            ("company_id", "in", [False, self.company_id.id]),
+                        ], limit=1)
+                for lot in lots_to_check:
                     exp = getattr(lot, "expiration_date", False)
                     if exp and exp < now:
                         return {

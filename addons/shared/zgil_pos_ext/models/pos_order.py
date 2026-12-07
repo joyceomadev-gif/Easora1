@@ -25,18 +25,11 @@ class PosOrder(models.Model):
             for line in order.lines:
                 if line.qty <= 0:
                     continue
-                if line.pack_lot_ids:
-                    for lot_line in line.pack_lot_ids:
-                        lines_payload.append({
-                            "product_id": line.product_id.id,
-                            "qty": line.qty,
-                            "lot_name": lot_line.lot_name,
-                        })
-                else:
-                    lines_payload.append({
-                        "product_id": line.product_id.id,
-                        "qty": line.qty,
-                    })
+                lines_payload.append({
+                    "product_id": line.product_id.id,
+                    "qty": line.qty,
+                    "lot_names": [l.lot_name for l in line.pack_lot_ids if l.lot_name],
+                })
             res = config.zgil_check_online_stock_and_lots(lines_payload)
             if not res.get("ok"):
                 raise ValidationError(res.get("reason") or _("POS stock/lot validation failed."))
@@ -62,18 +55,27 @@ class PosOrder(models.Model):
         if isinstance(order, dict):
             if not self.env.su:
                 order.pop("zgil_is_offline_sync", None)
-            pin = order.pop("zgil_discount_approver_pin", None)
-            if pin:
-                pins = dict(self.env.context.get("zgil_discount_pins_by_ref") or {})
+            disc_pin = order.pop("zgil_discount_approver_pin", None)
+            price_pin = order.pop("zgil_price_approver_pin", None)
+            if disc_pin or price_pin:
+                disc_pins = dict(self.env.context.get("zgil_discount_pins_by_ref") or {})
+                price_pins = dict(self.env.context.get("zgil_price_pins_by_ref") or {})
                 for key in (order.get("uuid"), order.get("pos_reference"), order.get("name")):
                     if key:
-                        pins[key] = pin
-                return super(PosOrder, self.with_context(zgil_discount_pins_by_ref=pins))._process_order(order, existing_order)
+                        if disc_pin:
+                            disc_pins[key] = disc_pin
+                        if price_pin:
+                            price_pins[key] = price_pin
+                return super(
+                    PosOrder,
+                    self.with_context(zgil_discount_pins_by_ref=disc_pins, zgil_price_pins_by_ref=price_pins),
+                )._process_order(order, existing_order)
         return super()._process_order(order, existing_order)
 
     @api.model
     def sync_from_ui(self, orders):
-        pins = dict(self.env.context.get("zgil_discount_pins_by_ref") or {})
+        disc_pins = dict(self.env.context.get("zgil_discount_pins_by_ref") or {})
+        price_pins = dict(self.env.context.get("zgil_price_pins_by_ref") or {})
         for o in (orders or []):
             if not isinstance(o, dict):
                 continue
@@ -81,12 +83,20 @@ class PosOrder(models.Model):
             o.pop("zgil_is_offline_sync", None)
             if isinstance(o.get("data"), dict):
                 o["data"].pop("zgil_is_offline_sync", None)
-            pin = o.pop("zgil_discount_approver_pin", None)
-            if pin:
+            disc_pin = o.pop("zgil_discount_approver_pin", None)
+            price_pin = o.pop("zgil_price_approver_pin", None)
+            if disc_pin or price_pin:
                 for key in (o.get("uuid"), o.get("pos_reference"), o.get("name")):
                     if key:
-                        pins[key] = pin
-        ctx_self = self.with_context(zgil_offline_pos_sync=False, zgil_discount_pins_by_ref=pins)
+                        if disc_pin:
+                            disc_pins[key] = disc_pin
+                        if price_pin:
+                            price_pins[key] = price_pin
+        ctx_self = self.with_context(
+            zgil_offline_pos_sync=False,
+            zgil_discount_pins_by_ref=disc_pins,
+            zgil_price_pins_by_ref=price_pins,
+        )
         try:
             return super(PosOrder, ctx_self).sync_from_ui(orders)
         except Exception as exc:
@@ -125,49 +135,79 @@ class PosOrderLine(models.Model):
         default=lambda self: self.env["decimal.precision"].precision_get("Percentage Analytic"),
     )
 
-    def _check_zgil_discount_cap(self):
+    def _resolve_zgil_pricing_approver(self, order, action_type, pin_ctx_key):
         AuditLog = self.env["zgil.pos.audit.log"].sudo()
-        pins_by_ref = self.env.context.get("zgil_discount_pins_by_ref") or {}
         is_manager = (
             self.env.su
             or self.env.user.has_group("point_of_sale.group_pos_manager")
             or self.env.user.has_group("base.group_system")
         )
+        if is_manager:
+            return self.env["hr.employee"].sudo().search([("user_id", "=", self.env.user.id)], limit=1), True
+
+        pins_by_ref = self.env.context.get(pin_ctx_key) or {}
+        keys = [k for k in (order.uuid, order.pos_reference, order.name) if k]
+        pin = next((pins_by_ref[k] for k in keys if k in pins_by_ref), None)
+        if pin:
+            approver = AuditLog._verify_manager_pin(pin, session=order.session_id)
+            if approver:
+                return approver, True
+
+        refs = [r for r in (order.pos_reference, order.name) if r]
+        or_parts = [("order_id", "=", order.id)]
+        if order.uuid:
+            or_parts.append(("order_uuid", "=", order.uuid))
+        if refs:
+            or_parts.append(("pos_reference", "in", refs))
+        match_domain = or_parts[0:1] if len(or_parts) == 1 else (["|"] * (len(or_parts) - 1) + or_parts)
+        existing = AuditLog.search(
+            [
+                ("action_type", "=", action_type),
+                ("approver_id", "!=", False),
+                ("session_id", "=", order.session_id.id),
+            ] + match_domain,
+            limit=1,
+        )
+        if existing:
+            return existing.approver_id, True
+        return self.env["hr.employee"], False
+
+    def _ensure_zgil_pricing_audit(self, order, approver, action_type, details):
+        AuditLog = self.env["zgil.pos.audit.log"].sudo()
+        already_logged = AuditLog.search_count([
+            ("action_type", "=", action_type),
+            ("order_id", "=", order.id),
+        ])
+        if not already_logged:
+            AuditLog.create({
+                "session_id": order.session_id.id,
+                "order_id": order.id,
+                "order_uuid": order.uuid or False,
+                "pos_reference": order.pos_reference or order.name,
+                "cashier_id": order.employee_id.id if order.employee_id else False,
+                "approver_id": approver.id if approver else False,
+                "action_type": action_type,
+                "details": details,
+                "company_id": order.company_id.id,
+            })
+
+    def _check_zgil_pricing_controls(self):
         for line in self:
-            disc = line.discount or 0.0
-            if disc <= 0.0 or line.qty <= 0.0 or not line.order_id:
+            if line.qty <= 0.0 or not line.order_id:
                 continue
             order = line.order_id
             config = order.session_id.config_id
             if not config:
                 continue
-            max_pct = config.zgil_max_cashier_discount_pct
-            if max_pct >= 100.0 or disc <= max_pct:
-                continue
 
-            approver = self.env["hr.employee"]
-            if is_manager:
-                approver = self.env["hr.employee"].sudo().search([("user_id", "=", self.env.user.id)], limit=1)
-            else:
-                pin = next(
-                    (pins_by_ref[k] for k in (order.uuid, order.pos_reference, order.name) if k in pins_by_ref),
-                    None,
+            # 1. POS-18: Cashier discount cap
+            disc = line.discount or 0.0
+            max_pct = config.zgil_max_cashier_discount_pct
+            if disc > 0.0 and max_pct < 100.0 and disc > max_pct:
+                approver, ok = self._resolve_zgil_pricing_approver(
+                    order, "discount_override", "zgil_discount_pins_by_ref"
                 )
-                if pin:
-                    approver = AuditLog._verify_manager_pin(pin, session=order.session_id)
-                if not approver:
-                    refs = [r for r in (order.pos_reference, order.name) if r]
-                    existing = AuditLog.search([
-                        ("action_type", "=", "discount_override"),
-                        ("approver_id", "!=", False),
-                        ("session_id", "=", order.session_id.id),
-                        "|",
-                        ("order_id", "=", order.id),
-                        ("pos_reference", "in", refs or [""]),
-                    ], limit=1)
-                    if existing:
-                        approver = existing.approver_id
-                if not approver:
+                if not ok:
                     raise ValidationError(
                         _(
                             "Discount %.2f%% on '%s' exceeds the cashier limit of %.2f%% "
@@ -175,23 +215,45 @@ class PosOrderLine(models.Model):
                         )
                         % (disc, line.product_id.display_name, max_pct)
                     )
-
-            already_logged = AuditLog.search_count([
-                ("action_type", "=", "discount_override"),
-                ("order_id", "=", order.id),
-            ])
-            if not already_logged:
-                AuditLog.create({
-                    "session_id": order.session_id.id,
-                    "order_id": order.id,
-                    "pos_reference": order.pos_reference or order.name,
-                    "cashier_id": order.employee_id.id if order.employee_id else False,
-                    "approver_id": approver.id if approver else False,
-                    "action_type": "discount_override",
-                    "details": _("Server-verified discount %.2f%% on %s (cap %.2f%%)")
+                self._ensure_zgil_pricing_audit(
+                    order,
+                    approver,
+                    "discount_override",
+                    _("Server-verified discount %.2f%% on %s (cap %.2f%%)")
                     % (disc, line.product_id.display_name, max_pct),
-                    "company_id": order.company_id.id,
-                })
+                )
+
+            # 2. POS-71 / S8r2-B1: Price override check (decrease below product/pricelist price)
+            if line.product_id:
+                base_price = line.product_id.lst_price or 0.0
+                if order.currency_id and order.company_id.currency_id and order.currency_id != order.company_id.currency_id:
+                    base_price = order.company_id.currency_id._convert(
+                        base_price, order.currency_id, order.company_id, fields.Date.context_today(order)
+                    )
+                if order.pricelist_id:
+                    pl_price = order.pricelist_id._get_product_price(
+                        line.product_id, line.qty, uom=line.product_uom_id
+                    )
+                    if pl_price > 0.0:
+                        base_price = min(base_price, pl_price) if base_price > 0.0 else pl_price
+                if base_price > 0.0 and (line.price_unit or 0.0) < base_price - 0.01:
+                    approver, ok = self._resolve_zgil_pricing_approver(
+                        order, "price_override", "zgil_price_pins_by_ref"
+                    )
+                    if not ok:
+                        raise ValidationError(
+                            _(
+                                "Price override on '%s' (%.2f < %.2f) requires Manager PIN approval (POS-71)."
+                            )
+                            % (line.product_id.display_name, line.price_unit or 0.0, base_price)
+                        )
+                    self._ensure_zgil_pricing_audit(
+                        order,
+                        approver,
+                        "price_override",
+                        _("Server-verified price override %.2f -> %.2f on %s")
+                        % (base_price, line.price_unit or 0.0, line.product_id.display_name),
+                    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -201,13 +263,13 @@ class PosOrderLine(models.Model):
                 if order.session_id.config_id.analytic_distribution:
                     vals["analytic_distribution"] = dict(order.session_id.config_id.analytic_distribution)
         lines = super().create(vals_list)
-        lines._check_zgil_discount_cap()
+        lines._check_zgil_pricing_controls()
         return lines
 
     def write(self, vals):
         res = super().write(vals)
-        if "discount" in vals or "qty" in vals:
-            self._check_zgil_discount_cap()
+        if "discount" in vals or "price_unit" in vals or "qty" in vals:
+            self._check_zgil_pricing_controls()
         return res
 
     def _prepare_invoice_line(self, **optional_values):

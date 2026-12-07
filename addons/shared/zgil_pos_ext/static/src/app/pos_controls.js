@@ -13,7 +13,8 @@ patch(PosStore.prototype, {
             await this.data.call("zgil.pos.audit.log", "log_pos_exception", [{
                 session_id: this.session?.id || false,
                 order_id: typeof order?.id === "number" ? order.id : false,
-                pos_reference: order?.pos_reference || order?.name || "",
+                order_uuid: order?.uuid || false,
+                pos_reference: order?.pos_reference || order?.name || order?.uuid || "",
                 cashier_id: cashier?.id || false,
                 approver_id: approver?.id || false,
                 approver_pin: approverPin || false,
@@ -135,7 +136,7 @@ patch(PosStore.prototype, {
             const linesPayload = (order.get_orderlines?.() || order.lines || []).map((l) => ({
                 product_id: l.product_id?.id || false,
                 qty: l.qty || 0,
-                lot_name: l.pack_lot_ids?.[0]?.lot_name || false,
+                lot_names: (l.pack_lot_ids || []).map((pl) => pl.lot_name).filter(Boolean),
             }));
             try {
                 const check = await this.data.call(

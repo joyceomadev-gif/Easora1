@@ -3,3 +3,4 @@ access_zgil_stock_ageing_stock_user,zgil.stock.ageing.report.stock,model_zgil_st
 access_zgil_stock_ageing_acct_user,zgil.stock.ageing.report.acct,model_zgil_stock_ageing_report,account.group_account_user,1,0,0,0
 access_zgil_cash_position_acct_user,zgil.cash.position.report.acct,model_zgil_cash_position_report,account.group_account_user,1,0,0,0
 access_zgil_management_kpi_acct_user,zgil.management.kpi.acct,model_zgil_management_kpi,account.group_account_user,1,0,0,0
+access_zgil_financial_ratios_acct_user,zgil.financial.ratios.acct,model_zgil_financial_ratios,account.group_account_user,1,0,0,0

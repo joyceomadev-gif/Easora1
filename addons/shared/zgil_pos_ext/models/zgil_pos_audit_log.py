@@ -13,6 +13,7 @@ class ZgilPosAuditLog(models.Model):
     session_id = fields.Many2one("pos.session", string="POS Session", index=True, ondelete="set null")
     config_id = fields.Many2one(related="session_id.config_id", string="POS Config", store=True, index=True)
     order_id = fields.Many2one("pos.order", string="POS Order", index=True, ondelete="set null")
+    order_uuid = fields.Char(string="Order UUID", index=True)
     pos_reference = fields.Char(string="Receipt Reference", index=True)
     cashier_id = fields.Many2one("hr.employee", string="Cashier")
     user_id = fields.Many2one("res.users", string="System User", default=lambda self: self.env.user, readonly=True)
@@ -65,6 +66,7 @@ class ZgilPosAuditLog(models.Model):
         allowed = {
             "session_id",
             "order_id",
+            "order_uuid",
             "pos_reference",
             "cashier_id",
             "action_type",

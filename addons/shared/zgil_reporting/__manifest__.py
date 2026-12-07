@@ -21,6 +21,7 @@
         "views/zgil_stock_ageing_views.xml",
         "views/zgil_cash_position_views.xml",
         "views/zgil_management_dashboard_views.xml",
+        "views/zgil_financial_ratios_views.xml",
     ],
     "installable": True,
     "application": False,

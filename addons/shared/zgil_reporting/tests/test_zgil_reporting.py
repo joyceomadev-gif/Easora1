@@ -119,3 +119,9 @@ class TestZgilReporting(TransactionCase):
         kpi = self.env["zgil.management.kpi"].search([("company_id", "=", self.company.id)], limit=1)
         self.assertTrue(kpi)
         self.assertGreaterEqual(kpi.cash_balance, 2500.0)
+
+        self.env.flush_all()
+        self.env["zgil.financial.ratios"].invalidate_model()
+        ratios = self.env["zgil.financial.ratios"].search([("company_id", "=", self.company.id)], limit=1)
+        self.assertTrue(ratios)
+        self.assertGreaterEqual(ratios.revenue, 2500.0)

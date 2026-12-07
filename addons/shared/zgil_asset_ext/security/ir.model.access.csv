@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zgil_asset_transfer_user,zgil.asset.transfer.user,model_zgil_asset_transfer,account.group_account_user,1,1,1,0
+access_zgil_asset_verif_user,zgil.asset.verification.user,model_zgil_asset_verification,account.group_account_user,1,1,1,0
+access_zgil_asset_verif_line_user,zgil.asset.verification.line.user,model_zgil_asset_verification_line,account.group_account_user,1,1,1,1

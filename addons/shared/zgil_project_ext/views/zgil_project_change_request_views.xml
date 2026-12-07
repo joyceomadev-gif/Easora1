@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_project_change_request_list" model="ir.ui.view">
+        <field name="name">zgil.project.change.request.list</field>
+        <field name="model">zgil.project.change.request</field>
+        <field name="arch" type="xml">
+            <list string="Project Change Requests">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="requester_id"/>
+                <field name="budget_impact"/>
+                <field name="schedule_impact_days"/>
+                <field name="state"/>
+                <field name="validation_status"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_project_change_request_form" model="ir.ui.view">
+        <field name="name">zgil.project.change.request.form</field>
+        <field name="model">zgil.project.change.request</field>
+        <field name="arch" type="xml">
+            <form string="Project Change Request">
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state not in ('draft', 'submitted')" groups="project.group_project_manager"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state not in ('draft', 'submitted')" groups="project.group_project_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="requester_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="budget_impact"/>
+                            <field name="schedule_impact_days"/>
+                        </group>
+                    </group>
+                    <group string="Scope Impact">
+                        <field name="scope_impact" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zgil_project_change_request" model="ir.actions.act_window">
+        <field name="name">Change Requests</field>
+        <field name="res_model">zgil.project.change.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_zgil_project_change_request"
+              name="Change Requests"
+              parent="project.menu_main_pm"
+              action="action_zgil_project_change_request"
+              sequence="30"
+              groups="project.group_project_user"/>
+</odoo>

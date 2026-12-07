@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_timesheet_line_tree_zgil_ext" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.inherit.zgil.timesheet.ext</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='unit_amount']" position="after">
+                <field name="zgil_is_weekend_holiday" optional="show"/>
+                <field name="zgil_approval_state" decoration-success="zgil_approval_state == 'approved'" decoration-warning="zgil_approval_state == 'submitted'" decoration-danger="zgil_approval_state == 'rejected'"/>
+                <field name="zgil_reopen_reason" optional="hide"/>
+                <button name="action_submit_timesheet" type="object" string="Submit" invisible="zgil_approval_state != 'draft'"/>
+                <button name="action_approve_timesheet" type="object" string="Approve" invisible="zgil_approval_state != 'submitted'" groups="hr_timesheet.group_timesheet_manager"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

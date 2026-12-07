@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_zgil_bant" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.zgil.bant</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="BANT Qualification" name="zgil_bant">
+                    <group>
+                        <group>
+                            <field name="zgil_budget_confirmed"/>
+                            <field name="zgil_authority"/>
+                            <field name="zgil_timeline"/>
+                            <field name="zgil_bant_score"/>
+                        </group>
+                        <group>
+                            <field name="zgil_need"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_users_form_zgil_sales_target" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.zgil.sales.target</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Sales Target (CRM-41)" name="zgil_sales_target">
+                    <group>
+                        <field name="zgil_sales_target"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

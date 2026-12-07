@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="edit_project_zgil_project_ext" model="ir.ui.view">
+        <field name="name">project.project.form.inherit.zgil.project.ext</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//div[hasclass('oe_title')]" position="before">
+                <div class="text-muted fw-bold mb-1">
+                    <field name="zgil_code"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="EAC &amp; Closure (PRJ-25 / PRJ-39)" name="zgil_eac_closure">
+                    <group>
+                        <group string="EAC Cost Forecasting">
+                            <field name="zgil_avg_hourly_rate"/>
+                            <field name="zgil_actual_cost"/>
+                            <field name="zgil_remaining_hours"/>
+                            <field name="zgil_eac_cost"/>
+                        </group>
+                        <group string="Closure Controls">
+                            <field name="zgil_closure_override" groups="project.group_project_manager"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

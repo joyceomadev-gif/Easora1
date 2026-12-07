@@ -41,6 +41,30 @@ class CrossoveredBudget(models.Model):
         required=True,
         tracking=True,
     )
+    zgil_version = fields.Integer(
+        string="Budget Version",
+        default=1,
+        copy=False,
+        tracking=True,
+    )
+    zgil_parent_budget_id = fields.Many2one(
+        "crossovered.budget",
+        string="Previous Version",
+        copy=False,
+    )
+
+    def action_create_new_version(self):
+        """BUD-06: Clone budget & lines into a new draft revision with incremented zgil_version."""
+        self.ensure_one()
+        new_version = (self.zgil_version or 1) + 1
+        base_name = (self.name or "Budget").split(" (v")[0]
+        new_budget = self.copy({
+            "name": f"{base_name} (v{new_version})",
+            "state": "draft",
+            "zgil_version": new_version,
+            "zgil_parent_budget_id": self.id,
+        })
+        return new_budget
 
     def _check_budget_tier_validation(self):
         for budget in self:

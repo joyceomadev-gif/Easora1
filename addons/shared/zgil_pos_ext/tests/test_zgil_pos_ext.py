@@ -472,6 +472,112 @@ class TestZgilPosExt(TransactionCase):
             self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([p_lot])
         self.assertIn("POS-42", str(ctx.exception))
 
+    def test_13_pos71_server_price_override_blocked_and_audited(self):
+        """S8r2-B1 / POS-71: Price override below list_price is blocked server-side unless Manager PIN approved."""
+        mgr_emp = self.env["hr.employee"].create({
+            "name": "POS Price Mgr",
+            "company_id": self.company.id,
+            "pin": "4321",
+            "user_id": self.env.user.id,
+        })
+        self.pos_config.advanced_employee_ids = [Command.link(mgr_emp.id)]
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+
+        # self.product has list_price=100.0; cashier tries to sell at 1.00
+        bad_payload = self._build_order_payload(session, 1.0, [(self.pm_cash, 1.0)], qty=1.0)
+        bad_payload["lines"][0][2]["price_unit"] = 1.0
+        with self.assertRaises(ValidationError) as ctx:
+            self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([bad_payload])
+        self.assertIn("POS-71", str(ctx.exception))
+
+        # With valid Manager PIN -> succeeds and logs price_override
+        ok_payload = self._build_order_payload(session, 50.0, [(self.pm_cash, 50.0)], qty=1.0)
+        ok_payload["lines"][0][2]["price_unit"] = 50.0
+        ok_payload["zgil_price_approver_pin"] = "4321"
+        self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([ok_payload])
+        audit = self.env["zgil.pos.audit.log"].search([
+            ("session_id", "=", session.id),
+            ("action_type", "=", "price_override"),
+            ("approver_id", "=", mgr_emp.id),
+        ])
+        self.assertTrue(audit)
+
+    def test_14_pos40_multi_lot_qty_not_double_counted(self):
+        """S8r2-M1 / POS-40: A single line of qty 2 across two lots against 2 units on hand succeeds."""
+        lot_prod = self.env["product.product"].create({
+            "name": "POS40 Multi-Lot Item",
+            "type": "consu",
+            "is_storable": True,
+            "tracking": "lot",
+            "list_price": 100.0,
+            "available_in_pos": True,
+        })
+        lot_a = self.env["stock.lot"].create({"name": "LOT-A", "product_id": lot_prod.id, "company_id": self.company.id})
+        lot_b = self.env["stock.lot"].create({"name": "LOT-B", "product_id": lot_prod.id, "company_id": self.company.id})
+        wh = self.pos_config.picking_type_id.warehouse_id
+        self.env["stock.quant"]._update_available_quantity(lot_prod, wh.lot_stock_id, 1.0, lot_id=lot_a)
+        self.env["stock.quant"]._update_available_quantity(lot_prod, wh.lot_stock_id, 1.0, lot_id=lot_b)
+
+        self.pos_config.zgil_block_negative_stock = True
+        session = self.env["pos.session"].create({"config_id": self.pos_config.id})
+        session.action_pos_session_open()
+
+        payload = self._build_order_payload(session, 200.0, [(self.pm_cash, 200.0)], qty=2.0)
+        payload["lines"][0][2]["product_id"] = lot_prod.id
+        payload["lines"][0][2]["pack_lot_ids"] = [
+            [0, 0, {"lot_name": "LOT-A"}],
+            [0, 0, {"lot_name": "LOT-B"}],
+        ]
+        # Verify stock check directly and via sync_from_ui (POS-40 must not double-count qty)
+        check = self.pos_config.zgil_check_online_stock_and_lots([{
+            "product_id": lot_prod.id,
+            "qty": 2.0,
+            "lot_names": ["LOT-A", "LOT-B"],
+        }])
+        self.assertTrue(check["ok"])
+        self.cashier_user.group_ids = [Command.link(self.env.ref("stock.group_stock_user").id)]
+        res = self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([payload])
+        self.assertTrue(res.get("pos.order"))
+
+    def test_15_pos18_ui_audit_uuid_flow_and_default_cap(self):
+        """S8r2-M2 & S8r2-m1: Fresh config defaults to 10% cap; UI audit row keyed by uuid unlocks sync."""
+        fresh_cfg = self.env["pos.config"].create({
+            "name": "Fresh Default Cap Till",
+            "company_id": self.company.id,
+            "journal_id": self.sales_journal.id,
+            "payment_method_ids": [Command.set([self.pm_card.id])],
+        })
+        self.assertAlmostEqual(fresh_cfg.zgil_max_cashier_discount_pct, 10.0, places=2)
+
+        mgr_emp = self.env["hr.employee"].create({
+            "name": "POS UI Flow Mgr",
+            "company_id": self.company.id,
+            "pin": "5555",
+            "user_id": self.env.user.id,
+        })
+        fresh_cfg.advanced_employee_ids = [Command.link(mgr_emp.id)]
+        session = self.env["pos.session"].create({"config_id": fresh_cfg.id})
+        session.action_pos_session_open()
+
+        order_uuid = str(uuid.uuid4())
+        # Step 1 (UI): cashier logs audit row with client-generated pos_reference + order_uuid
+        self.env["zgil.pos.audit.log"].with_user(self.cashier_user).log_pos_exception({
+            "session_id": session.id,
+            "order_uuid": order_uuid,
+            "pos_reference": "Order 00042-001-0007",
+            "cashier_id": self.cashier_emp.id,
+            "approver_pin": "5555",
+            "action_type": "discount_override",
+            "details": "UI flow 50% discount",
+        })
+        # Step 2 (UI): sync_from_ui sends the order with that uuid (without PIN in order payload)
+        payload = self._build_order_payload(session, 50.0, [(self.pm_card, 50.0)], qty=1.0, order_uuid=order_uuid)
+        payload["lines"][0][2]["discount"] = 50.0
+        res = self.env["pos.order"].with_user(self.cashier_user).sync_from_ui([payload])
+        order = self.env["pos.order"].browse(res["pos.order"][0]["id"])
+        self.assertEqual(order.state, "paid")
+
 
 @tagged("post_install", "-at_install", "zgil_pos_ext")
 class TestZgilPosHttp(HttpCase):

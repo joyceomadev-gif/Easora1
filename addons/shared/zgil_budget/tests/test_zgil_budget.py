@@ -320,3 +320,25 @@ class TestZgilBudget(TransactionCase):
         self.assertEqual(transfer.state, "done")
         self.assertAlmostEqual(src_line.planned_amount, -7500.0)
         self.assertAlmostEqual(dst_line.planned_amount, -7500.0)
+
+    def test_09_bud06_budget_versioning(self):
+        """BUD-06: Creating a new budget version clones lines and increments zgil_version."""
+        budget = self.env["crossovered.budget"].create({
+            "name": "FY26 Operating",
+            "date_from": self.year_start,
+            "date_to": self.year_end,
+            "company_id": self.company.id,
+            "crossovered_budget_line": [Command.create({
+                "general_budget_id": self.budget_post.id,
+                "analytic_account_id": self.analytic_opex.id,
+                "date_from": self.year_start,
+                "date_to": self.year_end,
+                "planned_amount": -1000.0,
+            })],
+        })
+        self.assertEqual(budget.zgil_version, 1)
+        v2 = budget.action_create_new_version()
+        self.assertEqual(v2.zgil_version, 2)
+        self.assertEqual(v2.zgil_parent_budget_id, budget)
+        self.assertEqual(v2.state, "draft")
+        self.assertEqual(len(v2.crossovered_budget_line), 1)

@@ -259,3 +259,17 @@ class TestZgilStockExt(TransactionCase):
         report_action = self.env.ref("zgil_stock_ext.action_zgil_transfer_discrepancy_report")
         matched = self.env["stock.picking"].search(eval(report_action.domain))
         self.assertIn(picking, matched)
+
+    def test_07_inv26_suggest_surplus_source(self):
+        """INV-26: Orderpoint suggests another warehouse in the same company with surplus stock."""
+        self.env["stock.quant"]._update_available_quantity(self.product, self.wh2.lot_stock_id, 25.0)
+        rule = self.env["stock.warehouse.orderpoint"].create({
+            "product_id": self.product.id,
+            "warehouse_id": self.wh1.id,
+            "location_id": self.wh1.lot_stock_id.id,
+            "product_min_qty": 5.0,
+            "product_max_qty": 10.0,
+        })
+        res = rule.action_suggest_surplus_source()
+        self.assertEqual(res[rule.id], self.wh2.id)
+        self.assertEqual(rule.zgil_suggested_surplus_wh_id, self.wh2)
