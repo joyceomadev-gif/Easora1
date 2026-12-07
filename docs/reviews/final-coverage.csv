@@ -1,0 +1,486 @@
+ID,Client requirement,Client section,Client priority,Doc action,Register verdict,Release (register),Final status,Evidence,Test,Release,Notes
+PRC-01,Purchase Requisition Management,1. Procurement,Critical,Develop,Relevant - Enhance,R1,CONFIRMED,E2E requisition -> RFQ (scripts/test_r1_retail_cycle.py),scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,Per-warehouse stock and budget warning on request lines
+PRC-02,Requisition Approval Workflow,1. Procurement,Critical,Develop,Relevant - Build,R1,CONFIRMED,E2E approval on purchase.request (tier.validation),scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,Tier hook on purchase.request
+PRC-03,Stock Availability Check,1. Procurement,Critical,Enhance,Relevant - Enhance,R1,CONFIRMED,E2E stock availability warning on request line,scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,Configuration / small ZGIL extension
+PRC-04,Budget Availability Check,1. Procurement,Critical,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Full ZGIL build
+PRC-05,Supplier Quotation Management,1. Procurement,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRC-06,Supplier Quotation Comparison,1. Procurement,Critical,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Call-for-tenders comparison is native; delivery-term/rating columns not built
+PRC-07,Supplier Evaluation,1. Procurement,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,"Supplier scorecard is a SQL view/report only, no workflow"
+PRC-08,Purchase Order Approval,1. Procurement,Critical,Develop,Relevant - Enhance,R1,CONFIRMED,Tier definitions on purchase.order (zgil_approval tests),addons/shared/*/tests (suite run),R1,Tier definitions by department and authority limit
+PRC-09,Purchase Order Amendment Control,1. Procurement,High,Develop,Relevant - Build,R2,CONFIRMED,"Revision lock probes: officer write blocked, revision path succeeds",addons/shared/*/tests (suite run),R2,PO line lock plus revision in zgil_purchase_ext
+PRC-10,Purchase Order Cancellation,1. Procurement,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Mandatory cancel reason field
+PRC-11,Partial Order Fulfilment,1. Procurement,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRC-12,Outstanding Purchase Orders,1. Procurement,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Outstanding PO view only
+PRC-13,Blanket Purchase Orders,1. Procurement,Medium,Enhance,Relevant - Native CE,R2,PARTIAL,Code/field present; not exercised in this review,,R2,Blanket orders native; no ZGIL extension
+PRC-14,Purchase Contracts,1. Procurement,Medium,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+PRC-15,Scheduled Deliveries,1. Procurement,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,"Split delivery is a free-text note on the PO line, not per-date quantities"
+PRC-16,Supplier Advance Payments,1. Procurement,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of AP-12 (primary).,,Defer/drop,
+PRC-17,Purchase Order Commitment,1. Procurement,Critical,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of BUD-11 (primary).,,Defer/drop,
+PRC-18,Procurement History,1. Procurement,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRC-19,Procurement Analytics,1. Procurement,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+INV-01,Multi-Site Management,2. Inventory & Warehouse,Critical,Enhance,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration / small ZGIL extension
+INV-02,Multi-Warehouse Management,2. Inventory & Warehouse,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-03,Storage Location Hierarchy,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-04,Location-Specific Stock Balance,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-05,Location Access Control,2. Inventory & Warehouse,High,Develop,Relevant - Build,R2,CONFIRMED,E2E + record-rule probes: cashier sees only allowed warehouse,scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R2,Full ZGIL build
+INV-06,Location Capacity Management,2. Inventory & Warehouse,Medium,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INV-07,Location Barcode Management,2. Inventory & Warehouse,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INV-08,Goods Receiving Management,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-09,Partial Goods Receipt,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-10,Goods Inspection,2. Inventory & Warehouse,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,quality_control_oca exists in image but is in no plan; 2/3-step receipt config not proven
+INV-11,Quarantine Management,2. Inventory & Warehouse,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INV-12,Putaway Management,2. Inventory & Warehouse,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-13,Internal Stock Transfers,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-14,Inter-Warehouse Transfers,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-15,Inter-Site Transfers,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-16,Transfer Request Workflow,2. Inventory & Warehouse,Critical,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Internal-transfer tier hook exists; no transfer-request object
+INV-17,Dispatch Confirmation,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-18,Goods-in-Transit Management,2. Inventory & Warehouse,Critical,Develop,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,In-transit list/report only
+INV-19,Transfer Receipt Confirmation,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-20,Transfer Discrepancy Management,2. Inventory & Warehouse,High,Develop,Relevant - Enhance,R2,CONFIRMED,Discrepancy fields + report action resolve (test_06),addons/shared/*/tests (suite run),R2,Configuration / small ZGIL extension
+INV-21,Stock Reservation,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-22,Stock Allocation,2. Inventory & Warehouse,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of INV-21 (CE reservation is allocation).,,Defer/drop,
+INV-23,Reordering Rules,2. Inventory & Warehouse,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-24,Safety Stock Management,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INV-25,Replenishment Planning,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INV-26,Multi-Site Replenishment,2. Inventory & Warehouse,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+INV-27,Demand Forecasting,2. Inventory & Warehouse,Medium,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+INV-28,Batch Management,2. Inventory & Warehouse,High,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-29,Serial Number Tracking,2. Inventory & Warehouse,High,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-30,Expiry Date Management,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-31,FEFO Management,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-32,Cycle Counting,2. Inventory & Warehouse,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Cycle counting relies on scheduled physical inventory; OCA stock_cycle_count not installed
+INV-33,Stock Adjustment Approval,2. Inventory & Warehouse,Critical,Develop,Relevant - Build,R1,CONFIRMED,Adjustment approval tests incl. snapshot reset probe,addons/shared/*/tests (suite run),R1,Tier hook on inventory adjustment plus value threshold
+INV-34,Negative Stock Control,2. Inventory & Warehouse,High,Enhance,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Extend to internal transfers and offline POS exemption (C3); first confirm CE has no native flag
+INV-35,Stock Ageing Analysis,2. Inventory & Warehouse,High,Develop,Relevant - Enhance,R2,CONFIRMED,Stock ageing SQL view returns rows (test_01),addons/shared/*/tests (suite run),R2,SQL view on quant in_date with age buckets
+INV-36,ABC Inventory Analysis,2. Inventory & Warehouse,Medium,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: periodic report
+INV-37,Landed Cost Management,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INV-38,Stock Valuation,2. Inventory & Warehouse,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INV-39,Warehouse Barcode Operations,2. Inventory & Warehouse,High,Develop,Relevant - Native CE,R2,PENDING,Planned Release 2,,R2,Keyboard-wedge scanning only; no barcode UI
+INV-40,Inventory Movement Audit Trail,2. Inventory & Warehouse,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-01,Chart of Accounts Management,3. Financial Accounting - GL,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-02,General Journal Management,3. Financial Accounting - GL,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-03,Journal Approval Workflow,3. Financial Accounting - GL,Critical,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Tier domain limited to manual entries (move_type = entry)
+GL-04,Recurring Journals,3. Financial Accounting - GL,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,om_recurring_payments recurs payments/entries; not exercised
+GL-05,Journal Reversal,3. Financial Accounting - GL,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-06,Automatic Journal Generation,3. Financial Accounting - GL,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-07,Multiple Accounting Ledgers,3. Financial Accounting - GL,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+GL-08,Parallel Accounting,3. Financial Accounting - GL,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+GL-09,Multi-Currency Accounting,3. Financial Accounting - GL,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-10,Exchange Rate Management,3. Financial Accounting - GL,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,"Revaluation module installed, FX revaluation not exercised"
+GL-11,Foreign Exchange Gain/Loss,3. Financial Accounting - GL,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Test realized and unrealized FX
+GL-12,Accounting Period Management,3. Financial Accounting - GL,Critical,Enhance,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration only
+GL-13,Period Locking,3. Financial Accounting - GL,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-14,Year-End Closing,3. Financial Accounting - GL,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+GL-15,Trial Balance,3. Financial Accounting - GL,Critical,Retain,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Trial balance via accounting_pdf_reports; not exercised on l10n_ng data
+GL-16,General Ledger Inquiry,3. Financial Accounting - GL,Critical,Retain/Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,GL inquiry via journal items/report; not exercised
+GL-17,Account Reconciliation,3. Financial Accounting - GL,High,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Reconciliation UI from om_account_reconcile; not exercised
+AP-01,Supplier Invoice Management,4. Accounts Payable,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AP-02,Three-Way Invoice Matching,4. Accounts Payable,Critical,Develop/Enhance,Relevant - Enhance,R1,CONFIRMED,E2E 3-way match flag/hold on stockable bill,scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,Configuration / small ZGIL extension
+AP-03,Invoice Approval Workflow,4. Accounts Payable,Critical,Develop,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Tier definitions per amount threshold
+AP-04,Invoice Tolerance Management,4. Accounts Payable,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Tolerance % on 3-way match implemented; not exercised with a tolerance breach
+AP-05,Duplicate Invoice Detection,4. Accounts Payable,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AP-06,Supplier Credit Notes,4. Accounts Payable,High,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AP-07,Supplier Ageing Analysis,4. Accounts Payable,Critical,Retain,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Aged payable report installed; not exercised
+AP-08,Supplier Reconciliation,4. Accounts Payable,High,Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+AP-09,Payment Proposal Management,4. Accounts Payable,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Payment order selection installed; proposal workflow not exercised
+AP-10,Payment Approval Workflow,4. Accounts Payable,Critical,Develop,Relevant - Build,R1,CONFIRMED,E2E payment approval on account.payment,scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,Tier hook on account.payment and payment orders
+AP-11,Batch Payment Processing,4. Accounts Payable,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration only
+AP-12,Supplier Advance Management,4. Accounts Payable,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+AP-13,Payment Allocation,4. Accounts Payable,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AP-14,Withholding Tax Management,4. Accounts Payable,Critical,Enhance,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration / small ZGIL extension
+AP-15,Supplier Payment History,4. Accounts Payable,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AP-16,Supplier Account Statements,4. Accounts Payable,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,customer_statement installed; supplier side not exercised
+AR-01,Customer Invoice Management,5. Accounts Receivable,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AR-02,Customer Credit Notes,5. Accounts Receivable,High,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AR-03,Customer Credit Limits,5. Accounts Receivable,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AR-04,Credit Control,5. Accounts Receivable,Critical,Develop/Enhance,Relevant - Enhance,R1,CONFIRMED,Credit-limit block tests (sale confirm + POS Customer Account),addons/shared/*/tests (suite run),R1,Configuration / small ZGIL extension
+AR-05,Credit Override Approval,5. Accounts Receivable,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Credit-override request model hooked to zgil_approval
+AR-06,Customer Ageing Analysis,5. Accounts Receivable,Critical,Retain,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Aged receivable report installed; not exercised
+AR-07,Customer Payment Allocation,5. Accounts Receivable,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AR-08,Customer Reconciliation,5. Accounts Receivable,High,Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+AR-09,Customer Statements,5. Accounts Receivable,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration only
+AR-10,Automated Payment Reminders,5. Accounts Receivable,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,om_account_followup installed; reminder policies not configured/tested
+AR-11,Debt Collection Management,5. Accounts Receivable,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Promise-to-pay field if missing
+AR-12,Customer Receipt Management,5. Accounts Receivable,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+AR-13,Bad Debt Management,5. Accounts Receivable,High,Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+CSH-01,Multiple Bank Accounts,6. Cash & Bank,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CSH-02,Cashbook Management,6. Cash & Bank,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CSH-03,Bank Statement Import,6. Cash & Bank,High,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Bank statement import installed; local NG bank format unverified
+CSH-04,Automated Bank Reconciliation,6. Cash & Bank,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Automated reconciliation not exercised
+CSH-05,Manual Bank Reconciliation,6. Cash & Bank,Critical,Retain,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Reconciliation UI installed; manual matching not exercised
+CSH-06,Bank Transfer Management,6. Cash & Bank,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CSH-07,Petty Cash Management,6. Cash & Bank,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+CSH-08,Employee Cash Advances,6. Cash & Bank,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: employee advance account with manual clearing
+CSH-09,Payment Batch Management,6. Cash & Bank,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of AP-11.,,Defer/drop,
+CSH-10,Payment Authorization,6. Cash & Bank,Critical,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of AP-10.,,Defer/drop,
+CSH-11,Cash Flow Forecasting,6. Cash & Bank,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Cash forecast module installed; forecast from open AR/AP unverified
+CSH-12,Cash Position Dashboard,6. Cash & Bank,High,Develop,Relevant - Enhance,R2,CONFIRMED,Cash position report returns rows on l10n_ng chart,addons/shared/*/tests (suite run),R2,Configuration / small ZGIL extension
+CSH-13,Bank Charges Management,6. Cash & Bank,Medium,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CSH-14,Post-Dated Cheque Management,6. Cash & Bank,Medium,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Check printing is not post-dated cheque tracking; verify or build a light tracker
+CSH-15,Cash and Bank Reports,6. Cash & Bank,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration only
+FA-01,Fixed Asset Register,7. Fixed Assets,Critical,Retain/Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,om_account_asset installed; register not exercised on tenant data
+FA-02,Asset Acquisition,7. Fixed Assets,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Asset from vendor bill line not exercised
+FA-03,Asset Categories,7. Fixed Assets,High,Enhance,Relevant - Native CE,R2,PENDING,Planned Release 2,,R2,Configuration only
+FA-04,Asset Depreciation,7. Fixed Assets,Critical,Retain/Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Depreciation run not exercised
+FA-05,Multiple Depreciation Methods,7. Fixed Assets,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Check which methods exist
+FA-06,Depreciation Schedules,7. Fixed Assets,Critical,Enhance,Relevant - Native CE,R2,PENDING,Planned Release 2,,R2,Configuration only
+FA-07,Asset Revaluation,7. Fixed Assets,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+FA-08,Asset Impairment,7. Fixed Assets,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+FA-09,Asset Disposal,7. Fixed Assets,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Disposal postings not exercised
+FA-10,Asset Transfers,7. Fixed Assets,High,Enhance,Relevant - Build,R3,CONFIRMED,"Asset transfer log model tests (zgil_asset_ext, 1 test)",addons/shared/*/tests (suite run),R3,Full ZGIL build
+FA-11,Multiple Depreciation Books,7. Fixed Assets,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+FA-12,Tax versus Accounting Depreciation,7. Fixed Assets,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+FA-13,Asset Physical Verification,7. Fixed Assets,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+FA-14,Asset Maintenance Integration,7. Fixed Assets,High,Integrate,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+ANA-01,Analytical Accounting,8. Analytical & Cost,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+ANA-02,Multiple Analytical Dimensions,8. Analytical & Cost,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+ANA-03,Cost Centre Accounting,8. Analytical & Cost,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+ANA-04,Departmental Accounting,8. Analytical & Cost,Critical,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of ANA-02/03.,,Defer/drop,
+ANA-05,Branch/Site Accounting,8. Analytical & Cost,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+ANA-06,Project Accounting,8. Analytical & Cost,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+ANA-07,Product Cost Analysis,8. Analytical & Cost,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+ANA-08,Analytical Allocation Rules,8. Analytical & Cost,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+ANA-09,Automatic Dimension Inheritance,8. Analytical & Cost,Critical,Develop,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,POS/stock analytic inheritance tested; SO/PO inheritance is native
+ANA-10,Cost Centre Profitability,8. Analytical & Cost,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,KPI templates with analytic filter
+ANA-11,Project Profitability,8. Analytical & Cost,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of PRJ-27.,,Defer/drop,
+ANA-12,Analytical Budgeting,8. Analytical & Cost,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of BUD (zgil_budget by analytic).,,Defer/drop,
+ANA-13,Analytical Reporting,8. Analytical & Cost,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Analytic pivot native; mis_builder analytic template not built
+BUD-01,Annual Budget Management,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Budget header/lines built; annual budget cycle not exercised end to end
+BUD-02,Departmental Budgets,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Departmental lines via analytic
+BUD-03,Project Budgets,9. Budget,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Full ZGIL build
+BUD-04,CAPEX Budgeting,9. Budget,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,budget_type = CAPEX
+BUD-05,OPEX Budgeting,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,budget_type = OPEX
+BUD-06,Budget Versions,9. Budget,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+BUD-07,Budget Approval,9. Budget,Critical,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Budget approval tier built; exercised only in tests
+BUD-08,Budget Allocation,9. Budget,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of BUD-01/02.,,Defer/drop,
+BUD-09,Budget Transfers,9. Budget,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Budget transfer model built; not exercised
+BUD-10,Precommitment Management,9. Budget,Critical,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Precommitment amount in zgil_budget
+BUD-11,Purchase Commitments,9. Budget,Critical,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Commitment amount in zgil_budget
+BUD-12,Actual Expenditure Tracking,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Practical amount comes from analytic lines
+BUD-13,Available Budget Calculation,9. Budget,Critical,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Available amount computed; not reconciled to a live budget
+BUD-14,Budget Overrun Control,9. Budget,Critical,Develop,Relevant - Build,R2,CONFIRMED,Overrun policy tests (4 modes) + context/create bypass probes,addons/shared/*/tests (suite run),R2,Overrun policy in zgil_budget
+BUD-15,Budget Versus Actual Reports,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Budget vs actual list/pivot; mis_builder template not built
+BUD-16,Budget Forecasting,9. Budget,Medium,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+TAX-01,Configurable Tax Engine,10. Tax & Compliance,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TAX-02,VAT Management,10. Tax & Compliance,Critical,Retain/Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,VAT calculated by l10n_ng; periodic VAT return format not verified
+TAX-03,Withholding Tax Management,10. Tax & Compliance,Critical,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of AP-14.,,Defer/drop,
+TAX-04,WHT Certificates,10. Tax & Compliance,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,WHT certificate QWeb report exists; not generated on tenant data
+TAX-05,Tax Reporting,10. Tax & Compliance,Critical,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Tax report via accounting_pdf_reports; NG format not verified
+TAX-06,Tax Reconciliation,10. Tax & Compliance,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+TAX-07,Tax Audit Trail,10. Tax & Compliance,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TAX-08,Tax Period Management,10. Tax & Compliance,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+TAX-09,E-Invoicing Integration,10. Tax & Compliance,High,Integrate,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,E-invoicing: UBL/CII export only; no NG portal connector
+TAX-10,Multi-Country Tax Configuration,10. Tax & Compliance,Medium,Develop,Not relevant,Defer / drop,DROPPED,Register verdict: Not relevant,,Defer / drop,
+RPT-01,Trial Balance,11. Financial Reporting,Critical,Retain,Duplicate,,REPLACED,Register: duplicate; Dup of GL-15.,,Defer/drop,
+RPT-02,General Ledger Report,11. Financial Reporting,Critical,Retain,Duplicate,,REPLACED,Register: duplicate; Dup of GL-16.,,Defer/drop,
+RPT-03,Balance Sheet,11. Financial Reporting,Critical,Retain,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Balance sheet via accounting_pdf_reports; not exercised
+RPT-04,Profit and Loss,11. Financial Reporting,Critical,Retain,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,P&L via accounting_pdf_reports; not exercised
+RPT-05,Cash Flow Statement,11. Financial Reporting,Critical,Retain/Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Cash flow statement: template/tagging missing (R3)
+RPT-06,Aged Receivables,11. Financial Reporting,Critical,Retain,Duplicate,,REPLACED,Register: duplicate; Dup of AR-06.,,Defer/drop,
+RPT-07,Aged Payables,11. Financial Reporting,Critical,Retain,Duplicate,,REPLACED,Register: duplicate; Dup of AP-07.,,Defer/drop,
+RPT-08,Bank Reconciliation Report,11. Financial Reporting,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of CSH-15.,,Defer/drop,
+RPT-09,Budget Versus Actual,11. Financial Reporting,Critical,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of BUD-15.,,Defer/drop,
+RPT-10,Cost Centre Reports,11. Financial Reporting,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of ANA-10/13.,,Defer/drop,
+RPT-11,Project Profitability,11. Financial Reporting,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of PRJ-27.,,Defer/drop,
+RPT-12,Branch Profitability,11. Financial Reporting,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of ANA-05/13.,,Defer/drop,
+RPT-13,Product Profitability,11. Financial Reporting,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of POS-76.,,Defer/drop,
+RPT-14,Fixed Asset Register Report,11. Financial Reporting,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of FA-01.,,Defer/drop,
+RPT-15,Depreciation Schedule,11. Financial Reporting,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of FA-06.,,Defer/drop,
+RPT-16,Tax Reports,11. Financial Reporting,Critical,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of TAX-05.,,Defer/drop,
+RPT-17,Financial Ratios,11. Financial Reporting,High,Develop,Relevant - Enhance,R3,PARTIAL,Code/field present; not exercised in this review,,R3,Financial ratios SQL model added in R3 commit; not in any plan
+RPT-18,Consolidated Financial Statements,11. Financial Reporting,High,Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Consolidation beyond multi-company reporting not built (Enterprise-grade eliminations)
+RPT-19,Analytical Financial Reports,11. Financial Reporting,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of ANA-13.,,Defer/drop,
+RPT-20,Management Dashboard,11. Financial Reporting,High,Develop,Relevant - Enhance,R2,CONFIRMED,Management KPI report returns rows on l10n_ng chart,addons/shared/*/tests (suite run),R2,Avoid om_spreadsheet_* in 512 MB tenants
+INT-01,Procurement-Budget Integration,12. Cross-Module Integration,Critical,-,Relevant - Build,R2,CONFIRMED,Budget precommitment/commitment counted once (zgil_budget tests),addons/shared/*/tests (suite run),R2,Full ZGIL build
+INT-02,Procurement-Inventory Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R1,CONFIRMED,E2E PO -> receipt,addons/shared/*/tests (suite run),R1,
+INT-03,Inventory-Finance Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R1,CONFIRMED,E2E stock valuation -> GL,addons/shared/*/tests (suite run),R1,
+INT-04,Purchase-Invoice Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R1,CONFIRMED,E2E PO/receipt -> vendor bill,addons/shared/*/tests (suite run),R1,
+INT-05,Three-Way Matching,12. Cross-Module Integration,Critical,-,Duplicate,,REPLACED,Register: duplicate; Dup of AP-02.,,Defer/drop,
+INT-06,Supplier Payment Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R1,CONFIRMED,E2E approved payment updates AP/bank,addons/shared/*/tests (suite run),R1,
+INT-07,Inventory Valuation Integration,12. Cross-Module Integration,Critical,-,Relevant - Enhance,R1,CONFIRMED,E2E valuation-vs-GL reconciliation 0.00 variance,scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,Configuration / small ZGIL extension
+INT-08,Analytical Dimension Integration,12. Cross-Module Integration,Critical,-,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration / small ZGIL extension
+INT-09,Fixed Asset-Purchase Integration,12. Cross-Module Integration,High,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+INT-10,Fixed Asset-GL Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+INT-11,Sales-Receivables Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INT-12,Cash-Bank Integration,12. Cross-Module Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+INT-13,Budget-GL Integration,12. Cross-Module Integration,Critical,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+INT-14,Audit Trail Integration,12. Cross-Module Integration,Critical,-,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration / small ZGIL extension
+CRM-01,Lead Management,13. CRM,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-02,Lead Source Management,13. CRM,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-03,Lead Assignment,13. CRM,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-04,Lead Distribution Rules,13. CRM,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-05,Lead Qualification,13. CRM,Critical,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Stage/tag qualification native; BANT fields not built
+CRM-06,Lead Scoring,13. CRM,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-07,Lead Conversion,13. CRM,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-08,Opportunity Management,13. CRM,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-09,Sales Pipeline Management,13. CRM,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-10,Multiple Sales Pipelines,13. CRM,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-11,Opportunity Assignment,13. CRM,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of CRM-03.,,Defer/drop,
+CRM-12,Opportunity Probability,13. CRM,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-13,Expected Revenue Forecasting,13. CRM,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-14,Sales Activity Management,13. CRM,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-15,Automated Follow-up Reminders,13. CRM,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-16,Customer Interaction History,13. CRM,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-17,Customer Contact Management,13. CRM,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-18,Customer Segmentation,13. CRM,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-19,Customer Classification,13. CRM,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of CRM-18.,,Defer/drop,
+CRM-20,Sales Quotation Management,13. CRM,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-21,Quotation Approval,13. CRM,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Discount-limit tier rules
+CRM-22,Quotation Version Control,13. CRM,High,Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: duplicate quotation
+CRM-23,Quotation Follow-up,13. CRM,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-24,Sales Order Conversion,13. CRM,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-25,Customer Credit Check,13. CRM,High,Integrate,Duplicate,,REPLACED,Register: duplicate; Dup of AR-04.,,Defer/drop,
+CRM-26,Sales Target Management,13. CRM,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Team targets native; individual targets not built
+CRM-27,Sales Performance Monitoring,13. CRM,Critical,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Sales analysis vs target; not exercised
+CRM-28,Sales Commission Management,13. CRM,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: report only
+CRM-29,Sales Forecasting,13. CRM,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of CRM-13 plus sales analysis.,,Defer/drop,
+CRM-30,Lost Opportunity Analysis,13. CRM,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-31,Competitor Tracking,13. CRM,Medium,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+CRM-32,Customer Complaint Management,13. CRM,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Optional service tier
+CRM-33,Customer Satisfaction Tracking,13. CRM,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+CRM-34,Customer Contract Management,13. CRM,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: recurring invoices manually
+CRM-35,Customer Retention Management,13. CRM,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+CRM-36,CRM Dashboard,13. CRM,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-37,CRM Reports,13. CRM,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-38,Email Integration,13. CRM,High,Integrate,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-39,Calendar Integration,13. CRM,High,Integrate,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-40,Web-to-Lead,13. CRM,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+CRM-41,Campaign Management,13. CRM,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+CRM-42,WhatsApp Integration,13. CRM,Medium,Integrate,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+CRM-43,Customer Portal,13. CRM,Medium,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-01,Project Creation,14. Project Management,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-02,Project Classification,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-03,Project Numbering,14. Project Management,High,Develop,Relevant - Enhance,R2,CONFIRMED,Project code sequence test,addons/shared/*/tests (suite run),R2,Configuration / small ZGIL extension
+PRJ-04,Project Customer Assignment,14. Project Management,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-05,Project Manager Assignment,14. Project Management,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-06,Project Team Management,14. Project Management,Critical,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-07,Project Department Assignment,14. Project Management,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+PRJ-08,Project Status Management,14. Project Management,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-09,Project Approval,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+PRJ-10,Project Planning,14. Project Management,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-11,Project Task Management,14. Project Management,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-12,Task Dependencies,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-13,Task Prioritization,14. Project Management,High,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-14,Task Assignment,14. Project Management,Critical,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-15,Task Deadline Management,14. Project Management,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-16,Project Milestone Management,14. Project Management,Critical,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-17,Project Gantt Chart,14. Project Management,High,Enhance/Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,web_timeline installed; project timeline view not verified
+PRJ-18,Kanban Project Management,14. Project Management,High,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-19,Project Calendar,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-20,Project Resource Planning,14. Project Management,Critical,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,Resource planning dropped (Planning is Enterprise); utilisation report only
+PRJ-21,Resource Availability,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+PRJ-22,Resource Utilization,14. Project Management,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of TS-27.,,Defer/drop,
+PRJ-23,Project Budget Management,14. Project Management,Critical,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of BUD-03.,,Defer/drop,Project budget = analytic lines on zgil_budget; not exercised per project
+PRJ-24,Project Cost Management,14. Project Management,Critical,Enhance,Relevant - Native CE,R2,PARTIAL,Code/field present; not exercised in this review,,R2,Project cost from analytic lines (native); not exercised
+PRJ-25,Project Cost Forecasting,14. Project Management,High,Develop,Relevant - Build,R3,CONFIRMED,Estimate-at-completion test,addons/shared/*/tests (suite run),R3,Full ZGIL build
+PRJ-26,Project Revenue Management,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-27,Project Profitability,14. Project Management,Critical,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-28,Project Expense Management,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-29,Project Procurement,14. Project Management,High,Integrate,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+PRJ-30,Project Inventory Management,14. Project Management,Critical,Integrate,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Analytic on stock moves; project stock integration not built
+PRJ-31,Project Timesheet Integration,14. Project Management,Critical,Integrate,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRJ-32,Project Progress Tracking,14. Project Management,Critical,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-33,Project Deliverables,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+PRJ-34,Document Management,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-35,Project Change Management,14. Project Management,High,Develop,Relevant - Build,R3,CONFIRMED,Change request + approval test,addons/shared/*/tests (suite run),R3,Full ZGIL build
+PRJ-36,Project Risk Management,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: tasks tagged 'Risk'
+PRJ-37,Project Issue Management,14. Project Management,High,Develop,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+PRJ-38,Project Approval and Sign-off,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+PRJ-39,Project Closure,14. Project Management,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+PRJ-40,Project Performance Dashboard,14. Project Management,Critical,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Project updates + pivots; no dedicated dashboard
+PRJ-41,Project Reports,14. Project Management,Critical,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-42,Multiple Project Management,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PRJ-43,Project Templates,14. Project Management,High,Enhance,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: duplicate project
+PRJ-44,Recurring Projects,14. Project Management,Medium,Develop,Not relevant,Defer / drop,DROPPED,Register verdict: Not relevant,,Defer / drop,
+PRJ-45,Customer Project Portal,14. Project Management,Medium,Develop,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+PCT-01,Project Scope Control,14a. Project Controls,High,-,Duplicate,,REPLACED,Register: duplicate; Dup of PRJ-35.,,Defer/drop,
+PCT-02,Project Budget Control,14a. Project Controls,Critical,-,Duplicate,,REPLACED,Register: duplicate; Dup of BUD-14.,,Defer/drop,
+PCT-03,Project Schedule Control,14a. Project Controls,High,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PCT-04,Project Resource Control,14a. Project Controls,High,-,Duplicate,,REPLACED,Register: duplicate; Dup of PRJ-22 (report only).,,Defer/drop,
+PCT-05,Project Cost Approval,14a. Project Controls,High,-,Duplicate,,REPLACED,Register: duplicate; Covered by zgil_approval on PO/bill/expense by project.,,Defer/drop,
+PCT-06,Project Billing Control,14a. Project Controls,Critical,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Unbilled timesheet views native; not exercised
+PCT-07,Project Document Control,14a. Project Controls,High,-,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+PCT-08,Project Audit Trail,14a. Project Controls,Critical,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Tracking on budget/assignee/dates not implemented
+TS-01,Employee Timesheet Entry,15. Timesheet,Critical,Develop/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-02,Daily Timesheet,15. Timesheet,Critical,Develop/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-03,Weekly Timesheet,15. Timesheet,Critical,Develop/Enhance,Relevant - Build,R3,PARTIAL,Code/field present; not exercised in this review,,R3,Weekly/monthly sheet states built in zgil_timesheet_ext; not in any plan
+TS-04,Monthly Timesheet,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,Code/field present; not exercised in this review,,R3,Monthly summary built; not packaged
+TS-05,Project-Based Timesheet,15. Timesheet,Critical,Integrate,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-06,Task-Based Timesheet,15. Timesheet,Critical,Integrate,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-07,Customer-Based Timesheet,15. Timesheet,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-08,Departmental Timesheet,15. Timesheet,High,Develop,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+TS-09,Internal Activity Timesheet,15. Timesheet,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-10,Billable Hours,15. Timesheet,Critical,Develop/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-11,Non-Billable Hours,15. Timesheet,Critical,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-12,Timesheet Timer,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Timer not built (Enterprise feature)
+TS-13,Manual Time Entry,15. Timesheet,Critical,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-14,Time Entry Description,15. Timesheet,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-15,Timesheet Submission,15. Timesheet,Critical,Develop,Relevant - Build,R3,CONFIRMED,"Timesheet submit/approve tests (zgil_timesheet_ext, 3 tests)",addons/shared/*/tests (suite run),R3,State plus submit in zgil_timesheet_ext
+TS-16,Timesheet Approval,15. Timesheet,Critical,Develop,Relevant - Build,R3,CONFIRMED,Timesheet approval tests,addons/shared/*/tests (suite run),R3,Manager approval in zgil_timesheet_ext
+TS-17,Multi-Level Approval,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Multi-level approval relies on zgil_approval; not wired
+TS-18,Timesheet Rejection,15. Timesheet,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TS-19,Timesheet Amendment,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,Code/field present; not exercised in this review,,R3,Reopen-with-reason built; not packaged
+TS-20,Timesheet Locking,15. Timesheet,Critical,Develop,Relevant - Build,R3,CONFIRMED,Approved-line lock tests,addons/shared/*/tests (suite run),R3,Lock date on approved lines
+TS-21,Timesheet Period Management,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TS-22,Timesheet Reminders,15. Timesheet,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+TS-23,Missing Timesheet Alerts,15. Timesheet,High,Develop,Relevant - Build,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Missing-timesheet report
+TS-24,Overtime Tracking,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+TS-25,Weekend and Holiday Hours,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,Code/field present; not exercised in this review,,R3,Weekend/holiday flag built; not packaged
+TS-26,Employee Workload Analysis,15. Timesheet,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+TS-27,Employee Utilization,15. Timesheet,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+TS-28,Project Time Analysis,15. Timesheet,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-29,Task Time Analysis,15. Timesheet,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-30,Planned versus Actual Hours,15. Timesheet,Critical,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-31,Timesheet Costing,15. Timesheet,Critical,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-32,Billable Rate Management,15. Timesheet,Critical,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+TS-33,Customer Time Billing,15. Timesheet,Critical,Integrate,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+TS-34,Employee Timesheet Reports,15. Timesheet,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-35,Project Timesheet Reports,15. Timesheet,Critical,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TS-36,Departmental Time Reports,15. Timesheet,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+TS-37,Timesheet Dashboard,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+TS-38,Attendance Integration,15. Timesheet,High,Integrate,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Attendance reconciliation not built
+TS-39,Payroll Integration,15. Timesheet,High,Integrate,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+TS-40,Accounting Integration,15. Timesheet,Critical,Integrate,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration / small ZGIL extension
+TS-41,Timesheet Audit Trail,15. Timesheet,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TS-42,Mobile Timesheet Entry,15. Timesheet,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+TSR-01,Employee identification,15a. Timesheet Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TSR-02,Project validation,15a. Timesheet Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TSR-03,Task validation,15a. Timesheet Business Rules,-,-,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TSR-04,Duplicate entry control,15a. Timesheet Business Rules,-,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+TSR-05,Working hour validation,15a. Timesheet Business Rules,-,-,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Working-hour validation built; not packaged
+TSR-06,Overtime authorization,15a. Timesheet Business Rules,-,-,Relevant - Build,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Full ZGIL build
+TSR-07,Submission deadline,15a. Timesheet Business Rules,-,-,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Submission deadline built; not packaged
+TSR-08,Approval responsibility,15a. Timesheet Business Rules,-,-,Relevant - Build,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Reviewer = manager or project manager
+TSR-09,Approved record protection,15a. Timesheet Business Rules,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of TS-20.,,Defer/drop,
+TSR-10,Billing eligibility,15a. Timesheet Business Rules,-,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+TSR-11,Cost allocation,15a. Timesheet Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+TSR-12,Attendance reconciliation,15a. Timesheet Business Rules,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of TS-38.,,Defer/drop,
+XI-01,CRM to Sales,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+XI-02,CRM to Project,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+XI-03,CRM to Customer,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+XI-04,Project to CRM,16. CRM-Project-Timesheet Integration,High,-,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+XI-05,Project to Timesheet,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+XI-06,Timesheet to Project,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+XI-07,Timesheet to Accounting,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+XI-08,Timesheet to Sales,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+XI-09,Project to Procurement,16. CRM-Project-Timesheet Integration,High,-,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+XI-10,Project to Inventory,16. CRM-Project-Timesheet Integration,Critical,-,Duplicate,,REPLACED,Register: duplicate; Dup of PRJ-30.,,Defer/drop,
+XI-11,Project to Accounting,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+XI-12,Project to Budget,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+XI-13,Timesheet to HR,16. CRM-Project-Timesheet Integration,Critical,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+XI-14,Timesheet to Payroll,16. CRM-Project-Timesheet Integration,High,-,Duplicate,,REPLACED,Register: duplicate; Dup of TS-39.,,Defer/drop,
+XI-15,CRM to Reporting,16. CRM-Project-Timesheet Integration,High,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-01,Multiple POS Outlets,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-02,POS Location Assignment,17. Point of Sale,High,Develop,Relevant - Enhance,R1,CONFIRMED,E2E analytic default from POS config to closing entries,scratch/final-probes2.log,R1,Configuration / small ZGIL extension
+POS-03,POS Terminal Management,17. Point of Sale,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Terminal = POS config; no separate terminal object
+POS-04,POS User Assignment,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-05,POS Operating Sessions,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-06,POS Pricing Configuration,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-07,POS Product Configuration,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-08,POS Categories,17. Point of Sale,High,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-09,POS Payment Configuration,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-10,Receipt Configuration,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-11,Quick Sales Processing,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-12,Barcode Scanning,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-13,Multiple Payment Methods,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-14,Split Payments,17. Point of Sale,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of POS-13.,,Defer/drop,
+POS-15,Customer Identification,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-16,Walk-in Customer Sales,17. Point of Sale,High,Retain,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-17,Discounts,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-18,Discount Approval,17. Point of Sale,High,Develop,Relevant - Enhance,R2,CONFIRMED,"probe: 50% discount blocked at 10% cap, PIN path audited",scratch/final-probes2.log,R2,Configuration / small ZGIL extension
+POS-19,Price Override Control,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-20,Sales Returns,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-21,Refund Management,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-22,Exchange Management,17. Point of Sale,Medium,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of POS-20: return + new sale.,,Defer/drop,
+POS-23,Suspended Transactions,17. Point of Sale,High,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Draft orders native; retrieval after logout unverified
+POS-24,Quotation/Order Conversion,17. Point of Sale,Medium,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-25,Layaway/Deferred Collection,17. Point of Sale,Medium,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+POS-26,Receipt Reprinting,17. Point of Sale,Medium,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-27,Sales Cancellation,17. Point of Sale,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+POS-28,Opening Cash Balance,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-29,Cash In/Out,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-30,Cashier Shift Management,17. Point of Sale,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Session per cashier + pos_hr login; shift handover not exercised
+POS-31,Cash Counting,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-32,Cash Reconciliation,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-33,Cash Variance Management,17. Point of Sale,High,Develop,Relevant - Enhance,R1,CONFIRMED,E2E session close with variance reason,scratch/final-probes2.log,R1,Configuration / small ZGIL extension
+POS-34,Supervisor Approval,17. Point of Sale,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,"Variance approval exists; probe could not produce a non-zero difference, staleness unverified"
+POS-35,Cashier Performance,17. Point of Sale,Medium,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
+POS-36,Real-Time Stock Availability,17. Point of Sale,High,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Stock shown in product info; no live availability badge
+POS-37,Outlet-Specific Stock,17. Point of Sale,High,Develop,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,POS stock comes from its warehouse; blocking via POS-40 only
+POS-38,Automatic Stock Deduction,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-39,Stock Reservation,17. Point of Sale,Medium,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+POS-40,Negative Stock Restriction,17. Point of Sale,High,Develop,Relevant - Enhance,R2,CONFIRMED,"probe: zero stock blocked, multi-lot qty now counted once",scratch/final-probes2.log,R2,Configuration / small ZGIL extension
+POS-41,Batch and Serial Tracking,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-42,Expiry Date Control,17. Point of Sale,High,Develop,Relevant - Enhance,R2,CONFIRMED,probe: expired lot blocked with stock on hand,scratch/final-probes2.log,R2,Configuration / small ZGIL extension
+POS-43,Product Returns to Stock,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-44,Inter-Outlet Stock Transfer,17. Point of Sale,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of INV-14.,,Defer/drop,Inter-outlet transfer = native resupply routes
+POS-45,Stock Replenishment Alerts,17. Point of Sale,Medium,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-46,Customer Purchase History,17. Point of Sale,Medium,Enhance,Relevant - Native CE,R2,PARTIAL,Code/field present; not exercised in this review,,R2,Partner POS order history native; not exercised
+POS-47,Customer Credit Sales,17. Point of Sale,High,Develop,Relevant - Enhance,R2,CONFIRMED,E2E credit sale via Customer Account with credit limit,scratch/final-probes2.log,R2,Configuration / small ZGIL extension
+POS-48,Customer Loyalty Programme,17. Point of Sale,Medium,Develop,Relevant - Native CE,R2,PARTIAL,Code/field present; not exercised in this review,,R2,Loyalty programs native; not exercised
+POS-49,Loyalty Redemption,17. Point of Sale,Medium,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-50,Customer Wallet,17. Point of Sale,Medium,Develop,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+POS-51,Gift Vouchers,17. Point of Sale,Medium,Develop,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+POS-52,Customer Discounts,17. Point of Sale,Medium,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-53,Automatic Sales Posting,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-54,Revenue Account Mapping,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-55,Tax Calculation,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-56,Payment Account Mapping,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-57,POS Session Reconciliation,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-58,Accounts Receivable Integration,17. Point of Sale,High,Develop,Duplicate,,REPLACED,Register: duplicate; Dup of POS-47.,,Defer/drop,
+POS-59,Cost of Sales Posting,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-60,Sales Returns Accounting,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-61,Daily Sales Summary,17. Point of Sale,High,Enhance,Relevant - Enhance,R2,CONFIRMED,zgil.pos.daily.summary aggregation (sale 100 + refund -40 = 60),scratch/final-probes2.log,R2,Configuration / small ZGIL extension
+POS-62,Receipt Printer Integration,17. Point of Sale,High,Integrate,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Network ESC/POS only; USB needs a local bridge that is not delivered
+POS-63,Barcode Scanner Integration,17. Point of Sale,High,Integrate,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-64,Cash Drawer Integration,17. Point of Sale,Medium,Integrate,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Cash drawer via printer kick; hardware unverified
+POS-65,Customer Display,17. Point of Sale,Medium,Integrate,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
+POS-66,Card Terminal Integration,17. Point of Sale,High,Integrate,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Card terminal: manual card method only; no NG gateway connector
+POS-67,Weighing Scale Integration,17. Point of Sale,Medium,Integrate,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
+POS-68,Offline POS Operations,17. Point of Sale,High,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Offline selling native; memory/sync benchmark on tenant limit not re-run
+POS-69,Synchronisation Monitoring,17. Point of Sale,High,Develop,Relevant - Build,R2,CONFIRMED,probe: failed sync writes one zgil.pos.sync.log row with error,scratch/final-probes2.log,R2,Full ZGIL build
+POS-70,Role-Based POS Permissions,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Code/field present; not exercised in this review,,R1,POS groups/pos_hr native; role matrix not exercised
+POS-71,Supervisor Override,17. Point of Sale,High,Develop,Relevant - Enhance,R2,CONFIRMED,"probe: price 1.00 vs list 100.00 blocked without PIN, audited with PIN",scratch/final-probes2.log,R2,Configuration / small ZGIL extension
+POS-72,Transaction Audit Trail,17. Point of Sale,High,Enhance,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Orders immutable + override log; audit coverage partial (price/discount only)
+POS-73,Cashier Sales Report,17. Point of Sale,High,Enhance,Relevant - Native CE,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Cashier report native; not exercised
+POS-74,Outlet Sales Report,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-75,Product Sales Analysis,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-76,Gross Profit Analysis,17. Point of Sale,High,Develop,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+POS-77,Payment Method Analysis,17. Point of Sale,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-78,Discount Analysis,17. Point of Sale,Medium,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-79,Refund and Cancellation Analysis,17. Point of Sale,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+POS-80,POS Dashboard,17. Point of Sale,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,POS dashboard = pivots; no dedicated dashboard
+PIN-01,POS - Inventory,18. POS Integration,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PIN-02,POS - Procurement,18. POS Integration,-,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PIN-03,POS - Finance,18. POS Integration,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PIN-04,POS - Accounts Receivable,18. POS Integration,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of POS-47.,,Defer/drop,
+PIN-05,POS - CRM,18. POS Integration,-,-,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
+PIN-06,POS - Customer Loyalty,18. POS Integration,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of POS-48.,,Defer/drop,
+PIN-07,POS - Product Management,18. POS Integration,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PIN-08,POS - Multi-Branch Management,18. POS Integration,-,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Branch analytic + multi-company reporting; not exercised
+PIN-09,POS - Payment Providers,18. POS Integration,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of POS-66.,,Defer/drop,
+PIN-10,POS - Reporting and Analytics,18. POS Integration,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of POS-80.,,Defer/drop,
+PRL-01,Terminal belongs to outlet and warehouse,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-02,Cashier uses authorised account,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-03,Open session before sale,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-04,Unique transaction reference,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-05,Completed sales not deleted,19. POS Business Rules,-,-,Relevant - Native CE,R1,CONFIRMED,E2E paid POS order delete blocked,scratch/final-probes2.log,R1,
+PRL-06,Discounts above limit need approval,19. POS Business Rules,-,-,Duplicate,,REPLACED,Register: duplicate; Dup of POS-18.,,Defer/drop,
+PRL-07,Refunds traceable to original,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-08,No self-approval,19. POS Business Rules,-,-,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Full ZGIL build
+PRL-09,Closing triggers reconciliation,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-10,Offline unique identifiers,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-11,Inventory deductions linked to POS,19. POS Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+PRL-12,Financial entries posted once,19. POS Business Rules,-,-,Relevant - Native CE,R1,CONFIRMED,Offline retry single-posting test (Sprint 2 suite),scratch/final-probes2.log,R1,
+PRL-13,Reprint access controlled and audited,19. POS Business Rules,-,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
+DR-01,1 Retain Community functionality where it meets the requirement,Development Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+DR-02,"2 Enhance existing functionality, do not duplicate",Development Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+DR-03,3 Develop new modules independently,Development Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+DR-04,4 No Enterprise module dependencies,Development Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+DR-05,5 Maintain standard posting mechanisms,Development Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
+DR-06,6 Every approval has authorization history,Development Rules,-,-,Relevant - Native CE,R1,CONFIRMED,"Authorization history on tier.review (read-only menu, tests)",scripts/test_r1_retail_cycle.py (R1_E2E_ALL_PASSED),R1,
+DR-07,7 Every financial and inventory transaction has audit trail,Development Rules,-,-,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Tracked fields + secure entries + audit log; coverage not complete across all models
+DR-08,"8 Multi-company, multi-branch, multi-warehouse, multi-location",Development Rules,-,-,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,Multi-company rules exist; multi-branch tested only for warehouses
+DR-09,9 Access rights and segregation of duties,Development Rules,-,-,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,SoD via groups; matrix not documented per role
+DR-10,10 Compatible with selected Odoo Community version,Development Rules,-,-,Relevant - Enhance,R1,PARTIAL,Code/field present; not exercised in this review,,R1,All modules load on 19.0; OCA 19.0 branch checks done for installed set only

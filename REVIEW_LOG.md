@@ -13,3 +13,4 @@ Format: `date | sprint(s) | reviewer | verdict | blockers/majors/minors | report
 2026-12-07 | Sprint 7, round 3 (fix pass dea7cb8) + Sprints 1-6 regression | tester/reviewer agent | **REJECT** | 0 blockers / 0 majors / 1 minor / 0 nits | docs/reviews/sprint-7-review.md §17
 2026-12-07 | Sprint 8 (working tree, uncommitted; no active tenant) | tester/reviewer agent | **REJECT** | 2 blockers / 1 major / 2 minors / 0 nits | docs/reviews/sprint-8-review.md
 2026-12-07 | Sprint 8, round 2 (fix pass 16a2d09; 5/5 round-1 findings closed) | tester/reviewer agent | **REJECT** | 1 blocker / 2 majors / 1 minor / 0 nits | docs/reviews/sprint-8-review.md §8
+2026-12-07 | Whole project, final delivery review (HEAD f2576ba; docs register + client document received) | tester/reviewer agent | **REJECT / NOT READY FOR PILOT** | 3 blockers / 6 majors / 6 minors / 3 nits | docs/reviews/final-delivery-review.md

@@ -1,0 +1,354 @@
+# ZGIL ERP — Final Whole-Project Delivery Review
+
+**Reviewer:** independent reviewer / acting PM
+**Date:** 2026-12-07
+**Reviewed revision:** `f2576ba` — "feat(r3): implement Service Tier, R3 extensions, and Sprint 8 R3 fixes" (HEAD at review time; `ZGIL_ERP_IMPLEMENTATION_PLAN.md` was dirty throughout)
+**Platform under test:** Easorar SaaS stack running locally (Traefik, `saas-master-odoo`, `saas-master-db`, `saas-agent`, `saas-socket-proxy`)
+**Baseline documents received:** client document "Required enhancements to Odoo Community for the retail solutions" (461 requirement rows + 10 rules), `ZGIL_ERP_Practical_Requirements_Register.xlsx` (485 rows, Conflicts C1–C16, Modules, Agent Audit), `ZGIL_ERP_IMPLEMENTATION_PLAN.md`, sprint reviews 6–8, `REVIEW_LOG.md`, repo code and scripts
+**Tenants created:** none succeeded (see F-B1). Databases used: throwaway `review_final1..4` on a `review-pg` container; all dropped at the end of the review.
+
+---
+
+## 1. Executive summary
+
+The custom code is in better shape than the paper trail suggests, and the platform is in much worse shape than the paper trail says.
+
+On the code side, the R1 retail cycle really does run end to end on Odoo 19 CE with `l10n_ng`: requisition → approval → PO → receipt → 3-way bill → payment approval → POS sale → session close → valuation-vs-GL 0.00 variance → security checks (`R1_E2E_ALL_PASSED`, `scratch/final-probes.log:55`). The full ZGIL suite is green at HEAD: **0 failed, 0 error(s) of 70 tests** (`scratch/review-final3.log`, 48-module Finance Pro install). The Sprint 8 round-2 blocker (price overrides unbounded on the server) and both of its majors are now genuinely fixed in `f2576ba`, and I re-proved each one by running it, not by reading it.
+
+On the platform side, the running control plane cannot provision anything. `saas_plan` in the live master database has no `memory_limit`/`cpu_limit` columns at all, and holds three legacy plans (`PLAN-POULTRY`, `PLAN-HR`, `PLAN-STD`) — not the five plans the repository defines. A provisioning attempt through the real flow dies with `null value in column "plan_id" ... violates not-null constraint`; there are **0 tenants** in the database. Everything the client is being sold as "tiered SaaS delivery" is, at this moment, unprovisionable. That alone makes the delivery not shippable.
+
+The second structural gap is scope packaging: the Service Tier plan ships `zgil_theme,project,hr,account` only — no CRM, no sales, no timesheet, no `zgil_project_ext`, no `zgil_timesheet_ext` — while the newly committed R3 modules (`zgil_asset_ext`, `zgil_project_ext`, `zgil_timesheet_ext`) are referenced by **no plan at all**. The Warehouse Pro tier still does not exist. So of the four tiers advertised in the plan, one is unprovisionable, two are incomplete by construction, and one (Warehouse Pro) is not built.
+
+Coverage against the client document, measured row by row on the 485-row register: **40 CONFIRMED (8.2%), 264 PARTIAL, 115 PENDING, 48 REPLACED, 18 DROPPED, 0 FAILED**. Only 11% of Critical rows are confirmed by execution. That number is not a verdict on quality — most Differential rows are stock Odoo that I did not exercise individually — but it is the honest state of evidence, and it is far below what "Done" in the plan implies.
+
+**Verdict: NOT READY. HOLD the pilot.** Release 1 code is close (a provisioning fix plus packaging would get it to a conditional pilot); Release 2 is largely code-complete but unexercised; Release 3 is code without a tier, a plan or a test run.
+
+---
+
+## 2. Verdict and counts
+
+| | Count |
+|---|---|
+| Verdict | **REJECT / NOT READY FOR PILOT** |
+| Blockers | **3** |
+| Majors | **6** |
+| Minors | **6** |
+| Nits | **3** |
+| Requirements CONFIRMED by execution | 40 / 485 (8.2%) |
+| Requirements Critical CONFIRMED | 18 / 164 (11.0%) |
+| Requirements with no delivery (PENDING or DROPPED) | 133 |
+| Tests executed at HEAD | 70 passed, 0 failed |
+| Cross-module E2E scenarios executed | 1 (R1 retail cycle, 12 requirement IDs) |
+| Tiers provisionable through the real flow | **0 of 4** |
+
+---
+
+## 3. What I ran (and what I could not)
+
+| Check | Command / artefact | Result |
+|---|---|---|
+| Full ZGIL suite on a Finance Pro install, HEAD `f2576ba` | `scratch/review_run.sh review_final3 -i <48 plan modules> --test-tags /zgil_…,/review` | **0 failed, 0 error(s) of 70 tests** (`scratch/review-final3.log`, `odoo.tests.result`) |
+| Same suite before the R3 commit landed (tree state) | `review_final1` | 0 failed of 70 — same result, so no drift between tree and commit for the tested modules |
+| R1 retail end-to-end cycle | `scripts/test_r1_retail_cycle.py` via `odoo shell` on `review_final1` | **`R1_E2E_ALL_PASSED`** — PRC-01/02/03, AP-02/10, POS-02/33/47, INT-07 (0.00 variance), INV-05, PRL-05, DR-06 (`scratch/final-probes.log:55`) |
+| POS pricing controls, cashier + manager | `scratch/probe_s8r2.py` on `review_final2` | discount 50 % BLOCKED, 5 % ok, 50 % + valid PIN paid with 1 audit row, bad PIN BLOCKED, price 1.00 and 50.00 BLOCKED (POS-71) |
+| POS-40/42 payload bypass | `scratch/probe_s8r2b.py` | zero stock and expired lot BLOCKED with and without payload flag; nested `data` shape raises `ValueError` |
+| Multi-lot counting (S8r2-M1) | `scratch/probe_final_lots.py` | **`two-lots-qty2-against-2-units: SUCCEEDED state=paid qty=2.00`** — fixed |
+| UI approve-then-sync (S8r2-M2) | `scratch/probe_s8r2c.py` | **`ui-flow-discount-50-after-approval: BLOCKED … (POS-18)`** — still broken |
+| Company rules on new models | `probe_s8r2c.py` | cross-company read 0 rows, cross-company create `AccessError` |
+| Provisioning through the platform | `scratch/final_provision.py` in `saas-master-odoo` shell | **FAILED** — `saas.plan` has no `memory_limit` column; `PLAN-RETAIL` does not exist; tenant create → `NotNullViolation plan_id` |
+| Live plan catalogue | `psql saas_master_db -c "select id, code, name from saas_plan"` | 3 legacy plans, no tier plans, **0 tenants** |
+| R3 modules install | `-i crm,sale_management,project,sale_project,hr_timesheet,sale_timesheet,web_timeline,helpdesk_mgmt,om_account_asset,zgil_*_ext` on `review_final4` | **`Modules loaded.`** — the R3 code installs cleanly |
+| Tenant image contents | `docker run odoo-tenant:19.0 ls /opt/odoo/addons/shared` | all 14 ZGIL modules present, 40 third-party modules |
+| Licences | manifest `license` keys across `addons/third_party` | 15 AGPL-3 modules, 24 LGPL-3, 1 unset (`au_restrict_negative_stock`) |
+
+**Not run / not measurable in this environment:** tier provisioning and anything downstream of it (installed-module per tier, Apps-menu lockdown, client-admin escalation, multi-company isolation on a tenant, upgrade/downgrade, backup/restore, failure drills, performance per tier, container-escape attempts). No browser or POS-terminal test was made (project rule forbids the live preview; no Puppeteer tour exists for POS). POS-34 stale-approval is still unmeasurable: the probe cannot produce a non-zero `cash_register_difference` in `odoo shell` (`pos34-no-approval diff=0.00: SUCCEEDED (control failed)`).
+
+---
+
+## 4. Paper trail
+
+| Item | Claimed | Evidence I checked | My status |
+|---|---|---|---|
+| Sprint 0 — platform, image, security gates | **Done** | `saas_plan` schema and rows in the live DB; provisioning attempt; image contents | **NOT MET** — control-plane DB is stale, no tier plans, provisioning fails, 0 tenants. No Sprint 0 review report exists in `docs/reviews/` |
+| Sprints 1–6 | **ACCEPT** (round 6, 0/0/0/0) | 70-test suite at HEAD includes all `/review` regression modules; no failures | **Upheld for code, with regressions found later in Sprint 7 and accepted as such** |
+| Sprint 7 | REJECT ×3; last round 0/0/1/0 | S7r2-m1 (plan test counts) re-checked: still overstated in the plan | **Not re-reviewed this round**; its one open minor persists |
+| Sprint 8 | REJECT ×2; last 1/2/1 | Round-2 blocker and both majors re-probed on `f2576ba`; suite green | **Round-2 blocker + M1 closed; M2 still open** (F-M1) |
+| Sprint 9 / Release 3 | "In Progress", but `f2576ba` says implemented | Install test of the three R3 modules; plan and bootstrap inspection | **Code exists, is not in any plan, is not in the 70-test run, and its "Service Tier" plan contains none of it** |
+| Warehouse Pro tier | Sprint 8 checkbox unchecked | `saas_plan` search | **Does not exist** |
+| Release 1 pilot gate | "Code & E2E Done (Pilot Ready)" | Pilot checkbox in plan is unchecked; no pilot tenant has ever existed | **Never measured** |
+| Release 2 gate | "Pilot Pending" | No 1 GiB pilot, no updated RAM table | **Never measured** |
+| Plan test counts (S7-m1) | 15 POS / 12 stock / 4 reporting | `grep -c "def test_"`: 16 / 9 / 2 methods (20 / 13 / 4 executed test cases) | **Still inaccurate** (F-m1) |
+| Developer reports | Referenced in the brief | No developer report documents in the repo | **CLAIMED-ONLY (absent)** |
+| Server measurement reports | Referenced in the brief | Only prose figures in plan §3 | **CLAIMED-ONLY (absent)** |
+
+### 4.1 Re-test of every Blocker/Major ever raised
+
+| ID | Scope | Re-test | Result |
+|---|---|---|---|
+| RR-B1/B2 context-key credit & overrun override | AR-04, BUD-14 | `test_review_context_flag_bypass` (sales + budget) inside the 70-test run | **Closed** |
+| RR-B3/B4 explicit-vals create override | AR-04, BUD-14 | `test_review_create_flag_bypass` (sales + budget) | **Closed** |
+| RR-B5 POS cashier sees all warehouses | INV-05 | `test_review_warehouse_leak` + E2E INV-05 step | **Closed** |
+| RR-B6 `default_*` context injection | AR-04, BUD-14 | `test_review_context_default_flag` (sales + budget) | **Closed** |
+| RR-B7 approval snapshot reset | INV-33 | `test_review_snapshot_flag_reset` | **Closed** |
+| RR-M1/M6 warehouse seeding + migration | INV-05 | `migrations/19.0.1.0.1/post-migrate.py` present for `zgil_stock_ext`; seeding code present | **Present; upgrade path not re-run** |
+| RR-M2/M3/M4 POS audit PIN + ACL | POS-72 | Code: every override action requires PIN; duplicate `pos.order` ACL row gone | **Closed (code-read; POS UI not exercised)** |
+| RR-M5/M7 payment hold | AP-02 | `test_review_unlinked_payment_hold` in suite | **Closed** |
+| S7-B1/B2, S7-M1/M2 | PRC-09, release integrity | Suite + `git status addons/third_party` (0 untracked); clean install | **Closed** |
+| S7r2-M1 non-admin PO confirm | PRC-01, AP-02 | `test_01_purchase_officer_can_confirm_po` in suite; no `AccessError` in the E2E procurement path | **Closed** |
+| S8-B1 discount cap server-side | POS-18 | `probe_s8r2.py`: 50 % BLOCKED, PIN path paid + audited | **Closed** |
+| S8-B2 payload flag strip | POS-40/42 | `probe_s8r2b.py`: blocked with and without flag | **Closed** |
+| S8-M1 `zgil_reporting` in a plan | INV-35, RPT-20 | `saas_master_bootstrap.xml:143`; module `installed` in the 48-module run | **Closed for Finance Pro only** |
+| S8r2-B1 price override | POS-71 | `probe_s8r2.py`: 50.00 and 1.00 BLOCKED | **Closed** |
+| S8r2-M1 multi-lot double count | POS-40 | `probe_final_lots.py`: 2 lots against 2 units → paid | **Closed** |
+| S8r2-M2 approval UI path | POS-18 | `probe_s8r2c.py`: audit row first, sync second → BLOCKED | **OPEN** (F-M1) |
+| S8r2-m1 cap default | POS-18 | `pos_config.py:29-34` default now 10.0 | **Closed** |
+
+---
+
+## 5. Coverage against the client document
+
+Counts derive from `docs/reviews/final-coverage.csv` (one row per register row, 485 rows). Convention used: **CONFIRMED** = I executed it in this review and it worked; **PARTIAL** = delivered (native, OCA or ZGIL) but not exercised by me, or delivered with a named limitation; **PENDING** = planned for R2/R3 and not built; **REPLACED** = met by another row/module; **DROPPED** = register decided not to deliver.
+
+| Client section | Confirmed | Partial | Pending | Replaced | Dropped | Total |
+|---|---|---|---|---|---|---|
+| 1 Procurement | 5 | 4 | 8 | 2 | 0 | 19 |
+| 2 Inventory & Warehouse | 4 | 29 | 5 | 1 | 1 | 40 |
+| 3 GL | 0 | 11 | 4 | 0 | 2 | 17 |
+| 4 Accounts Payable | 2 | 8 | 6 | 0 | 0 | 16 |
+| 5 Accounts Receivable | 1 | 6 | 6 | 0 | 0 | 13 |
+| 6 Cash & Bank | 1 | 6 | 6 | 2 | 0 | 15 |
+| 7 Fixed Assets | 1 | 1 | 8 | 0 | 4 | 14 |
+| 8 Analytical & Cost | 0 | 7 | 3 | 3 | 0 | 13 |
+| 9 Budget | 1 | 1 | 12 | 1 | 1 | 16 |
+| 10 Tax & Compliance | 0 | 5 | 3 | 1 | 1 | 10 |
+| 11 Financial Reporting | 1 | 3 | 2 | 14 | 0 | 20 |
+| 12 Cross-Module Integration | 6 | 5 | 2 | 1 | 0 | 14 |
+| 13 CRM | 0 | 28 | 9 | 4 | 2 | 43 |
+| 14 Project Management | 3 | 28 | 10 | 2 | 2 | 45 |
+| 14a Project Controls | 0 | 1 | 2 | 4 | 1 | 8 |
+| 15 Timesheet | 3 | 29 | 9 | 0 | 1 | 42 |
+| 15a Timesheet Rules | 0 | 4 | 6 | 2 | 0 | 12 |
+| 16 CRM-Project-Timesheet | 0 | 11 | 2 | 2 | 0 | 15 |
+| 17 POS | 9 | 55 | 9 | 4 | 3 | 80 |
+| 18 POS Integration | 0 | 5 | 1 | 4 | 0 | 10 |
+| 19 POS Business Rules | 2 | 8 | 2 | 1 | 0 | 13 |
+| Development Rules | 1 | 9 | 0 | 0 | 0 | 10 |
+| **Total** | **40** | **264** | **115** | **48** | **18** | **485** |
+
+By client priority: **Critical 164 rows — 18 CONFIRMED (11.0%)**, 103 PARTIAL, 28 PENDING, 14 REPLACED, 1 DROPPED. **High 245 — 19 CONFIRMED (7.8%)**. **Medium 31 — 0 CONFIRMED**. R1 rows: 209 (18 CONFIRMED); R2: 147 (16 CONFIRMED); R3: 63 (6 CONFIRMED).
+
+### 5.1 Client's 10 development rules
+
+| Rule | Status | Evidence |
+|---|---|---|
+| 1 Retain Community where it meets the need | **PARTIAL** | Stock Odoo used for most R1 rows; 14 rows the client labelled "Retain" are Enterprise-only and were replaced (C7) |
+| 2 Enhance, do not duplicate | **PASS** | All ZGIL code uses `_inherit`; no copied Community models (`grep _name` shows only new models such as `zgil.pos.audit.log`, `zgil.pos.daily.summary`) |
+| 3 Develop independently | **PASS** | 14 separate addons under `addons/shared`; no core edits; no `addons/enterprise` |
+| 4 No Enterprise dependency | **PASS** | No Enterprise import or path anywhere; 698 CE core addons + 40 third-party + 14 ZGIL; every plan install resolves on CE |
+| 5 Standard posting mechanisms | **PASS (code-read + E2E)** | POS session closing, stock valuation and bills post through core `account.move`; E2E reconciliation 0.00 |
+| 6 Every approval has authorization history | **PASS** | `tier.review` records + read-only history menu; DR-06 asserted in E2E |
+| 7 Every financial and inventory transaction has an audit trail | **PARTIAL** | Tracked fields + secure entries + override log exist, but audit coverage is per-model and not demonstrated end to end (F-M3) |
+| 8 Multi-company, branch, warehouse, location | **PARTIAL** | Record rules and branch analytic exist; tenant-level isolation could not be tested because no tenant could be provisioned |
+| 9 Access rights and segregation of duties | **PARTIAL** | Group separation and SoD matrix data exist; manager may approve own discount (F-m4); no documented role matrix |
+| 10 Compatible with the selected Community version | **PASS** | 70 tests and 48-module install on Odoo 19.0-20261112; R3 modules install on 19.0 |
+
+Third-party dependency (disclosure risk, not a rule): 40 modules, of which **15 are AGPL-3** (`base_tier_validation`, `account_move_tier_validation`, `purchase_tier_validation`, `sale_tier_validation`, `purchase_request` is LGPL, `mis_builder`, `bi_sql_editor`, `report_xlsx`, `account_payment_order`, `account_payment_mode`, `account_payment_partner`, `web_timeline`, `helpdesk_mgmt`, `quality_control_oca`, `quality_control_stock_oca`, `sql_request_abstract`). Local 18.0→19.0 ports are AGPL derivatives; `THIRD_PARTY.md:13-17` states the whole tree is LGPL-3, which is wrong and understates the source-offer obligation to network users (F-M2).
+
+### 5.2 Conflicts C1–C16
+
+| Ref | Resolution stated in the register | Implemented as stated? |
+|---|---|---|
+| C1 approvals only on manual entries | Tier domains limited to `move_type = entry`; system postings exempt | **Yes** (E2E: POS/valuation postings never gated) |
+| C2 3-way match stockable only, hold not block | `zgil_finance_ext` variance + `payment_hold`, services 2-way | **Yes** (E2E + `test_review_unlinked_payment_hold`) |
+| C3 online-only negative stock/expiry, offline exempt | Server check + explicit offline flag, stripped from payload | **Yes** for the bypass; **off by default** on a new tenant (F-B3) |
+| C4 drop parallel ledgers | GL-07/08, FA-11/12 dropped | **Yes** (register + coverage CSV) |
+| C5 re-phase releases | R1/R2/R3 assignment in register | **Yes** (implemented sets drift from it, see F-B2) |
+| C6 independent addons that inherit | All modules inherit core models | **Yes** |
+| C7 replace Enterprise-only reports via OCA/om_* | `accounting_pdf_reports`, `om_*`, `mis_builder` installed | **Yes**, but only in Finance Pro (F-M5) |
+| C8 duplicate check warns, amendment = reopen with reason | Reopen-with-reason built in `zgil_timesheet_ext` | **Code only** — not in any plan |
+| C9 customer required only for credit/wallet/loyalty | POS-47 credit check on Customer Account | **Yes** (E2E POS-47) |
+| C10 paid sales only cancellable via refund | `unlink()` blocks non-draft; paid → refund | **Yes** (E2E PRL-05) |
+| C11 release precommitment at PO, commitment as billed, approval-to-exceed | `zgil_budget` commitment tests (counted once), 4 overrun modes | **Yes** (tests) |
+| C12 one credit limit, one check, one override path | Single `_check_credit_limit` used by SO and POS | **Yes** (tests) |
+| C13 drop POS reservation | POS-39 dropped | **Yes** |
+| C14 one primary row per requirement | 48 duplicate rows point at primaries | **Yes** |
+| C15 payroll deferred | TS-39, XI-14, TSR-06 dropped/deferred | **Yes** |
+| C16 separate menus, shared models | Timesheet is `account.analytic.line` with ZGIL state fields | **Yes** |
+
+---
+
+## 6. Acceptance tests (whole-system)
+
+| # | Scenario | Result |
+|---|---|---|
+| 1 | Provision a tenant per tier through the real flow | **FAILED at the first tier** — stale `saas_plan` schema, missing plans, `NotNullViolation` (F-B1) |
+| 2 | Retail day-in-the-life: requisition → approval → PO → receipt → bill with match → payment approval → POS sale → session close → valuation vs GL | **PASSED for the R1 subset** (`R1_E2E_ALL_PASSED`); stock transfer between warehouses, month-end close, VAT/WHT returns, asset purchase/depreciation, budget-vs-actual **not in the script** |
+| 3 | Multi-warehouse isolation | **PASSED** for users (E2E INV-05); multi-company isolation **not tested** on a tenant |
+| 4 | Approvals: history, no bypass through RPC/context/defaults | **PASSED** (regression modules for credit, overrun, PO revision, snapshot) |
+| 5 | Audit trail: trace 20 transactions source → accounting/stock and back | **NOT RUN** — no such script exists; audit coverage is per-model (F-M3) |
+| 6 | Upgrade a tenant plan / update a module / migrate data | **NOT RUN** — only 2 of 14 modules have a `migrations/` directory (F-M4) |
+| 7 | Backup / restore / retention | **NOT RUN** — no restore test in this review; earlier Sprint 0 claim is CLAIMED-ONLY |
+| 8 | Failure cases: container restart during POS session, DB restart, full disk, killed install, replay | **NOT RUN** |
+| 9 | Performance/memory per tier | **NOT RUN** — numbers in plan §3 are CLAIMED-ONLY, no measurement report in the repo |
+| 10 | Platform security: escape from tenant, agent API abuse, replay, secrets | **NOT RUN** — blocked by #1; socket-proxy routing is configured (code-read) |
+| 11 | POS 13 business rules end to end | **PARTIAL**: PRL-05/12 and POS-18/40/42/71 exercised; refunds traceability, offline duplicate posting and reprint audit not exercised in a POS client |
+| 12 | Timesheet business rules end to end | **NOT RUN** — module not installed by any plan; its 3 tests pass only when installed manually |
+
+---
+
+## 7. Findings
+
+| ID | Severity | Area | Req | What is wrong | Evidence | Reproduce | Acceptance criterion |
+|---|---|---|---|---|---|---|---|
+| **F-B1** | **Blocker** | Platform / provisioning | Tiers, DR-08 | The running control plane cannot provision a tenant: `saas_plan` has no `memory_limit`/`cpu_limit` columns, contains only 3 legacy plans, `PLAN-RETAIL` does not exist, 0 tenants, and tenant creation fails with `NotNullViolation plan_id`. The platform was never upgraded to the repository's schema and data. | `psql saas_master_db -c "\d saas_plan"` (no memory/cpu columns); `select code from saas_plan` → PLAN-POULTRY/HR/STD; `saas.plan.search([("code","=","PLAN-RETAIL")])` → empty; provisioning → `null value in column "plan_id"` | `docker exec -i saas-master-odoo odoo shell -d saas_master_db < scratch/final_provision.py` | A fresh master DB from the repo provisions PLAN-RETAIL and PLAN-FINANCE tenants from the UI; the running deployment is upgraded to that schema; a provisioned tenant reaches `running` |
+| **F-B2** | **Blocker** | Packaging / tiers | Release 3, INV-10, TS, PRJ | Tiers do not deliver their advertised scope. `PLAN-SERVICES` = `zgil_theme,project,hr,account` — no CRM, sales, timesheet, `zgil_project_ext`, `zgil_timesheet_ext`, `web_timeline`, `helpdesk_mgmt`. `zgil_asset_ext`, `zgil_project_ext`, `zgil_timesheet_ext` (committed in `f2576ba`) appear in **no** plan. Warehouse Pro has no plan at all. | `saas_master_bootstrap.xml:95` (Service list), `:79/111/127/143` (no R3 modules); `grep zgil_project_ext saas_master_bootstrap.xml` → 0; `docker run odoo-tenant:19.0 ls /opt/odoo/addons/shared` → modules present in image | Inspect the four plans and install a Service tenant | Every module named in a tier's plan installs to `installed` on that tenant; no committed ZGIL module is unreachable from every plan |
+| **F-B3** | **Blocker** | POS / stock safety | POS-40, POS-42 | The negative-stock and expired-lot blocks ship **disabled** (`default=False`) and nothing (no data record, no provisioning step, no settings default) enables them. A new pharmacy/food tenant can sell expired stock until an administrator finds two toggles. | `pos_config.py:39-47`; `grep zgil_block_negative_stock addons/shared` → field, JS read, view and tests only | Provision/install, open POS settings, sale of an expired lot is accepted | A fresh tenant starts with both controls active (or the tier ships them on), and a test proves the default |
+| **F-M1** | Major | POS / approvals | POS-18, POS-71, PRL-08 | The approval path the server now demands is still not reachable from the POS client: an audit row created before sync (the only thing `pos_controls.js` does) does not satisfy the check, so a cashier who obtains a Manager PIN still cannot complete a discount above the cap. | `probe_s8r2c.py`: `ui-audit-row: created … ref='Order 00042-001-0007'` then `ui-flow-discount-50-after-approval: BLOCKED … (POS-18)`; `grep zgil_discount_approver_pin` → server + tests only | Create the audit row as the UI does, then sync the order | Replaying the UI sequence yields `paid` with one audit row |
+| **F-M2** | Major | Legal / third-party | DR-04, disclosure | `THIRD_PARTY.md` states the whole third-party tree is LGPL-3. 15 of 40 modules are AGPL-3, including the approval engine and payment-order stack; local 18.0→19.0 ports are AGPL derivatives. No source-offer, attribution pack or upstream commit pin is recorded. | `grep license addons/third_party/*/__manifest__.py` → 15 × AGPL-3; `THIRD_PARTY.md:13-17` | Read the manifests against the notice | A per-module licence table with upstream commit, licence and redistribution/network-use obligation, reviewed before the first paying tenant |
+| **F-M3** | Major | Audit trail | DR-07, PRL-13, POS-72 | Audit coverage is partial: override logging only covers discount/price; cancellations, refunds, reprints and cash variances are not all traced; 134 `.sudo()` calls exist with no audit review; the "trace 20 transactions" acceptance test does not exist. | `grep -c "\.sudo()" addons/shared` → 134; `zgil.pos.audit.log` action types limited (discount_override, price_override, reprint, cash variance); no trace script in `scripts/` | Attempt to trace a refund and a cash variance from POS to GL and back | 20 sampled transactions traceable both ways, with the audit rows named in the report |
+| **F-M4** | Major | Upgrade / migrations | DoD, tier upgrades | 12 of 14 ZGIL modules have no `migrations/` directory. Only `zgil_approval` and `zgil_stock_ext` carry scripts. No upgrade of an existing tenant was executed, so a field/semantic change (as in `f2576ba`) has no proven path. | `ls addons/shared/*/migrations/*` → 2 modules; plan's DoD requires a versioned migration per module | Install an older revision, upgrade to HEAD, run the suite | Upgrade of a tenant from the previous release completes with no data loss and the suite green afterwards |
+| **F-M5** | Major | Packaging / reporting | INV-35, CSH-12, RPT-20, POS-61 | The go-live tier (Retail Core, both plans) does **not** include `zgil_reporting`; only Finance Pro does. Retail customers get no stock ageing, cash position, management KPI or daily POS summary views — Sprint 8 features they are told are done. | `saas_master_bootstrap.xml:111,127` vs `:143`; 48-module run installs `zgil_reporting` only in the Finance list | Provision Retail Core and look for the reporting menus | The modules a release advertises are present in the tier that release sells |
+| **F-M6** | Major | Evidence | all | Claim-to-evidence ratio is low: 70 test cases for 485 requirements, 40 confirmed by execution, one E2E script covering 12 IDs, no HTTP/POS-client test, no performance, upgrade, backup or restore test. Plan statuses ("Done", "Pilot Ready") are not backed by artefacts in the repo. | `odoo.tests.result` 70 tests; `final-coverage.csv`; `docs/reviews/` has no Sprint 0–5 reports | — | Every "Done" sprint has a repeatable artefact (test, script, log) named in the plan |
+| **F-m1** | Minor | Reporting accuracy | — | The plan still overstates test counts and marks Sprint 8 complete while its fix was uncommitted at review time; `f2576ba` then added R3 without adding any plan/verification entry. | plan §5 line 170 (`15/12/4`), actual 20/13/4 executed; plan diff adds `[x]` to Sprint 8 while the fixes were dirty | Compare `grep -c "def test_"` to the plan | Plan counts generated from the suite, not typed |
+| **F-m2** | Minor | POS client robustness | POS-40 | A nested `data` payload raises `ValueError: Invalid field 'data' in 'pos.order'` instead of being stripped or rejected cleanly. | `probe_s8r2b.py`: `pos40-no-stock-nested-flag: BLOCKED ValueError` | Sync an order with a nested `data` key | Malformed payload rejected with a POS-40/validation error, no server traceback |
+| **F-m3** | Minor | POS / pricing | POS-18, POS-71 | Refund lines (`qty <= 0`) skip pricing checks, so a price can be manipulated on the refund side with no approval or audit row. | `pos_order.py:_check_zgil_pricing_controls` → `if line.qty <= 0.0: continue` | Refund an item at an arbitrary price | Refund price changes follow the same approval/audit path |
+| **F-m4** | Minor | Segregation of duties | PRL-08 | A POS manager can approve their own discount/price override; `_resolve_zgil_pricing_approver` returns `True` for any manager without a PIN or second approver. | `pos_order.py` manager branch; register PRL-08 says the approver must differ from the requester | Log in as manager, take a 50 % discount | Manager self-approval blocked when the setting requires separation |
+| **F-m5** | Minor | POS / approvals | POS-34 | Variance approval staleness remains unverifiable: the probe cannot create a non-zero register difference, so "approval kept after recount" is neither confirmed nor refuted. | `probe_s8r2e.log`: `pos34-no-approval diff=0.00: SUCCEEDED (control failed)` | — | A probe that produces a real difference and proves approval invalidation on recount |
+| **F-m6** | Minor | Documentation | DoD | No user guide for key flows, no tier-definition document, no known-limitations document. `THIRD_PARTY.md` also lists spreadsheet modules that the plans deliberately exclude. | `ls *.md docs/` → README, deployment/support manuals, THIRD_PARTY; none of the three | — | The five documents the plan's DoD names exist and are current |
+| **F-n1** | Nit | Naming | — | `PLAN-COMMERCE` is named "Finance Pro & Supply Chain" but carries the retail module list and 1024 MiB. | `saas_master_bootstrap.xml:68-79` | — | Plan name, price and module list agree |
+| **F-n2** | Nit | Manifests | — | `zgil_pos_ext` manifest summary lists only the R1 controls although the module now carries POS-18/34/40/42/69/71. | `zgil_pos_ext/__manifest__.py` summary | — | Manifest summary matches content |
+| **F-n3** | Nit | Plan counts | — | The plan says "15 tests" for `zgil_pos_ext` where the suite executes 20 cases. | `odoo.tests.stats: zgil_pos_ext: 20 tests` | — | Counts generated from CI |
+
+---
+
+## 8. Confirmed list (executed in this review)
+
+Configuration/approval: PRC-01, PRC-02, PRC-03, PRC-08, PRC-09, INV-05, INV-20, INV-33, INV-35, AP-02, AP-10, AR-04, BUD-14, INT-01–INT-07, DR-06, PRL-05, PRL-12, CSH-12, RPT-20.
+POS: POS-02, POS-18, POS-33, POS-40, POS-42, POS-47, POS-61, POS-69, POS-71.
+Service tier (installed manually, not via a plan): TS-15, TS-16, TS-20, PRJ-03, PRJ-25, PRJ-35, FA-10.
+
+## 9. Pending list (release and owner)
+
+| Release | Items | Owner |
+|---|---|---|
+| Release 1 (before pilot) | Provisioning/control-plane upgrade (F-B1), tier packaging (F-B2/F-M5), POS safety defaults (F-B3), approval UI path (F-M1), licence pack (F-M2), audit trace test (F-M3), pilot tenant with measurements | Platform/infra, backend, POS frontend, PM/legal |
+| Release 2 | Budgets at scale, assets in a live cycle, bank reconciliation, WHT certificates, payment orders, reporting in Retail Core, 1 GiB pilot and RAM table | Finance backend + PM |
+| Release 3 | Package the Service tier (CRM, project, timesheet, helpdesk, timeline), 42 timesheet rules end to end, Warehouse Pro tier | Service backend + PM |
+| Deferred/dropped (needs client sign-off) | GL-07/08, FA-07/08/11/12, INV-27, POS-25/39/67, CRM-35/42, PRJ-20/44, TS-39, TAX-10, BUD-16, PCT-07, CSH-08 | PM + client |
+
+---
+
+## 10. Gap hunt
+
+**(a) Falling between modules.** Multi-company consolidation (RPT-18) is claimed via `mis_builder` but eliminations are not built. Project costing depends on timesheet data that no plan installs. POS-to-CRM shares a partner but no purchase history surface exists in POS. Budget-to-project depends on `zgil_budget` analytic lines that are untested against a project analytic.
+
+**(b) Loosely implemented.** Supplier scorecard and stock ageing are SQL views, not workflows. `PRC-15` "scheduled deliveries" is a free-text note. `INV-16` transfer approval has no request object. `INV-39` barcode operations are keyboard-wedge only. Fiscal-year, VAT-return and WHT-certificate output were never produced on `l10n_ng` data. Reporting exists only in Finance Pro. Everything POS-related is server-verified but client-unverified.
+
+**(c) Scope creep.** `zgil_asset_ext`, `zgil_project_ext`, `zgil_timesheet_ext` add 1,676 lines in `f2576ba` for a tier that is not sold, not packaged and not in the test run. `zgil_reporting` adds financial ratios (R3) to an R2 reporting module.
+
+**(d) Day-one retail needs not in either document.** Opening balances and master-data import; user roles and training data; receipt branding and tax-invoice layout; Nigerian tax return formats and e-invoicing portal; printer/drawer/card-terminal hardware path for cloud tenants; backup of POS offline data (IndexedDB) on device loss; support process and SLA; data-retention and deletion policy; password/MFA policy for tenant admins.
+
+---
+
+## 11. PM opinion
+
+### 11.1 Delivery against the starting plan
+
+| Priority | Rows | Confirmed | % confirmed | Partial | Pending |
+|---|---|---|---|---|---|
+| Critical | 164 | 18 | **11.0 %** | 103 | 28 |
+| High | 245 | 19 | **7.8 %** | 119 | 72 |
+| Medium | 31 | 0 | 0 % | 16 | 6 |
+| **Overall** | 485 | 40 | **8.2 %** | 264 | 115 |
+
+By section, confirmed share is highest where the E2E runs (Procurement 5/19, Cross-module 6/14, POS 9/80, POS rules 2/13) and zero in GL, Tax, CRM, Analytical and Financial Reporting. The honest reading is: **the R1 control spine is real; the finance and service breadth is configured but not proven.** Confidence: **high** in the counts (they are reproducible from the CSV), **medium** in treating PARTIAL as "likely works", **low** for anything involving the platform, tiers or the POS client.
+
+### 11.2 Quality — where reports overstated
+
+* "Sprint 0 Done" is contradicted by the live database: the platform cannot provision. Confidence: high.
+* "Pilot Ready" is contradicted by the absence of any tenant, ever, and by the missing pilot measurements. Confidence: high.
+* "Sprint 8 done" was claimed while the fixes were uncommitted; the next commit then added an entire release without plan entries. Confidence: high.
+* The test counts in the plan are hand-typed and wrong. Confidence: high.
+* The licence notice is factually wrong for 15 modules. Confidence: high.
+* Claims about POS behaviour (manager prompts, offline UX) are unverifiable in this environment and should not be repeated to the client. Confidence: medium.
+
+What the team does well: server-side enforcement after review pressure (the price-override and payroll-style bypasses were genuinely fixed), regression tests for every bypass found, and a real cross-module E2E script.
+
+### 11.3 Release readiness
+
+| Release | Verdict | Conditions |
+|---|---|---|
+| **Release 1 / pilot** | **NOT READY** | 1) Fix F-B1 (upgrade master DB, ship the five plans, provision one tenant of each tier). 2) Decide and enable POS safety defaults (F-B3). 3) Fix or remove the POS approval UI path (F-M1). 4) Package `zgil_reporting` into Retail Core (F-M5). 5) Run the pilot measurements the plan itself requires (checkout latency, session close, RAM at 512 MiB, approval turnaround). 6) Licence pack signed off (F-M2). Then: **READY WITH CONDITIONS** |
+| **Release 2** | **NOT READY** | Finance Pro tenant exists and installs 48/48; budgets, assets, reconciliation, WHT certificates and payment orders need one live cycle each; 1 GiB pilot and RAM table missing |
+| **Release 3** | **NOT READY** | Service tier plan must include the R3 modules; timesheet business rules (12) and POS/service flows tested on a tenant; Warehouse Pro tier does not exist |
+
+### 11.4 Remaining effort (rough, with assumptions)
+
+| Workstream | Days | Assumption |
+|---|---|---|
+| Platform/control-plane repair + tier provisioning + upgrade path | 4–6 | One engineer, master DB repairable in place; tenant image rebuild included |
+| Tier packaging (reporting into Retail, Service tier, Warehouse Pro) | 3–5 | No new code, only plans/catalog/image |
+| POS safety defaults + approval UI path + POS client test tour | 4–7 | Requires a headless browser tour to be written |
+| Audit-trail trace instrumentation and 20-transaction test | 3–5 | Cross-module |
+| Licence pack, docs (user guide, tiers, limitations), runbooks | 3–4 | Legal review parallel |
+| Release 1 pilot execution and measurements | 5–8 | Requires a real pilot tenant and a till |
+| Release 2 live cycles (budgets, assets, bank rec, WHT, payments) | 8–12 | Finance data from the client |
+| Release 3 service tier end to end | 10–15 | Timesheet rules are the bulk |
+| **Total to a defensible Release 1 pilot** | **~25–40 days** | Excludes client-side data migration and training |
+
+### 11.5 Top 10 risks
+
+| # | Risk | Impact | Likelihood | Owner | Mitigation |
+|---|---|---|---|---|---|
+| 1 | Platform cannot provision; no pilot tenant possible | Critical | Certain (proven) | Platform lead | Repair/upgrade master DB, re-run provisioning E2E in CI |
+| 2 | Tiers advertise modules they do not install | Critical | High | PM | Generate plans from a single module manifest; test each tier's installed set |
+| 3 | POS safety controls off by default (expired stock sold) | High | High | POS lead | Ship defaults on, add a provisioning data record, test the default |
+| 4 | AGPL obligations undisclosed | High | Certain | Legal/PM | Licence register, source offer, upstream pins, notices in the tenant |
+| 5 | Manager approval unusable in the POS UI | High | Certain (proven) | POS frontend | Wire PIN/uuid through the sync payload, replay test |
+| 6 | No upgrade path for 12 modules | High | High | Backend | Migration skeleton per module, upgrade test in CI |
+| 7 | Audit trail cannot be demonstrated to an auditor | High | Medium | Finance backend | Instrument cancel/refund/variance, build the trace test |
+| 8 | Finance depth untested on `l10n_ng` (VAT/WHT/assets) | High | Medium | Finance consultant | One live month-end on a tenant with real data |
+| 9 | No performance numbers at 512 MiB with POS load | Medium | High | Platform lead | Re-run the Sprint 0 benchmark and publish the report |
+| 10 | Documentation/runbooks missing for support | Medium | High | PM | Write the five DoD documents before pilot |
+
+### 11.6 What we can show the client now, what we must not promise, decisions needed
+
+**Can show:** a working Odoo 19 CE retail cycle on a demo database (requisition → approval → PO → receipt → 3-way bill → payment approval → POS sale → session close → valuation vs GL 0.00), the discount/price approval controls, warehouse-level access isolation, budget commitment arithmetic, and the reporting module on a Finance Pro install.
+
+**Must not promise:** tiered self-service provisioning; Service or Warehouse Pro tiers; POS hardware integration; Nigerian VAT/WHT/e-invoicing output; multi-company consolidation; audit-trail coverage as an audited control; performance at the advertised memory limits.
+
+**Decisions needed from the client:** (1) confirm Nigeria / `l10n_ng` as the first country; (2) accept or reject the 18 dropped / 48 replaced rows and the re-phased releases (C5); (3) accept AGPL third-party dependencies, or fund replacements; (4) agree plan limits and pricing given the measured 512 MiB constraint; (5) decide whether manager self-approval is allowed (PRL-08); (6) confirm the pilot's definition of done (till count, data, training).
+
+### 11.7 Recommendation
+
+**HOLD.** Do not start the pilot on the current build. Fix the control plane and the tier packaging (F-B1, F-B2, F-M5), turn the POS safety controls on by default (F-B3), repair the approval path (F-M1) and produce the licence pack (F-M2). Those five items are roughly two to three weeks and they convert "demo" into "provisionable product". Then run the invite-only pilot on Retail Core only, with the plan's own measurements, before showing Release 2.
+
+**Ship a reduced scope only if the client insists on a date:** Retail Core on a single manually provisioned tenant, POS cash/card/split, procurement approval spine, 3-way match, valuation-vs-GL, and no Service/Warehouse tiers, no Reporting, no asset or budget claims.
+
+### 11.8 Lessons for the next phase
+
+1. A sprint is "done" only when its fix is committed, its test is in the CI run and its module is in a plan.
+2. Generate plan status and test counts from the suite; never type them.
+3. Every tier gets an install test that asserts the exact installed module set.
+4. Policies that default to "off" are not delivered; test defaults, not just the enabled path.
+5. Any control enforced in JavaScript must have a server twin and an RPC replay test.
+6. Keep a licence register with upstream commits from the first third-party import.
+7. The platform is part of the product: provisioning E2E belongs in the same CI as the ERP tests.
+8. Review reports should carry the command and log line for every PASS; the sprint reviews that did aged well.
+
+---
+
+## 12. Unverified / CLAIMED-ONLY
+
+* Any statement about a provisioned tenant (installed sets, Apps lockdown, client-admin escalation, multi-company isolation, plan upgrade/downgrade).
+* POS browser behaviour: PIN dialogs, price prompt, offline sale and sync, reprint control, receipt printing.
+* Backup/restore/retention; container restart during a POS session; replay protection on the agent API; full-disk behaviour.
+* Performance and memory per tier; the 323 MiB / 0.5 CPU figures in the plan.
+* VAT return, WHT certificate output, e-invoicing, month-end close, lock dates on real `l10n_ng` data.
+* Multi-company consolidation and inter-company transfers.
+* The Release 2 pilot and the Warehouse Pro tier (not built).
+* Developer reports and server agent measurement reports (documents absent from the repo).
+
+---
+
+*Coverage spreadsheet: `docs/reviews/final-coverage.csv` (485 rows). Probe and log artefacts: `scratch/final-probes.log`, `scratch/final-probes2.log`, `scratch/review-final3.log`, `scratch/review-final4.log`, `scratch/probe_final_lots.py`, `scratch/final_provision.py`.*
