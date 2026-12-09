@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib
+import hmac
 import logging
 import re
 import secrets
@@ -142,7 +143,7 @@ class SaasTenant(models.Model):
             import odoo, time
             time.sleep(0.5)
             try:
-                with odoo.registry(dbname).cursor() as cr:
+                with odoo.modules.registry.Registry(dbname).cursor() as cr:
                     env = odoo.api.Environment(cr, odoo.SUPERUSER_ID, {})
                     env["saas.job"]._cron_process_jobs()
             except Exception as err:

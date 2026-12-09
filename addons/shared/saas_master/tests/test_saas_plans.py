@@ -55,3 +55,25 @@ class TestSaasPlans(TransactionCase):
             "zgil_theme", "zgil_approval", "zgil_pos_ext", "zgil_finance_ext",
             "zgil_stock_ext", "zgil_purchase_ext", "zgil_sales_ext", "zgil_reporting",
         }.issubset(retail_eff))
+
+    def test_02_sso_login_url(self):
+        """F-B4: action_login_sso() generates a signed HMAC redirect URL without NameError."""
+        server = self.env["saas.server"].search([], limit=1) or self.env["saas.server"].create({
+            "name": "Test Server", "agent_url": "http://saas-agent:8000", "status": "online",
+        })
+        plan = self.env["saas.plan"].search([("code", "=", "PLAN-RETAIL")], limit=1)
+        partner = self.env["res.partner"].create({"name": "SSO Test Partner", "email": "sso@zgil.test"})
+        tenant = self.env["saas.tenant"].create({
+            "name": "SSO Test Tenant",
+            "subdomain": "sso-test-tenant",
+            "url": "https://sso-test-tenant.easorar.local",
+            "server_id": server.id,
+            "plan_id": plan.id,
+            "partner_id": partner.id,
+            "admin_login": "admin@sso-test.zgil.test",
+            "state": "running",
+        })
+        action = tenant.action_login_sso()
+        self.assertEqual(action.get("type"), "ir.actions.act_url")
+        self.assertIn("/saas/auth/sso?token=", action.get("url", ""))
+        self.assertIn(f"tenant_id={tenant.tenant_id}", action.get("url", ""))

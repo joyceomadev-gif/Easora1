@@ -13,7 +13,7 @@ class ResPartner(models.Model):
             limit = commercial.credit_limit or 0.0
             if limit <= 0.0:
                 continue
-            current_credit = commercial.credit or 0.0
+            current_credit = (commercial.credit or 0.0) + (commercial.credit_to_invoice or 0.0)
             projected = current_credit + (additional_amount or 0.0)
             if projected > limit + 1e-6:
                 raise ValidationError(

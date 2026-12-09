@@ -10,10 +10,6 @@
         "account",
         "stock",
         "point_of_sale",
-        "mis_builder",
-        "bi_sql_editor",
-        "report_xlsx",
-        "om_dynamic_reports",
     ],
     "data": [
         "security/zgil_reporting_security.xml",

@@ -173,7 +173,7 @@
 - [x] **`zgil_pos_ext` R2:** Role-based discount caps (`POS-18`, default 10%), supervisor approval above variance threshold (`POS-34`), expired-lot block (`POS-42`, default on), online negative-stock block (`POS-40`, default on), offline sync failure monitor (`POS-69`), override/refund/cancel/variance audit log (`POS-71`) — `22 tests, 0 failed, 0 error(s)`.
 - [x] **POS Reports (`POS-61`, `POS-73..80`):** Daily sales summary (`zgil.pos.daily.summary`) and analysis by outlet, terminal, cashier, and payment method.
 - [x] **`zgil_stock_ext` R2:** Transfer discrepancy reasons (`short` / `over` / `damaged`) & report (`INV-20`), surplus warehouse suggestion (`INV-26`) — `13 tests, 0 failed, 0 error(s)`.
-- [x] **`zgil_reporting`:** Stock ageing SQL view (`INV-35`), consolidated cash position (`CSH-12`), management KPI dashboard (`RPT-20`), and financial ratios (`RPT-17`) on `mis_builder` + `bi_sql_editor` (no spreadsheet modules) — `4 tests, 0 failed, 0 error(s)`.
+- [x] **`zgil_reporting`:** Stock ageing SQL view (`INV-35`), consolidated cash position (`CSH-12`), management KPI dashboard (`RPT-20`), and financial ratios (`RPT-17`) as native SQL report views (no spreadsheet modules) — `4 tests, 0 failed, 0 error(s)`.
 - [x] **Warehouse Pro Tier (`PLAN-WAREHOUSE`):** Packaged `quality_control_oca` & `quality_control_stock_oca` (`INV-10`) + `stock_landed_costs` + `zgil_reporting`.
 - [x] **Release 2 Gate:** Provisioned `PLAN-RETAIL` (`t_de10a08535b5`, 8/8 ZGIL modules) and `PLAN-FINANCE` (`t_80dce5c984cb`, 11/11 ZGIL modules) tenants via `saas_master` -> `saas-agent`.
 
@@ -203,7 +203,7 @@
 ### Pilot User Quick-Start & Known Limitations
 - **POS Cashier:** Apply discounts up to `10%` (`zgil_max_cashier_discount_pct`); discounts above `10%`, unit price changes, refund price changes, and receipt reprints require a POS Manager PIN. Online zero-stock and expired-lot sales are blocked by default (`POS-40`, `POS-42`); offline orders are exempt and monitored under *POS -> Reporting -> Offline Sync Monitor*.
 - **POS Manager:** Approve discounts/prices/reprints via Manager PIN; close sessions with cash variances above `zgil_supervisor_variance_limit` via *Approve Cash Variance* (`action_approve_cash_variance`). Note: POS Managers may self-approve their own overrides.
-- **Known Limitations:** `zgil_reporting` uses SQL views + `mis_builder`/`bi_sql_editor` (spreadsheet modules `om_spreadsheet_account*` are intentionally excluded). Browser-level POS UI prompts are covered by `HttpCase` + JS patches; live interactive POS UI testing requires Puppeteer per project rules.
+- **Known Limitations:** `zgil_reporting` uses SQL views (spreadsheet modules `om_spreadsheet_account*` are intentionally excluded). Browser-level POS UI prompts are covered by `HttpCase` + JS patches; live interactive POS UI testing requires Puppeteer per project rules.
 
 ---
 
