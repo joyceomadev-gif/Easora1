@@ -10,7 +10,8 @@
 > **Re-review (round 1 after the fix pass):** commit `c56b901`, 2026-12-09 — **§14**.
 > **Re-review (round 2 after the fix pass):** commit `5c0c9a8`, 2026-12-09 — **§15**. That section is the record of that pass.
 > **Out-of-the-box reuse audit:** same HEAD, 2026-12-09 — **§16**. Answers the client's question "are we rebuilding what Odoo already does?"
-> **Round 3 verification:** commit `0a799d4`, 2026-12-09 — **§17**. This is the current state of the findings and the current verdict (**ACCEPT WITH CONDITIONS**). Sections 1–16 remain the record of their revisions and are not rewritten.
+> **Round 3 verification:** commit `0a799d4`, 2026-12-09 — **§17**. That section is the record of the fix pass, including the note that the reviewer wrote it.
+> **Round 4 — Gate 2 closed:** 2026-12-09 — **§18**. A fresh 49-module Finance Pro install with tests is green with the reduced `zgil_reporting` dependency list. This is the current state of the gates and the current verdict (**ACCEPT WITH CONDITIONS**). Sections 1–17 remain the record of their revisions and are not rewritten.
 
 ---
 
@@ -664,3 +665,39 @@ The audit adds seven minors (**F-m10 … F-m16**) and changes no closed item. No
 **Still CLAIMED-ONLY, unchanged from §15.5:** browser POS behaviour; the benchmark numbers under load; backup/restore and upgrade; the R3 modules on a Service tenant; a full provisioning run from my own master database.
 
 *Artefacts: `scratch/review-r3-tests.log`, `scratch/review-r3-verify.log`, `scratch/verify_r3.sh`.*
+
+---
+
+## 18. Round 4 — Gate 2 re-run (fresh Finance Pro install, 2026-12-09)
+
+Gate 2 of §17.3 asked for a fresh install of every plan module, tests included, with the reduced `zgil_reporting` dependency list. I ran it on the review machine, not on the live stack.
+
+**One correction first.** My first report of this run said 48 modules. The `PLAN-FINANCE` record in `saas_master/data/saas_master_bootstrap.xml` lists **49** module names. The run below takes the list from that record, so 49 is the number that matters. The earlier "73 tests / exit 0" figure was right; the module count was not.
+
+### 18.1 What I ran
+
+| Check | Evidence | Result |
+|---|---|---|
+| Fresh install of all `PLAN-FINANCE` modules + tests | `scratch/gate2_finance48.log`, script `scratch/gate2_finance48.sh`, DB `review_gate2` on a throwaway `postgres:16` | **`0 failed, 0 error(s) of 73 tests`**, `INSTALL_EXIT=0`, `73 post-tests in 94.82s` |
+| Test tags run | log line `test tags: /zgil_theme,/zgil_approval,/zgil_pos_ext,/zgil_finance_ext,/zgil_stock_ext,/zgil_purchase_ext,/zgil_sales_ext,/zgil_asset_ext,/zgil_budget,/zgil_payment_order_approval,/zgil_reporting` | 11 custom modules covered |
+| Per-module counts (`odoo.tests.stats`) | same log | approval 14 · asset_ext 3 · budget 20 · finance_ext 10 · payment_order_approval 3 · pos_ext 22 · purchase_ext 14 · reporting 4 · sales_ext 20 · stock_ext 13 = 123 test methods, 73 after the suite's own skips |
+| `zgil_reporting` with the cut dependency list | installs inside the same run, 4/4 tests | **F-m13 holds on a full plan install**, not only on the three-module run of §17 |
+| Cleanup | `DROP DATABASE`, `CLEANUP_DONE`; `docker ps -a` and `docker network ls` show no `review-*` | nothing left behind; live stack never touched (`saas_control_net` and `saas-master-db` were not used) |
+
+**What this proves and what it does not.** It proves the Finance Pro plan installs clean and its custom-module tests pass when `zgil_reporting` no longer pulls `mis_builder`, `bi_sql_editor`, `report_xlsx` and `om_dynamic_reports`. It does **not** prove F-m13 saved anything on a Finance tenant: the plan record itself still names `mis_builder`, `bi_sql_editor` and `report_xlsx`, so Finance Pro installs them directly. The cut only helps the Retail and Warehouse plans, which take `zgil_reporting` without those three.
+
+**One observation, not a finding.** The log has a single `CRITICAL` line: `saas_client_config: Security violation: saas_client_config record is missing. Failing closed.` `zgil_stock_ext` depends on `saas_client`, and that module refuses to work when the tenant configuration record is absent. On a real tenant the provisioning flow writes the record, so this is the designed fail-closed path and the tests do not trip on it. It is worth one line in the pilot runbook: a fresh install without provisioning logs a `CRITICAL` and the stock limits stay off. I did not re-test the provisioned path here.
+
+### 18.2 Status after Gate 2
+
+| Gate (§17.3) | State |
+|---|---|
+| 1. Developer reviews `0a799d4` | **OPEN** — I cannot close a gate that needs the author's own review |
+| 2. Fresh Finance Pro install, tests green, reduced deps | **CLOSED** — 49/49 modules, 0 failed / 0 errors of 73 tests, §18.1 |
+| 3. Client accepts F-M6 and the eight minors in writing | **OPEN** — no written acceptance yet |
+
+**Verdict: unchanged — ACCEPT WITH CONDITIONS.** 0 blockers / 1 major (F-M6) / 8 minors (F-m2, F-m5, F-m6, F-m10, F-m12, F-m14, F-m15, F-m16). Two gates are left, and neither is technical work: the author must review the commit I wrote, and the client must put its acceptance in writing.
+
+**Still CLAIMED-ONLY:** F-m9 at runtime (the worker path resolves, but no provisioning job ran through it); browser POS behaviour; the benchmark numbers; backup/restore and upgrade; the R3 modules on a Service tenant; a full provisioning run from my own master database.
+
+*Artefacts for this section: `scratch/gate2_finance48.sh`, `scratch/review-r3-finance48.log`.*
