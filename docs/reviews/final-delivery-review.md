@@ -7,7 +7,8 @@
 **Baseline documents received:** client document "Required enhancements to Odoo Community for the retail solutions" (461 requirement rows + 10 rules), `ZGIL_ERP_Practical_Requirements_Register.xlsx` (485 rows, Conflicts C1–C16, Modules, Agent Audit), `ZGIL_ERP_IMPLEMENTATION_PLAN.md`, sprint reviews 6–8, `REVIEW_LOG.md`, repo code and scripts
 **Tenants created:** none succeeded (see F-B1). Databases used: throwaway `review_final1..4` on a `review-pg` container; all dropped at the end of the review.
 
-> **Re-review (round 1 after the fix pass):** commit `c56b901`, 2026-12-09. The current state of the project is in **§14**. Sections 1–13 remain the record of the reviewed revision `f2576ba` and are not rewritten.
+> **Re-review (round 1 after the fix pass):** commit `c56b901`, 2026-12-09 — **§14**.
+> **Re-review (round 2 after the fix pass):** commit `5c0c9a8`, 2026-12-09 — **§15**. This is the current state of the project. Sections 1–14 remain the record of their revisions and are not rewritten.
 
 ---
 
@@ -44,6 +45,7 @@ Coverage against the client document, measured row by row on the 485-row registe
 | Tiers provisionable through the real flow | **0 of 4** |
 | Client/PM decisions received | **6 of 6** (2026-12-07, §13) |
 | *Re-review at `c56b901` (2026-12-09)* | *2 blockers, 1 major, 5 minors open; 9 findings closed (§14.4)* |
+| *Re-review at `5c0c9a8` (2026-12-09, current)* | *1 blocker, 1 major, 4 minors open; 5 findings closed by fix, 1 partial (§15.4)* |
 
 All six decisions requested in §11.6 were answered on 2026-12-07 and are recorded in §13. They approve scope (Nigeria, the deviations, the AGPL/migration risk, manager self-approval) and set the pilot's definition of done. They close three findings **by decision** (F-M2, F-M4, F-m4) and close none by code: F-B1, F-B2, F-B3 and F-M1 remain open against `f2576ba`, so the verdict below is unchanged.
 
@@ -476,3 +478,88 @@ Closed by decision earlier and unchanged: **F-M2**, **F-M4**, **F-m4** (§13).
 * `PLAN-WAREHOUSE` provisioning: the plan exists and its modules resolve on the tenant image, but no tenant was created from it.
 
 *Coverage spreadsheet: `docs/reviews/final-coverage.csv` (485 rows). Probe and log artefacts: `scratch/final-probes.log`, `scratch/final-probes2.log`, `scratch/review-final3.log`, `scratch/review-final4.log`, `scratch/probe_final_lots.py`, `scratch/final_provision.py`; re-review: `scratch/review-rr5-install.log`, `scratch/review-master1.log`, `scratch/probe-rr-audit.log`, `scratch/probe-rr-ui.log`, `scratch/probe-rr-ui2.log`, `scratch/probe-rr-auditrow.log`, `scratch/probe-rr-nested.log`, `scratch/provision-rr.log`, `scratch/provision-rr3.log`, `scratch/provision-rr4.log`, `scratch/probe_rr_ui.py`, `scratch/probe_rr_auditrow.py`, `scratch/final_provision2.py`, `scratch/final_provision3.py`, `scratch/final_provision4.py`.*
+
+---
+
+## 15. Round 2 re-review after the fix pass — commit `5c0c9a8` (2026-12-09)
+
+**What changed.** `fix(final-delivery-r2): resolve F-B1, F-B2, F-M6, F-m7, F-m8` — the agent's entitlement check now reads `saas_plan.module_names` first; a tenant-state reconciler (`action_sync_status` + a 5-minute cron) and a `/tenants/{id}/status` agent endpoint were added; `_logger` is now defined in `saas_tenant.py`; `scripts/benchmark_pilot.py` and `docs/benchmarks/pilot-benchmark.md` were published; the plan's §7A numbers were rewritten. Working tree is clean at `5c0c9a8`.
+
+**What the pass broke.** The same commit re-sorted the imports in `saas_tenant.py` and dropped `import hmac`, while `action_login_sso()` still calls `hmac.new(...)`. The one-click SSO login — the master's "Open instance" button, the portal login and the post-signup redirect — now raises `NameError: name 'hmac' is not defined`. This is a new blocker (F-B4) and it is the reason the verdict does not lift.
+
+### 15.1 What I ran
+
+| Check | Command / artefact | Result |
+|---|---|---|
+| Full ZGIL suite on a Finance Pro install (48 modules), `5c0c9a8` | `scratch/review_run.sh review_rr6 -i <48 modules> --test-tags /zgil_…,/review` | **0 failed, 0 error(s) of 72 tests** (`scratch/review-rr6-install.log`). Per-module: pos_ext 22, budget 20, sales_ext 20, approval 14, purchase_ext 14, stock_ext 13, finance_ext 10, reporting 4, payment_order 3 |
+| `saas_master` plan test (now asserts `get_effective_module_list()`) | `review_run.sh review_master2 --test-tags /saas_master` | **0 failed, 0 error(s) of 1 test** (`scratch/review-master2-tests.log`) |
+| Plan → effective module list, all six tiers | `scratch/probe_rr2_master.py` on `review_master2` | Every plan returns exactly its `module_names`: COMMERCE 6, FINANCE 49, RETAIL 30, RETAIL-PLUS 30, SERVICES 38, WAREHOUSE 33. `catalog` still holds only 4–5 rows per plan, so the stale M2M is dormant but visible |
+| Entitlement gate (F-B1 root cause) | `scratch/check_entitlement.py` against a real `saas_master_db` copy | `PLAN-RETAIL` + its 30 modules → `[]`; `PLAN-FINANCE` + its 49 → `[]`; one unknown module → rejected; unknown plan → rejected |
+| SSO login (F-B4) | Same `probe_rr2_master.py` | **`SSO FAILED NameError: name 'hmac' is not defined`** |
+| State reconciler (F-m8) | Same probe, two tenants marked `running`/`suspended` with no container | `running` + missing container → **`failed`**, with a chatter note; the cron runs and leaves it `failed`; a `suspended` row is not inspected (the cron searches `running` only) |
+| Async provisioning worker (F-m7) | `scratch/probe_rr2_worker.py` on `review_master2`, agent URL unreachable on purpose | No `NameError`; the warning path runs: `Async job worker background trigger warning: module 'odoo' has no attribute 'registry'`. Job stays `pending`, tenant `queued`, until the 1-minute cron picks it up (new minor F-m9) |
+| Audit trail trace | `scripts/test_audit_trace.py` on `review_rr6` | **`AUDIT_TRACE_ALL_PASSED`** — PO P00018 → WH/IN/00020 → BILL/2026/12/0001 (3 GL lines); SO S00009 → WH/OUT/00005 → INV/2026/00001 (3 GL lines); POS refund audit rows=1 |
+| POS UI approval replay | `scratch/probe_rr_ui.py` on `review_rr6` | `uiA-audit-then-sync-with-pin` and `uiB-sync-with-pin-only` **SUCCEEDED state=paid**; `uiC-no-approval` and `uiD-wrong-pin` **BLOCKED** (POS-18); defaults `True/True` |
+| Audit row link (corrected probe) | `scratch/probe_rr2_audit.py` | Pre-sync row → after sync `order_id=33`, `pos_reference='260-11-000001'`, approver kept. The `audit_rows=0` seen in `probe_rr_ui.py` is a probe artefact: the server renumbers `pos_reference`, and that probe searched by the client-side reference |
+| Refund price control (F-m3) | `scratch/probe_rr2_refund.py` on `review_rr6` | `refund-price-1.00-no-pin: BLOCKED … (POS-71)`; `refund-price-1.00-with-pin: SUCCEEDED state=paid price_audit_rows=1` |
+| Malformed payload (F-m2) | `scratch/probe_s8r2b.py` | Unchanged: `pos40-no-stock-nested-flag: BLOCKED ValueError: Invalid field 'data' in 'pos.order'` |
+| POS-34 variance staleness (F-m5) | Same probe | Still not measurable: `AttributeError: 'psycopg2.extensions.cursor' object has no attribute 'flush_all'` |
+| Published benchmark script (F-M6) | `scripts/benchmark_pilot.py` on a fresh `review_rr6` | Runs and prints `PILOT_BENCHMARK: checkout_ms=380.6 close_ms=1359.1 total_ms=2083.4`; `env.cr.rollback()` leaves nothing behind |
+| Live tenant container limits | `docker inspect` | `tenant-t_de10a08535b5` **512 MiB / 0.5 CPU** (PLAN-RETAIL), `tenant-t_80dce5c984cb` **1 GiB / 1.0 CPU** (PLAN-FINANCE) — the plan limits really reach the container |
+| Live tenants (read-only) | `psql saas_master_db`, `docker ps` | 2 tenants, both `running`, both with a container: `t_de10a08535b5` (PLAN-RETAIL) and `t_80dce5c984cb` (PLAN-FINANCE). `has_module_mismatch=f` on both |
+| Installed sets on those tenants (read-only) | `psql -U postgres -d t_…` | Retail: **8/8** ZGIL modules, `l10n_ng`, 108 modules total. Finance: **11/11** ZGIL modules, `om_account_asset`, `zgil_budget`, 128 modules total |
+| Live RAM | `docker stats --no-stream` | 140.9 MiB / 512 MiB (27.5 %) and 145.1 MiB / 1 GiB (14.2 %) — same range as the report's 134 / 138.4 MiB |
+| Reconcile cron present | `psql ir_cron` | "SaaS Platform: Reconcile Tenant Container States", active, every 5 minutes |
+
+**Not run.** The provisioning E2E on the isolated review stack could not be completed. `docker_service.ensure_tenant_network()` attaches containers by the fixed names `saas-master-db` and `saas-traefik`; my review stack has `review-pg`, and attaching the live database or the live Traefik proxy to a review tenant network would write to the live deployment. I stopped instead of touching it. F-B1 therefore rests on the live evidence above plus the entitlement unit check, not on a provisioning run of my own. Also not run: any browser POS tour, backup/restore, tenant upgrade, and the 20-transaction trace.
+
+### 15.2 Findings that close on this pass (evidence above)
+
+| ID | Why it closes |
+|---|---|
+| **F-B1** Provisioning | The entitlement check now reads `module_names` first: a real `PLAN-RETAIL` module list passes, unknown modules and unknown plans are still rejected. Two tenants created through the real flow on 9 Dec are `running` with containers, the right CPU/RAM limits and their full module sets |
+| **F-B2** Tier scope | Finance: 11/11 ZGIL modules installed; Retail: 8/8. Every module named in a tier plan is installed on a tenant of that tier, including `zgil_asset_ext`, `zgil_budget`, `zgil_payment_order_approval`, `zgil_reporting` |
+| **F-m3** Refund pricing | A refund line at a manipulated price is blocked without a Manager PIN and accepted with one, and the approval writes a `price_override` audit row |
+| **F-m7** `_logger` NameError | `_logger` is defined and the worker's warning path executes; no `NameError` on the provisioning thread |
+| **F-m8** State drift | A `running` row with no container is reconciled to `failed` and noted in the chatter; the cron exists and is active on the live master |
+
+Partially closed: **F-M6** now has a benchmark artefact that I reproduced in shape (`checkout_ms` and `close_ms` print, RAM verified against the live container), but the finding is about the ratio of claims to evidence across 485 requirements, and that ratio has not changed enough to close it.
+
+### 15.3 Findings that do not close
+
+| ID | Severity | What is still wrong | Evidence |
+|---|---|---|---|
+| **F-B4** (new) | **Blocker** | One-click SSO login raises `NameError: name 'hmac' is not defined`: `5c0c9a8` removed `import hmac` while `action_login_sso()` still uses it. The master's "One-Click SSO Login" button, the portal SSO route and the onboarding redirect all fail. No test covers the path, which is why the suite stays green | `saas_tenant.py:381`; `probe_rr2_master.py`: `SSO FAILED NameError` |
+| **F-m2** | Minor | A nested `data` key still raises `ValueError: Invalid field 'data' in 'pos.order'` instead of a validation error | `probe_s8r2b.py` |
+| **F-m5** | Minor | POS-34 staleness is still unmeasurable; the probe cannot make a register difference, and the shell cursor error blocks the attempt | `probe_s8r2b.py` |
+| **F-m6** | Minor | No user guide, tier-definition document or known-limitations document exists; `docs/` holds only `benchmarks/` and `reviews/`. `THIRD_PARTY.md` still says LGPL-3 for the whole tree and still lists spreadsheet modules | `ls docs/`; `THIRD_PARTY.md:13-17` |
+| **F-M6** | Major | The benchmark artefact exists and is reproducible, but 72 tests still cover 485 requirements and there is still no HTTP/POS-client test, no upgrade test and no backup/restore artefact. The plan's numbers remain partly self-reported | `docs/benchmarks/pilot-benchmark.md`; §15.1 |
+| **F-m9** (new) | Minor | The provisioning thread's immediate trigger does not work on 19.0: `odoo.registry` no longer exists, so `_async_worker` logs a warning and the job waits for the 1-minute cron. A provisioning that looks instant actually starts up to a minute later | `probe_rr2_worker.py`: `Async job worker background trigger warning: module 'odoo' has no attribute 'registry'` |
+
+Note on F-m8: the reconciler only inspects rows in state `running`. A `suspended` row whose container has gone is left as it is. That matches the finding as written, and I record the limit rather than open a new one.
+
+### 15.4 Status after this pass
+
+| | Count | Findings |
+|---|---|---|
+| Closed by fix and verified | 5 | F-B1, F-B2, F-m3, F-m7, F-m8 |
+| Partially closed | 1 | F-M6 |
+| Closed by decision (accepted risk) | 3 | F-M2, F-M4, F-m4 |
+| **Open** | **1 blocker / 1 major / 4 minors** | F-B4 · F-M6 · F-m2, F-m5, F-m6, F-m9 |
+| Nits open | 0 | — |
+
+Closed earlier and still closed: F-B3, F-M1, F-M3, F-M5, F-m1, F-n1, F-n2 (§14.2). F-n3 stays folded into F-m1.
+
+**Verdict: REJECT / NOT READY FOR PILOT.** This pass fixed the two blockers that stopped round 1, and I confirmed both by execution: the entitlement gate accepts the real plan lists and rejects wrong ones, and live tenants now carry their full module sets with the right limits. But the same commit breaks SSO login with a `NameError`, and the suite does not catch it because nothing tests `action_login_sso`. A pilot customer cannot open their instance from the master.
+
+**Conditions to change the verdict:** (1) restore the `hmac` import (or import it in the function) and add a test that calls `action_login_sso()` and checks the URL, so this class of regression fails the suite; (2) that test and the existing 72 pass on a fresh Finance Pro install; (3) `docs/` gains the three documents F-m6 names, or the pilot definition of done drops them. F-M6 and the two POS minors can stay open through the pilot if the client accepts them in writing.
+
+### 15.5 CLAIMED-ONLY after this pass
+
+* Browser POS behaviour: PIN dialogs, the price prompt, offline sale and sync, reprint blocking, receipt printing. The approval, refund-price and audit paths are proven at the RPC payload level only; no browser was opened.
+* The exact benchmark numbers in `docs/benchmarks/pilot-benchmark.md` (488.6 ms checkout, 2120.9 ms close, 134 / 138.4 MiB). I reproduced the shape on a fresh database (380.6 / 1359.1 ms) and read RAM close to it (140.9 / 145.1 MiB), but not on the tenant under load.
+* Tenant provisioning into a running container from my own fresh master database — blocked by the hardcoded `saas-master-db`/`saas-traefik` names, see §15.1.
+* Backup/restore, tenant upgrade/downgrade, failure drills, performance per tier, multi-company isolation on a tenant, container-escape tests.
+* The R3 modules' behaviour on a real Service tenant (`zgil_project_ext`, `zgil_timesheet_ext`, `helpdesk_mgmt`, `web_timeline`) and `PLAN-WAREHOUSE` — packaged and entitled, not exercised.
+
+*Artefacts: `scratch/review-rr6-install.log`, `scratch/review-master2-install.log`, `scratch/review-master2-tests.log`, `scratch/review-template.log`, `scratch/probe_rr2_master.py`, `scratch/probe_rr2_worker.py`, `scratch/probe_rr2_audit.py`, `scratch/probe_rr2_refund.py`, `scratch/check_entitlement.py`, `scratch/probe_rr_ui.py`, `scripts/test_audit_trace.py`, `scripts/benchmark_pilot.py`.*

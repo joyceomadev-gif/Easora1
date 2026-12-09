@@ -43,7 +43,7 @@ INV-22,Stock Allocation,2. Inventory & Warehouse,High,Enhance,Duplicate,,REPLACE
 INV-23,Reordering Rules,2. Inventory & Warehouse,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
 INV-24,Safety Stock Management,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
 INV-25,Replenishment Planning,2. Inventory & Warehouse,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
-INV-26,Multi-Site Replenishment,2. Inventory & Warehouse,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+INV-26,Multi-Site Replenishment,2. Inventory & Warehouse,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 INV-27,Demand Forecasting,2. Inventory & Warehouse,Medium,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
 INV-28,Batch Management,2. Inventory & Warehouse,High,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
 INV-29,Serial Number Tracking,2. Inventory & Warehouse,High,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
@@ -131,7 +131,7 @@ FA-09,Asset Disposal,7. Fixed Assets,Critical,Enhance,Relevant - Enhance,R2,PEND
 FA-10,Asset Transfers,7. Fixed Assets,High,Enhance,Relevant - Build,R3,CONFIRMED,"Asset transfer log model tests (zgil_asset_ext, 1 test)",addons/shared/*/tests (suite run),R3,Full ZGIL build
 FA-11,Multiple Depreciation Books,7. Fixed Assets,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
 FA-12,Tax versus Accounting Depreciation,7. Fixed Assets,High,Develop,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
-FA-13,Asset Physical Verification,7. Fixed Assets,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+FA-13,Asset Physical Verification,7. Fixed Assets,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 FA-14,Asset Maintenance Integration,7. Fixed Assets,High,Integrate,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
 ANA-01,Analytical Accounting,8. Analytical & Cost,Critical,Retain/Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
 ANA-02,Multiple Analytical Dimensions,8. Analytical & Cost,Critical,Enhance,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
@@ -151,7 +151,7 @@ BUD-02,Departmental Budgets,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PEN
 BUD-03,Project Budgets,9. Budget,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Full ZGIL build
 BUD-04,CAPEX Budgeting,9. Budget,High,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,budget_type = CAPEX
 BUD-05,OPEX Budgeting,9. Budget,Critical,Enhance,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,budget_type = OPEX
-BUD-06,Budget Versions,9. Budget,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+BUD-06,Budget Versions,9. Budget,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 BUD-07,Budget Approval,9. Budget,Critical,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Budget approval tier built; exercised only in tests
 BUD-08,Budget Allocation,9. Budget,High,Enhance,Duplicate,,REPLACED,Register: duplicate; Dup of BUD-01/02.,,Defer/drop,
 BUD-09,Budget Transfers,9. Budget,High,Develop,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Budget transfer model built; not exercised
@@ -287,7 +287,7 @@ PRJ-35,Project Change Management,14. Project Management,High,Develop,Relevant - 
 PRJ-36,Project Risk Management,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Interim: tasks tagged 'Risk'
 PRJ-37,Project Issue Management,14. Project Management,High,Develop,Relevant - Native CE,R3,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R3,Present natively; no ZGIL code needed
 PRJ-38,Project Approval and Sign-off,14. Project Management,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
-PRJ-39,Project Closure,14. Project Management,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+PRJ-39,Project Closure,14. Project Management,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 PRJ-40,Project Performance Dashboard,14. Project Management,Critical,Develop,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Project updates + pivots; no dedicated dashboard
 PRJ-41,Project Reports,14. Project Management,Critical,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
 PRJ-42,Multiple Project Management,14. Project Management,High,Enhance,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
@@ -319,10 +319,10 @@ TS-14,Time Entry Description,15. Timesheet,High,Enhance,Relevant - Native CE,R1,
 TS-15,Timesheet Submission,15. Timesheet,Critical,Develop,Relevant - Build,R3,CONFIRMED,"Timesheet submit/approve tests (zgil_timesheet_ext, 3 tests)",addons/shared/*/tests (suite run),R3,State plus submit in zgil_timesheet_ext
 TS-16,Timesheet Approval,15. Timesheet,Critical,Develop,Relevant - Build,R3,CONFIRMED,Timesheet approval tests,addons/shared/*/tests (suite run),R3,Manager approval in zgil_timesheet_ext
 TS-17,Multi-Level Approval,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Multi-level approval relies on zgil_approval; not wired
-TS-18,Timesheet Rejection,15. Timesheet,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TS-18,Timesheet Rejection,15. Timesheet,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 TS-19,Timesheet Amendment,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,Code/field present; not exercised in this review,,R3,Reopen-with-reason built; not packaged
 TS-20,Timesheet Locking,15. Timesheet,Critical,Develop,Relevant - Build,R3,CONFIRMED,Approved-line lock tests,addons/shared/*/tests (suite run),R3,Lock date on approved lines
-TS-21,Timesheet Period Management,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TS-21,Timesheet Period Management,15. Timesheet,High,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 TS-22,Timesheet Reminders,15. Timesheet,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
 TS-23,Missing Timesheet Alerts,15. Timesheet,High,Develop,Relevant - Build,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Missing-timesheet report
 TS-24,Overtime Tracking,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Configuration / small ZGIL extension
@@ -342,11 +342,11 @@ TS-37,Timesheet Dashboard,15. Timesheet,High,Develop,Relevant - Enhance,R3,PENDI
 TS-38,Attendance Integration,15. Timesheet,High,Integrate,Relevant - Enhance,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Attendance reconciliation not built
 TS-39,Payroll Integration,15. Timesheet,High,Integrate,Not practical,Defer / drop,DROPPED,Register verdict: Not practical,,Defer / drop,
 TS-40,Accounting Integration,15. Timesheet,Critical,Integrate,Relevant - Enhance,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,Configuration / small ZGIL extension
-TS-41,Timesheet Audit Trail,15. Timesheet,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TS-41,Timesheet Audit Trail,15. Timesheet,Critical,Develop,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 TS-42,Mobile Timesheet Entry,15. Timesheet,High,Develop,Relevant - Native CE,R2,PARTIAL,"Native CE feature; module installed in its tier, not exercised in this review",,R2,Present natively; no ZGIL code needed
 TSR-01,Employee identification,15a. Timesheet Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
 TSR-02,Project validation,15a. Timesheet Business Rules,-,-,Relevant - Native CE,R1,PARTIAL,Installed native/OCA module or ZGIL field exists; not exercised in this review,,R1,
-TSR-03,Task validation,15a. Timesheet Business Rules,-,-,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; not installed by any plan and not exercised,,R3,"Code exists, unreachable on a provisioned tenant"
+TSR-03,Task validation,15a. Timesheet Business Rules,-,-,Relevant - Build,R3,PARTIAL,ZGIL code added in f2576ba; ships in a tier plan; not exercised,,R3,Module ships in a tier plan; installed on a provisioned tenant (5c0c9a8); not exercised
 TSR-04,Duplicate entry control,15a. Timesheet Business Rules,-,-,Relevant - Enhance,R2,PENDING,Planned Release 2,,R2,Configuration / small ZGIL extension
 TSR-05,Working hour validation,15a. Timesheet Business Rules,-,-,Relevant - Build,R2,PENDING,Planned Release 2,,R2,Working-hour validation built; not packaged
 TSR-06,Overtime authorization,15a. Timesheet Business Rules,-,-,Relevant - Build,R3,PENDING,Planned Release 3 (not built in the reviewed tree),,R3,Full ZGIL build
