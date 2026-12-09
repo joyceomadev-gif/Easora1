@@ -8,7 +8,8 @@
 **Tenants created:** none succeeded (see F-B1). Databases used: throwaway `review_final1..4` on a `review-pg` container; all dropped at the end of the review.
 
 > **Re-review (round 1 after the fix pass):** commit `c56b901`, 2026-12-09 — **§14**.
-> **Re-review (round 2 after the fix pass):** commit `5c0c9a8`, 2026-12-09 — **§15**. This is the current state of the project. Sections 1–14 remain the record of their revisions and are not rewritten.
+> **Re-review (round 2 after the fix pass):** commit `5c0c9a8`, 2026-12-09 — **§15**. That section is the record of that pass.
+> **Out-of-the-box reuse audit:** same HEAD, 2026-12-09 — **§16**. This is the current state of the findings: answers the client's question "are we rebuilding what Odoo already does?" Sections 1–15 remain the record of their revisions and are not rewritten.
 
 ---
 
@@ -45,7 +46,8 @@ Coverage against the client document, measured row by row on the 485-row registe
 | Tiers provisionable through the real flow | **0 of 4** |
 | Client/PM decisions received | **6 of 6** (2026-12-07, §13) |
 | *Re-review at `c56b901` (2026-12-09)* | *2 blockers, 1 major, 5 minors open; 9 findings closed (§14.4)* |
-| *Re-review at `5c0c9a8` (2026-12-09, current)* | *1 blocker, 1 major, 4 minors open; 5 findings closed by fix, 1 partial (§15.4)* |
+| *Re-review at `5c0c9a8` (2026-12-09, current HEAD)* | *1 blocker, 1 major, 4 minors open; 5 findings closed by fix, 1 partial (§15.4)* |
+| *Out-of-the-box reuse audit (same HEAD, 2026-12-09)* | *7 new minors, F-m10…F-m16; nothing closed; total open now 1 blocker / 1 major / 11 minors (§16.3)* |
 
 All six decisions requested in §11.6 were answered on 2026-12-07 and are recorded in §13. They approve scope (Nigeria, the deviations, the AGPL/migration risk, manager self-approval) and set the pilot's definition of done. They close three findings **by decision** (F-M2, F-M4, F-m4) and close none by code: F-B1, F-B2, F-B3 and F-M1 remain open against `f2576ba`, so the verdict below is unchanged.
 
@@ -563,3 +565,42 @@ Closed earlier and still closed: F-B3, F-M1, F-M3, F-M5, F-m1, F-n1, F-n2 (§14.
 * The R3 modules' behaviour on a real Service tenant (`zgil_project_ext`, `zgil_timesheet_ext`, `helpdesk_mgmt`, `web_timeline`) and `PLAN-WAREHOUSE` — packaged and entitled, not exercised.
 
 *Artefacts: `scratch/review-rr6-install.log`, `scratch/review-master2-install.log`, `scratch/review-master2-tests.log`, `scratch/review-template.log`, `scratch/probe_rr2_master.py`, `scratch/probe_rr2_worker.py`, `scratch/probe_rr2_audit.py`, `scratch/probe_rr2_refund.py`, `scratch/check_entitlement.py`, `scratch/probe_rr_ui.py`, `scripts/test_audit_trace.py`, `scripts/benchmark_pilot.py`.*
+
+---
+
+## 16. Out-of-the-box reuse audit (2026-12-09)
+
+**Why this section.** The client asked that the project not rebuild what Odoo already ships. This section checks every custom feature against Odoo 19 CE and the bundled third-party modules. Method: read the custom model or patch, then read the Odoo 19 source in `odoo-tenant:19.0` (`/usr/lib/python3/dist-packages/odoo/addons`) or the bundled module, and compare. No product code was changed.
+
+### 16.1 Where the project already reuses what exists (no action needed)
+
+| Custom area | Existing base | Verdict |
+|---|---|---|
+| Tier approval engine | Bundled `base_tier_validation` + `account_move_tier_validation` / `purchase_tier_validation` / `sale_tier_validation` | **Reused, not rebuilt.** `zgil_approval`, `zgil_budget`, `zgil_sales_ext` and `zgil_payment_order_approval` mix the engine in; no custom approval engine was written |
+| Negative-stock policy helpers | Bundled `au_restrict_negative_stock` (`negative_stock_utils`) | **Reused.** `zgil_stock_ext` imports the utility functions and catches the gap the module leaves for internal transfers (see 16.2 F-m15) |
+| Budget documents | Bundled `om_account_budget` (`crossovered.budget`, `account.budget.post`) | **Reused and extended** with versions, commitments and overrun policy. Odoo 19 CE has no budget module at all |
+| Payment order | Bundled OCA `account_payment_order` | **Reused**; only tier validation was added |
+| Timesheet approval | Odoo 19 CE `hr_timesheet` has the approver group but no per-line approval state | **Build is justified** |
+| Fixed asset transfer and physical verification | Odoo 19 CE has no asset module; `om_account_asset` has no transfer or count | **Build is justified** |
+| Stock ageing (INV-35) | Odoo 19 CE `stock` has no ageing or ageing buckets (`grep -ri 'aging\|ageing' stock/` finds only delivery slips) | **Build is justified** |
+| Supplier scorecard | No Odoo 19 CE or bundled equivalent | **Build is justified** |
+| POS offline sync monitor | `pos.order` has no server-side sync log; retries live in the browser | **Build is justified** |
+| Line-discount cap and PIN | `pos_discount` only has an order-level default percent; `pos.config.manual_discount` only toggles line discounts; `pos.config.restrict_price_control` only blocks non-managers and shows no PIN or audit row | **Build is justified** (the cap, the PIN and the audit row are new) |
+
+### 16.2 Where the project rebuilt something that already exists
+
+| ID | Severity | What is rebuilt | Existing feature | Evidence |
+|---|---|---|---|---|
+| **F-m10** | Minor | `zgil.pos.daily.summary` — a new SQL view for sales by day, outlet, cashier, payment method, with gross, discount, refund, net and margin | Odoo 19 `point_of_sale/report/pos_order_report.py` (`report.pos.order`) already carries `date`, `config_id`, `session_id`, `user_id`, `payment_method_id`, `price_total`, `total_discount`, `average_price` and state, with pivot and graph views. Only "margin" is extra, and `pos_order_line.total_cost` is native too | `report/pos_order_report.py:14-40`; `zgil_pos_ext/models/zgil_pos_daily_summary.py` |
+| **F-m11** | Minor | `res.partner._check_zgil_credit_limit()` recomputes the credit check as `credit + amount` | Odoo 19 `account` already has `res.partner.credit_limit`, the company setting `account_use_credit_limit`, and `account.move._build_credit_warning_message()`, which counts `credit_to_invoice` (confirmed sales orders). The custom check ignores `credit_to_invoice`, so it can pass an order that the native warning rejects | `account/models/partner.py:523-692`; `account/models/account_move.py:2018-2058`; `zgil_sales_ext/models/res_partner.py` |
+| **F-m12** | Minor | Two models hand-roll the tier gate by reading `review_ids`, `need_validation` and `validation_status` | The mixin already provides `_validate_tier()` and `validate_tier()`. The hand-rolled gate can drift from the engine when the bundled module changes | `base_tier_validation/models/tier_validation.py:523, 638`; `zgil_budget/models/crossovered_budget.py:_check_budget_tier_validation`; `zgil_sales_ext/models/zgil_credit_override_request.py:action_approve` |
+| **F-m13** | Minor | `zgil_reporting` declares `mis_builder`, `bi_sql_editor`, `report_xlsx` and `om_dynamic_reports` as dependencies, but no file uses them; the four reports are raw SQL views | The plan says the reports run "on `mis_builder` + `bi_sql_editor`". They do not. The modules are installed on every Finance tenant for nothing | `zgil_reporting/__manifest__.py:11-16`; `grep -rn 'mis_builder\|bi_sql\|report_xlsx\|om_dynamic' addons/shared/zgil_reporting/` returns the manifest only |
+| **F-m14** | Minor | `saas_master` sets typography inline (`font-family: 'Inter', …`) in its landing and onboarding templates, and its `portal-instances.svg` hardcodes `#0F6B63` | Project rule 1: the theme module owns typography and colour, and feature modules must inherit it. A theme change will not reach these templates | `saas_master/views/landing_templates.xml:26`; `saas_master/views/onboarding_templates.xml:8,199`; `saas_master/static/src/img/portal-instances.svg` |
+| **F-m15** | Minor | `zgil_stock_ext` copies the `au_restrict_negative_stock` grouping loop verbatim into `stock.picking.button_validate` and `stock.move._action_done`, and both hooks check the same internal moves, so one transfer is checked twice | The bundled module already loops moves by product and location; the custom code needs only a wider filter for internal transfers. The copy will not pick up future fixes in the bundled module | `au_restrict_negative_stock/models/stock_picking.py`; `zgil_stock_ext/models/stock_picking.py:button_validate`; `zgil_stock_ext/models/stock_move.py:_action_done` |
+| **F-m16** | Minor | `zgil_project_ext` recomputes actual project cost from `account.analytic.line` | Odoo 19 `sale_project` already has the project profitability panel, built from the same analytic lines (`action_profitability_items`). Estimate-at-completion is new; the actual-cost part duplicates the panel | `sale_project/models/project_project.py:264-514`; `zgil_project_ext/models/project_project.py:_compute_zgil_eac_cost` |
+
+### 16.3 What this does to the verdict
+
+The audit adds seven minors (**F-m10 … F-m16**) and changes no closed item. Nothing here is a functional break: each rebuilt feature still works, and the requirement it serves is met. The problem is cost and drift — a native report, a native credit-warning helper and a bundled approval hook are re-implemented, and a bundled negative-stock loop is copied. Two items are worth doing before the pilot because they are cheap: drop the four unused dependencies from `zgil_reporting` (F-m13), and point the credit check at the native `credit_to_invoice` maths (F-m11), because the current check is weaker than the warning the client already sees.
+
+**Status: 1 blocker / 1 major / 11 minors open.** The verdict is unchanged: **REJECT / NOT READY FOR PILOT**, because of F-B4 (SSO `NameError`). The out-of-the-box findings are not a condition to lift it; they are clean-up work before general rollout.
