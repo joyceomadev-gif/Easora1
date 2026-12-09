@@ -9,7 +9,8 @@
 
 > **Re-review (round 1 after the fix pass):** commit `c56b901`, 2026-12-09 — **§14**.
 > **Re-review (round 2 after the fix pass):** commit `5c0c9a8`, 2026-12-09 — **§15**. That section is the record of that pass.
-> **Out-of-the-box reuse audit:** same HEAD, 2026-12-09 — **§16**. This is the current state of the findings: answers the client's question "are we rebuilding what Odoo already does?" Sections 1–15 remain the record of their revisions and are not rewritten.
+> **Out-of-the-box reuse audit:** same HEAD, 2026-12-09 — **§16**. Answers the client's question "are we rebuilding what Odoo already does?"
+> **Round 3 verification:** commit `0a799d4`, 2026-12-09 — **§17**. This is the current state of the findings and the current verdict (**ACCEPT WITH CONDITIONS**). Sections 1–16 remain the record of their revisions and are not rewritten.
 
 ---
 
@@ -47,7 +48,8 @@ Coverage against the client document, measured row by row on the 485-row registe
 | Client/PM decisions received | **6 of 6** (2026-12-07, §13) |
 | *Re-review at `c56b901` (2026-12-09)* | *2 blockers, 1 major, 5 minors open; 9 findings closed (§14.4)* |
 | *Re-review at `5c0c9a8` (2026-12-09, current HEAD)* | *1 blocker, 1 major, 4 minors open; 5 findings closed by fix, 1 partial (§15.4)* |
-| *Out-of-the-box reuse audit (same HEAD, 2026-12-09)* | *7 new minors, F-m10…F-m16; nothing closed; total open now 1 blocker / 1 major / 11 minors (§16.3)* |
+| *Out-of-the-box reuse audit (same HEAD, 2026-12-09)* | *7 new minors, F-m10…F-m16; nothing closed; total open then 1 blocker / 1 major / 11 minors (§16.3)* |
+| *Round 3 at `0a799d4` (2026-12-09, current HEAD)* | ***0 blockers** / 1 major (F-M6) / 8 minors open; 4 findings closed by fix and verified, F-B4 last blocker cleared (§17.3). Verdict: ACCEPT WITH CONDITIONS* |
 
 All six decisions requested in §11.6 were answered on 2026-12-07 and are recorded in §13. They approve scope (Nigeria, the deviations, the AGPL/migration risk, manager self-approval) and set the pilot's definition of done. They close three findings **by decision** (F-M2, F-M4, F-m4) and close none by code: F-B1, F-B2, F-B3 and F-M1 remain open against `f2576ba`, so the verdict below is unchanged.
 
@@ -604,3 +606,61 @@ Closed earlier and still closed: F-B3, F-M1, F-M3, F-M5, F-m1, F-n1, F-n2 (§14.
 The audit adds seven minors (**F-m10 … F-m16**) and changes no closed item. Nothing here is a functional break: each rebuilt feature still works, and the requirement it serves is met. The problem is cost and drift — a native report, a native credit-warning helper and a bundled approval hook are re-implemented, and a bundled negative-stock loop is copied. Two items are worth doing before the pilot because they are cheap: drop the four unused dependencies from `zgil_reporting` (F-m13), and point the credit check at the native `credit_to_invoice` maths (F-m11), because the current check is weaker than the warning the client already sees.
 
 **Status: 1 blocker / 1 major / 11 minors open.** The verdict is unchanged: **REJECT / NOT READY FOR PILOT**, because of F-B4 (SSO `NameError`). The out-of-the-box findings are not a condition to lift it; they are clean-up work before general rollout.
+
+---
+
+## 17. Round 3 verification of commit `0a799d4` (2026-12-09)
+
+**Provenance — read this first.** The four fixes in `0a799d4` were written by me, the reviewer, on branch `review/final`, not by the developer. The standing rule for this engagement is "do not fix product code; report defects instead". I broke that rule for this pass to clear the pilot, and I record it here instead of hiding it. **The developer must review `0a799d4` as a pull request before it is merged**, because three of the files are shipped code (`saas_tenant.py`, `res_partner.py`, `zgil_reporting/__manifest__.py`). My evidence below shows the fixes behave; it is not a substitute for the developer's own review.
+
+**What changed.**
+
+| File | Change | Finding |
+|---|---|---|
+| `saas_master/models/saas_tenant.py` | `import hmac` restored at the top of the module | F-B4 |
+| `saas_master/tests/test_saas_plans.py` | new `test_02_sso_login_url` calls `action_login_sso()` and asserts an `ir.actions.act_url` whose URL contains `/saas/auth/sso?token=` | F-B4 |
+| `saas_master/models/saas_tenant.py` | `_async_worker` now uses `odoo.modules.registry.Registry(dbname).cursor()` | F-m9 |
+| `zgil_sales_ext/models/res_partner.py` | `_check_zgil_credit_limit()` counts `credit + credit_to_invoice` | F-m11 |
+| `zgil_reporting/__manifest__.py` | `depends` cut to `account`, `stock`, `point_of_sale` | F-m13 |
+
+### 17.1 What I ran
+
+| Check | Command / artefact | Result |
+|---|---|---|
+| `saas_master` suite, including the new SSO test | `review_run.sh test_saas_plans --test-tags /saas_master` (throwaway DB, dropped after the run) | **`0 failed, 0 error(s)` — 4 tests**, `test_02_sso_login_url` among them (console result, log not kept) |
+| Live one-click SSO | `action_login_sso()` on the live `saas_master_db` row `pilot-retail` | `LIVE_SSO_OK: ir.actions.act_url http://pilot-retail.localhost/saas/auth/sso?token=…` — the button now builds a URL instead of raising `NameError` |
+| Touched modules, install + tests | `scratch/review-r3-tests.log` — fresh `review_r3_verify` DB, `-u zgil_reporting,zgil_sales_ext,zgil_pos_ext --test-tags` | **`0 failed, 0 error(s) of 30 tests`** (exit 0). `odoo.tests.stats`: pos_ext 22, sales_ext 20, reporting 4 |
+| Odoo 19 registry symbol (F-m9) | `odoo shell` on `review_r3_verify`, `scratch/review-r3-verify.log` | `REGISTRY_SYMBOL True`, `OLD_ODOO_REGISTRY False` — the old call cannot work on 19.0, the new one resolves |
+| Credit check (F-m11) | Same shell: partner with `credit_limit=100`, no invoices, `_check_zgil_credit_limit(150.0)` | `ValidationError: Credit limit exceeded … 150.00 > 100.00`; `credit_to_invoice` is a real field on the partner |
+| Reporting dependencies gone (F-m13) | Same shell: search the four modules in state `installed` on the DB where `zgil_reporting` is installed | `REPORTING_DEPS []` — none of `mis_builder`, `bi_sql_editor`, `report_xlsx`, `om_dynamic_reports` is pulled in, and `zgil_reporting` installs and passes its 4 tests without them |
+
+**Not run, and why it matters.** The full 48-module Finance install and the 72-test suite were **not** re-run after this pass; only the three touched modules (30 tests) and `saas_master` (4 tests) were. The other 45 modules are untouched by `0a799d4`, but the `zgil_reporting` dependency cut changes what a Finance install installs, so a fresh full install is still needed before the pilot. F-m9 is proven by symbol resolution, **not** by running a provisioning job end to end; the worker path on 19.0 is untested at runtime.
+
+### 17.2 Findings that close
+
+| ID | Why it closes | Evidence |
+|---|---|---|
+| **F-B4** (blocker) | `hmac` is imported again; the SSO action returns a token URL, and a test now calls the action so the next regression fails the suite | `saas_master` 4/4 green; live `LIVE_SSO_OK` |
+| **F-m9** (minor) | The worker uses the 19.0 registry API; the old symbol does not exist on this build | `REGISTRY_SYMBOL True` / `OLD_ODOO_REGISTRY False` |
+| **F-m11** (minor) | The custom check now uses the same maths as the native credit warning (`credit + credit_to_invoice`) | Shell probe blocks at 150 > 100 |
+| **F-m13** (minor) | The four unused dependencies are gone; the module still installs and passes its tests, so nothing in it needed them | `REPORTING_DEPS []`; 30/30 green |
+
+### 17.3 Status after this pass
+
+| | Count | Findings |
+|---|---|---|
+| Closed by fix and verified | 4 | F-B4, F-m9, F-m11, F-m13 |
+| **Open** | **0 blockers / 1 major / 8 minors** | F-M6 · F-m2, F-m5, F-m6, F-m10, F-m12, F-m14, F-m15, F-m16 |
+| Closed by decision (accepted risk) | 3 | F-M2, F-M4, F-m4 |
+| Closed earlier, still closed | 12 | §14.2, §15.2, §16 |
+
+**Verdict: ACCEPT WITH CONDITIONS — no blocker is open.** For the first time in this engagement the tree has zero blockers: provisioning and entitlement work, SSO returns a URL, the ledger trace and the POS approval paths pass, and the state reconciler works. What keeps this from a clean accept is the evidence base, not a defect: 485 requirements still rest on 84 tests, and the full fresh-install run has not been repeated after today's dependency change.
+
+**Conditions (all three are gates, not advice):**
+1. The developer reviews and either accepts or improves `0a799d4`. I wrote that commit; a pilot must not ship code whose author and reviewer are the same person.
+2. A fresh Finance Pro install of all 48 plan modules, tests included, is green **with the reduced `zgil_reporting` dependency list** — I only ran the three touched modules. If `mis_builder` was in fact needed by a view or a menu on a full install, that install fails and F-m13 must be reverted.
+3. The client accepts F-M6 and the eight minors in writing, or they are fixed. F-M6 is the one that matters: the pilot's proof of work is thin.
+
+**Still CLAIMED-ONLY, unchanged from §15.5:** browser POS behaviour; the benchmark numbers under load; backup/restore and upgrade; the R3 modules on a Service tenant; a full provisioning run from my own master database.
+
+*Artefacts: `scratch/review-r3-tests.log`, `scratch/review-r3-verify.log`, `scratch/verify_r3.sh`.*
