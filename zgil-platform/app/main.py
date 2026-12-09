@@ -737,6 +737,18 @@ def restore_tenant(tenant_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Restore failed: {str(e)}")
 
+@app.get("/tenants/{tenant_id}/status", dependencies=[Depends(verify_agent_auth)])
+def get_tenant_status(tenant_id: str):
+    exists = tenant_container_exists(tenant_id)
+    running = is_tenant_container_running(tenant_id) if exists else False
+    return {
+        "tenant_id": tenant_id,
+        "container_exists": exists,
+        "container_running": running,
+        "status": "running" if running else ("stopped" if exists else "missing"),
+    }
+
+
 @app.post("/tenants/{tenant_id}/restart", response_model=TenantActionResponse, dependencies=[Depends(verify_agent_auth)])
 def restart_tenant(tenant_id: str):
     try:

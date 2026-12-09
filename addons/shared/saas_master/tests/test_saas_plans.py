@@ -41,3 +41,17 @@ class TestSaasPlans(TransactionCase):
             "zgil_timesheet_ext", "zgil_asset_ext",
         }
         self.assertTrue(required_zgil.issubset(all_packaged))
+
+        # F-B1 & F-B2: get_effective_module_list() must return the full plan list (not 4 catalog rows)
+        finance_eff = set(plans["PLAN-FINANCE"].get_effective_module_list())
+        expected_finance_zgil = {
+            "zgil_theme", "zgil_approval", "zgil_pos_ext", "zgil_finance_ext",
+            "zgil_stock_ext", "zgil_purchase_ext", "zgil_sales_ext", "zgil_budget",
+            "zgil_payment_order_approval", "zgil_reporting", "zgil_asset_ext",
+        }
+        self.assertTrue(expected_finance_zgil.issubset(finance_eff))
+        retail_eff = set(plans["PLAN-RETAIL"].get_effective_module_list())
+        self.assertTrue({
+            "zgil_theme", "zgil_approval", "zgil_pos_ext", "zgil_finance_ext",
+            "zgil_stock_ext", "zgil_purchase_ext", "zgil_sales_ext", "zgil_reporting",
+        }.issubset(retail_eff))

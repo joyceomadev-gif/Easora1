@@ -175,7 +175,7 @@
 - [x] **`zgil_stock_ext` R2:** Transfer discrepancy reasons (`short` / `over` / `damaged`) & report (`INV-20`), surplus warehouse suggestion (`INV-26`) — `13 tests, 0 failed, 0 error(s)`.
 - [x] **`zgil_reporting`:** Stock ageing SQL view (`INV-35`), consolidated cash position (`CSH-12`), management KPI dashboard (`RPT-20`), and financial ratios (`RPT-17`) on `mis_builder` + `bi_sql_editor` (no spreadsheet modules) — `4 tests, 0 failed, 0 error(s)`.
 - [x] **Warehouse Pro Tier (`PLAN-WAREHOUSE`):** Packaged `quality_control_oca` & `quality_control_stock_oca` (`INV-10`) + `stock_landed_costs` + `zgil_reporting`.
-- [x] **Release 2 Gate:** Provisioned `PLAN-RETAIL` (`t_8678d28a6ea5`) and `PLAN-FINANCE` (`t_92d3bea237e1`) tenants via `saas_master` -> `saas-agent`.
+- [x] **Release 2 Gate:** Provisioned `PLAN-RETAIL` (`t_de10a08535b5`, 8/8 ZGIL modules) and `PLAN-FINANCE` (`t_80dce5c984cb`, 11/11 ZGIL modules) tenants via `saas_master` -> `saas-agent`.
 
 ---
 
@@ -194,10 +194,10 @@
 
 ### Pilot Definition of Done (Nigeria `l10n_ng`)
 - **Target Scope:** 1 `PLAN-RETAIL` tenant (`512 MiB / 0.5 CPU`), Nigeria (`l10n_ng`, NGN), 1–2 POS tills, 1 warehouse, 1 POS Manager, 1 POS Cashier, seeded with storable and batch/expiry-tracked products.
-- **Measured Pilot Benchmarks (7 Dec 2026 on `tenant-t_8678d28a6ea5`):**
-  - **Container RAM (512 MiB limit):** `143.6 MiB / 512 MiB` (`28.04%`)
-  - **POS Checkout Latency (`sync_from_ui`):** `488.2 ms`
-  - **POS Session Close (`action_pos_session_closing_control`):** `1225.7 ms`
+- **Measured Pilot Benchmarks (9 Dec 2026 on `tenant-t_de10a08535b5`, recorded in `docs/benchmarks/pilot-benchmark.md` via `scripts/benchmark_pilot.py`):**
+  - **Container RAM (512 MiB limit):** `134MiB / 512MiB` (`26.17%`) (`PLAN-FINANCE` `tenant-t_80dce5c984cb`: `138.4MiB / 1GiB`, `13.52%`)
+  - **POS Checkout Latency (`sync_from_ui`):** `488.6 ms`
+  - **POS Session Close (`action_pos_session_closing_control`):** `2120.9 ms`
 - **Audit Trail Verification:** `scripts/test_audit_trace.py` traces Purchase, Sales, and POS Sale/Refund/Variance end-to-end to GL (`account.move.line`) and `zgil.pos.audit.log`.
 
 ### Pilot User Quick-Start & Known Limitations

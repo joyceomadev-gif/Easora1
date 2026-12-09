@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
-import secrets
-import hmac
 import hashlib
-import time
+import logging
 import re
+import secrets
+import time
 from odoo import models, fields, api, exceptions, _
+
+_logger = logging.getLogger(__name__)
 
 class SaasTenant(models.Model):
     _name = "saas.tenant"
@@ -303,6 +305,36 @@ class SaasTenant(models.Model):
             self.message_post(body=_("Tenant instance deleted from host."))
         else:
             raise exceptions.UserError(_("Agent error on delete: %s") % res.text)
+
+    def action_sync_status(self):
+        """F-m8: Reconcile tenant state against actual container state on the host agent."""
+        for rec in self:
+            if not rec.server_id or rec.state not in ("running", "suspended"):
+                continue
+            try:
+                res = rec.server_id._send_agent_request("GET", f"/tenants/{rec.tenant_id}/status", timeout=10)
+            except Exception as err:
+                _logger.warning("Status sync failed for tenant %s: %s", rec.tenant_id, err)
+                continue
+            if res.status_code != 200:
+                continue
+            data = res.json()
+            c_status = data.get("status")
+            if rec.state == "running" and c_status != "running":
+                rec.state = "suspended" if c_status == "stopped" else "failed"
+                rec.message_post(
+                    body=_("State drift detected: container status is '%s'; tenant state updated from 'running' to '%s'.")
+                    % (c_status, rec.state)
+                )
+            elif rec.state == "suspended" and c_status == "running":
+                rec.state = "running"
+                rec.message_post(body=_("State reconciled: container is running."))
+
+    @api.model
+    def _cron_reconcile_tenant_states(self):
+        """F-m8: Periodically detect and reconcile dead/missing containers marked as running."""
+        tenants = self.search([("state", "=", "running")])
+        tenants.action_sync_status()
 
     @api.model
     def _cron_nightly_backup(self):

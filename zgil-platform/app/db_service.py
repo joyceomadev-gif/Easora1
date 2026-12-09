@@ -603,18 +603,20 @@ def validate_plan_entitlement(plan_code: str, modules: list[str]) -> list[str]:
             if not plan_row:
                 return [f"unknown or inactive plan '{plan_code}'"]
             plan_id, module_names = plan_row
-            cur.execute(
-                """
-                SELECT mc.technical_name
-                FROM saas_plan_module_catalog_rel rel
-                JOIN saas_module_catalog mc ON mc.id = rel.module_id
-                WHERE rel.plan_id = %s AND mc.active = true;
-                """,
-                (plan_id,),
-            )
-            entitled = {r[0] for r in cur.fetchall()}
-            if not entitled and module_names:
+            entitled = set()
+            if module_names:
                 entitled = {m.strip() for m in module_names.split(",") if m.strip()}
+            if not entitled:
+                cur.execute(
+                    """
+                    SELECT mc.technical_name
+                    FROM saas_plan_module_catalog_rel rel
+                    JOIN saas_module_catalog mc ON mc.id = rel.module_id
+                    WHERE rel.plan_id = %s AND mc.active = true;
+                    """,
+                    (plan_id,),
+                )
+                entitled = {r[0] for r in cur.fetchall()}
     finally:
         conn.close()
 
