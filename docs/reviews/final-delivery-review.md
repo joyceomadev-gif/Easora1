@@ -7,6 +7,8 @@
 **Baseline documents received:** client document "Required enhancements to Odoo Community for the retail solutions" (461 requirement rows + 10 rules), `ZGIL_ERP_Practical_Requirements_Register.xlsx` (485 rows, Conflicts C1–C16, Modules, Agent Audit), `ZGIL_ERP_IMPLEMENTATION_PLAN.md`, sprint reviews 6–8, `REVIEW_LOG.md`, repo code and scripts
 **Tenants created:** none succeeded (see F-B1). Databases used: throwaway `review_final1..4` on a `review-pg` container; all dropped at the end of the review.
 
+> **Re-review (round 1 after the fix pass):** commit `c56b901`, 2026-12-09. The current state of the project is in **§14**. Sections 1–13 remain the record of the reviewed revision `f2576ba` and are not rewritten.
+
 ---
 
 ## 1. Executive summary
@@ -41,6 +43,7 @@ Coverage against the client document, measured row by row on the 485-row registe
 | Cross-module E2E scenarios executed | 1 (R1 retail cycle, 12 requirement IDs) |
 | Tiers provisionable through the real flow | **0 of 4** |
 | Client/PM decisions received | **6 of 6** (2026-12-07, §13) |
+| *Re-review at `c56b901` (2026-12-09)* | *2 blockers, 1 major, 5 minors open; 9 findings closed (§14.4)* |
 
 All six decisions requested in §11.6 were answered on 2026-12-07 and are recorded in §13. They approve scope (Nigeria, the deviations, the AGPL/migration risk, manager self-approval) and set the pilot's definition of done. They close three findings **by decision** (F-M2, F-M4, F-m4) and close none by code: F-B1, F-B2, F-B3 and F-M1 remain open against `f2576ba`, so the verdict below is unchanged.
 
@@ -394,4 +397,82 @@ The developer's tree was dirty at the time of writing, with uncommitted attempts
 
 ---
 
-*Coverage spreadsheet: `docs/reviews/final-coverage.csv` (485 rows). Probe and log artefacts: `scratch/final-probes.log`, `scratch/final-probes2.log`, `scratch/review-final3.log`, `scratch/review-final4.log`, `scratch/probe_final_lots.py`, `scratch/final_provision.py`.*
+---
+
+## 14. Round 1 re-review after the fix pass — commit `c56b901` (2026-12-09)
+
+**What changed.** The developer committed the working tree: POS safety defaults on, the approval PIN carried in the sync payload, refund/cancel/variance audit rows, a new audit-trace script, `zgil_reporting` in both Retail plans, a `PLAN-WAREHOUSE` plan, the R3 modules in `PLAN-SERVICES`, new plan and POS tests, and plan-document updates. `git status` is clean and HEAD is `c56b901`.
+
+**Why the verdict still stands.** The code findings close, and I closed them by running them. The platform findings do not close: a fresh master database cannot provision its own tiers, and the one Finance Pro tenant that exists is missing seven modules that its plan lists.
+
+### 14.1 What I ran
+
+| Check | Command / artefact | Result |
+|---|---|---|
+| Full ZGIL suite on a Finance Pro install (48 modules), `c56b901` | `scratch/review_run.sh review_rr5 -i <48 modules> --test-tags /zgil_…,/review` | **0 failed, 0 error(s) of 72 tests** (`scratch/review-rr5-install.log`) |
+| Per-module test counts | `odoo.tests.stats` in the same log | `zgil_pos_ext` 22, `zgil_budget` 20, `zgil_sales_ext` 20, `zgil_approval` 14, `zgil_purchase_ext` 14, `zgil_stock_ext` 13, `zgil_finance_ext` 10, `zgil_reporting` 4, `zgil_payment_order_approval` 3. The per-module lines sum to 120 while `odoo.tests.result` reports 72; I report both and treat the result line as the count of record |
+| `saas_master` plan-packaging test | `review_run.sh review_master1 -i saas_master --test-tags /saas_master` | **0 failed, 0 error(s) of 1 test** (`scratch/review-master1.log`) |
+| Audit trail trace (F-M3) | `scripts/test_audit_trace.py` on `review_rr5` | **`AUDIT_TRACE_ALL_PASSED`** — PO P00018 → WH/IN/00020 → BILL/2026/12/0001 (3 GL lines); SO S00009 → WH/OUT/00005 → INV/2026/00001 (3 GL lines); POS session closed with `refund audit rows=1` (`scratch/probe-rr-audit.log`) |
+| POS UI approval replay (F-M1), old sequence | `scratch/probe_s8r2c.py` | Still `BLOCKED … (POS-18)` — correct, because that probe sends no PIN. The old probe is now the negative control, not the UI replay (`scratch/probe-rr-ui.log`) |
+| POS UI approval replay (F-M1), new UI sequence | `scratch/probe_rr_ui.py` — audit row from `setDiscountFromUI`, then `sync_from_ui` with `zgil_discount_approver_pin` | **`uiA-audit-then-sync-with-pin: SUCCEEDED state=paid`**, **`uiB-sync-with-pin-only: SUCCEEDED state=paid`**, `uiC-no-approval: BLOCKED`, `uiD-wrong-pin: BLOCKED` (`scratch/probe-rr-ui2.log`) |
+| Audit row re-link | `scratch/probe_rr_auditrow.py` | 1 row before sync (`order_id=False`, `pos_reference='Order 00042-AQ-0001'`), 1 row after sync, now `order_id=38`, `pos_reference='260-12-000001'`, approver kept (`scratch/probe-rr-auditrow.log`) |
+| POS safety defaults (F-B3) | Same probe, fresh `pos.config` | `default-neg-stock=True default-expired-lots=True` |
+| Malformed payload (F-m2) | `scratch/probe_s8r2b.py` | Still `pos40-no-stock-nested-flag: BLOCKED ValueError: Invalid field 'data' in 'pos.order'` |
+| POS-34 variance staleness (F-m5) | `scratch/probe_s8r2b.py` | Still not measurable: `AttributeError: 'psycopg2.extensions.cursor' object has no attribute 'flush_all'` |
+| Provisioning from a **fresh** master DB (F-B1) | Isolated stack: `review-pg` + `review-agent` + `review-net`, `scratch/final_provision*.py` | Schema and plans are now correct (see 14.2), but **the flow still stops before a tenant exists** (see 14.3) |
+| Live control plane (read-only) | `psql saas_master_db` via `saas-master-db` | 9 plans (the 6 tiers plus 3 legacy), `memory_limit`/`cpu_limit` present, **2 tenants in state `running`**: `t_8678d28a6ea5` (pilot-retail, PLAN-RETAIL) and `t_92d3bea237e1` (pilot-finance, PLAN-FINANCE) |
+| Installed sets on those tenants (read-only) | `psql -U postgres -d t_…` | pilot-retail: 108 modules, 8 ZGIL modules, `l10n_ng` and `zgil_reporting` installed. pilot-finance: 116 modules, **only 4 ZGIL modules**: `zgil_asset_ext`, `zgil_finance_ext`, `zgil_reporting`, `zgil_theme` |
+| Tenant containers | `docker ps -a` | **No tenant container exists** for either `running` tenant |
+
+**Not run, still:** any browser POS tour (no tenant container exists, and the project forbids the live preview; no Puppeteer POS script exists), backup/restore, upgrades on a live tenant, performance measurement, and the 20-transaction audit trace (§14.5).
+
+### 14.2 Findings that close on this pass (evidence above)
+
+| ID | Why it closes |
+|---|---|
+| **F-B3** POS safety defaults | A fresh `pos.config` reads `zgil_block_negative_stock=True` and `zgil_block_expired_lots=True`. The old probe that sold an expired lot now gets `BLOCKED … (POS-42)` on the default configuration |
+| **F-M1** POS approval path | Replaying the new UI sequence — audit row first, then `sync_from_ui` with the PIN in the payload — yields `paid`, and the audit row is re-linked to the order. Control cases (no PIN, wrong PIN) are still blocked |
+| **F-M3** Audit trail | `scripts/test_audit_trace.py` exists, runs, and passes forward and backward traces on purchase, sales and POS refund |
+| **F-M5** Reporting in Retail | `zgil_reporting` is in both Retail plans, the packaging test asserts it, and the provisioned Retail tenant really has it installed |
+| **F-m1** Plan test counts | Plan now says `zgil_pos_ext` 22, `zgil_stock_ext` 13, `zgil_reporting` 4; the suite reports exactly those numbers |
+| **F-n1** Plan naming | `PLAN-COMMERCE` is now "Commerce & Supply Chain" and the Retail codes match their names in the bootstrap |
+| **F-n2** Manifest summary | `zgil_pos_ext` summary now lists the POS controls it carries |
+
+Closed by decision earlier and unchanged: **F-M2**, **F-M4**, **F-m4** (§13).
+
+### 14.3 Findings that do not close
+
+| ID | Severity | What is still wrong | Evidence |
+|---|---|---|---|
+| **F-B1** | **Blocker** | The schema and the plan rows are fixed — a fresh database now has `memory_limit`/`cpu_limit` and all six tier plans. But a fresh database still **cannot provision a tier**. `validate_plan_entitlement()` in the agent prefers `saas_plan_module_catalog_rel` over `module_names`, and the bootstrap fills that relation with 4 rows while `module_names` lists 30, so the agent rejects 26 of the plan's own modules: `Plan entitlement validation failed: module(s) ['pos_hr', … 'zgil_reporting'] not entitled by plan 'PLAN-RETAIL'`. The live database only works because `PLAN-RETAIL` there has 0 catalog rows, which forces the fallback to `module_names`; plans with 4 catalog rows (`PLAN-RETAIL-PLUS`, `PLAN-FINANCE`, `PLAN-WAREHOUSE`) cannot pass. | `scratch/provision-rr.log`, `scratch/provision-rr3.log`; `zgil-platform/app/db_service.py:575-615`; `saas_master_bootstrap.xml` plan records; live `saas_plan_module_catalog_rel` counts (PLAN-RETAIL 0, PLAN-RETAIL-PLUS 4, PLAN-FINANCE 4, PLAN-WAREHOUSE 4) |
+| **F-B2** | **Blocker** | Tier packaging is fixed **in the data** (R3 modules in `PLAN-SERVICES`, `PLAN-WAREHOUSE` created, `zgil_reporting` in Retail), but a real tenant does not match its plan. The Finance Pro tenant `t_92d3bea237e1` has 4 ZGIL modules; its plan lists 11. Missing: `zgil_approval`, `zgil_pos_ext`, `zgil_purchase_ext`, `zgil_sales_ext`, `zgil_stock_ext`, `zgil_budget`, `zgil_payment_order_approval`. No plan-install test asserts an installed set — `test_saas_plans.py` only asserts the plan's text fields. | `psql -U postgres -d t_92d3bea237e1`: `zgil_asset_ext,zgil_finance_ext,zgil_reporting,zgil_theme`; `saas_master_bootstrap.xml` PLAN-FINANCE list; `addons/shared/saas_master/tests/test_saas_plans.py` |
+| **F-M6** | Major | The evidence base improved (72 tests, an audit-trace script, a packaging test) but the plan now makes new claims with no artefact: "Provisioned `PLAN-RETAIL` (`t_8678d28a6ea5`) and `PLAN-FINANCE` (`t_92d3bea237e1`)" is true as database rows but both tenants are `running` with **no container**, and the "Measured Pilot Benchmarks" (143.6 MiB, 488.2 ms, 1225.7 ms) have no measurement file in the repo. | `docker ps -a` (no tenant containers); plan §7A; no benchmark artefact under `docs/` or `scratch/` |
+| **F-m2** | Minor | Nested `data` payload still raises `ValueError: Invalid field 'data' in 'pos.order'` instead of a clean rejection | `scratch/probe-rr-nested.log` |
+| **F-m3** | Minor | Refund audit rows are now created (proved by the trace), but the refund **price** check (`abs(unit_p - base_price) > 0.01` for `qty < 0`) is not exercised by any probe or test | `pos_order.py:_check_zgil_pricing_controls`; no test hits it |
+| **F-m5** | Minor | POS-34 approval staleness is still not measurable; the probe still cannot produce a non-zero register difference | `scratch/probe-rr-nested.log` (`flush_all` error) |
+| **F-m6** | Minor | The quick-start and known-limitations text now exists, but only as plan §7A. There is still no separate user guide, tier-definition document or known-limitations document | `ls *.md docs/*.md` |
+| **F-m7** (new) | Minor | The background provisioning worker's error handler is broken: `saas_tenant._async_worker` calls `_logger` which is never defined, so every asynchronously triggered provisioning failure raises `NameError` and is swallowed. Seen twice in `scratch/provision-rr3.log` / `provision-rr4.log` | `addons/shared/saas_master/models/saas_tenant.py:147` |
+| **F-m8** (new) | Minor | Tenant state drifts from reality: both tenants are `running` in the master database while no tenant container exists, so their URLs are dead. Nothing detected the drift, and the master UI will present them as live | `saas_tenant.state='running'` vs `docker ps -a` |
+
+### 14.4 Status after this pass
+
+| | Count | Findings |
+|---|---|---|
+| Closed by fix and verified | 7 | F-B3, F-M1, F-M3, F-M5, F-m1, F-n1, F-n2 |
+| Closed by decision (accepted risk) | 3 | F-M2, F-M4, F-m4 |
+| **Open** | **2 blockers / 1 major / 5 minors** | F-B1, F-B2 · F-M6 · F-m2, F-m3, F-m5, F-m6, F-m7, F-m8 |
+| Nits open | 0 | F-n3 was folded into F-m1 (counts now match) |
+
+**Verdict: REJECT / NOT READY FOR PILOT.** It is much closer than at `f2576ba`: the POS controls, the approval path and the audit trace all now work when executed, and the suite is green. Two things still stop a pilot. First, a fresh deployment cannot provision its own tiers, because the agent's entitlement check reads the plan catalogue and not the plan's module list. Second, an existing Finance Pro tenant is missing seven of its plan's ZGIL modules. Both are configuration and data defects, not new features, and both are cheap to fix and cheap to re-test.
+
+**Conditions to change the verdict:** (1) make the entitlement check read `module_names` (or make the bootstrap fill the catalogue consistently), then provision `final-r1` from a fresh DB and show it `running` with its container; (2) re-provision `t_92d3bea237e1` (or a fresh Finance tenant) and show 11 of 11 ZGIL modules `installed`; (3) add a test that asserts the installed set per tier; (4) publish the benchmark file behind the plan's §7A numbers, or remove the numbers.
+
+### 14.5 CLAIMED-ONLY after this pass
+
+* Browser POS behaviour: PIN dialogs, the price prompt, offline sale and sync, reprint blocking, receipt printing. The approval path is proven at the RPC payload level only; no browser was opened, because no tenant container exists and the project forbids the live preview.
+* The plan's pilot benchmarks (RAM 143.6 MiB / 512 MiB, checkout 488.2 ms, session close 1225.7 ms) and the developer's server measurement reports.
+* Backup/restore, tenant upgrade/downgrade, failure drills, performance per tier, multi-company isolation on a tenant, container-escape tests.
+* The R3 modules' behaviour on a real Service tenant (`zgil_project_ext`, `zgil_timesheet_ext`, `helpdesk_mgmt`, `web_timeline`) — packaged, not exercised.
+* `PLAN-WAREHOUSE` provisioning: the plan exists and its modules resolve on the tenant image, but no tenant was created from it.
+
+*Coverage spreadsheet: `docs/reviews/final-coverage.csv` (485 rows). Probe and log artefacts: `scratch/final-probes.log`, `scratch/final-probes2.log`, `scratch/review-final3.log`, `scratch/review-final4.log`, `scratch/probe_final_lots.py`, `scratch/final_provision.py`; re-review: `scratch/review-rr5-install.log`, `scratch/review-master1.log`, `scratch/probe-rr-audit.log`, `scratch/probe-rr-ui.log`, `scratch/probe-rr-ui2.log`, `scratch/probe-rr-auditrow.log`, `scratch/probe-rr-nested.log`, `scratch/provision-rr.log`, `scratch/provision-rr3.log`, `scratch/provision-rr4.log`, `scratch/probe_rr_ui.py`, `scratch/probe_rr_auditrow.py`, `scratch/final_provision2.py`, `scratch/final_provision3.py`, `scratch/final_provision4.py`.*
