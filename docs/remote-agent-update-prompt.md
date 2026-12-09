@@ -87,8 +87,8 @@ The image ID must differ from the one in Step 1. You do not start a tenant conta
 cd "$DEPLOY_DIR"
 docker compose ps
 docker inspect --format '{{.State.Health.Status}}' saas-master-odoo
-docker logs --tail 80 saas-master-odoo 2>&1 | grep -Ei 'error|critical|traceback' || echo "NO_ERRORS_IN_LOG"
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8069/web/login
+docker logs --since 2m saas-master-odoo 2>&1 | grep -Ei 'error|critical|traceback' || echo "NO_ERRORS_IN_LOG"
+docker exec saas-master-odoo curl -sL -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8069/web/login
 docker exec saas-master-odoo grep -n '^import hmac' /opt/odoo/addons/shared/saas_master/models/saas_tenant.py
 ```
 
