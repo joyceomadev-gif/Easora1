@@ -10,7 +10,7 @@ You are the deployment agent for the Easorar/ZGIL server. Apply the latest code 
 
 **Repository:** `https://github.com/joyceomadev-gif/Easora1.git`
 **Branch to deploy:** `review/final`
-**Expected tip commit:** `4415813` (verify it, do not assume it)
+**Required commit in history:** `4415813` (verify it, do not assume it)
 
 ### Rules
 
@@ -49,10 +49,11 @@ git fetch origin
 git checkout review/final
 git pull --ff-only origin review/final
 git rev-parse HEAD
-git log --oneline -3
+git log --oneline -4
+git merge-base --is-ancestor 4415813 HEAD && echo "HAS_4415813" || echo "MISSING_4415813"
 ```
 
-`git rev-parse HEAD` must start with `4415813`. If it does not, the remote branch has moved since this prompt was written. Report the hash you got and continue only if the top commit message is `test(review): close Gate 2 with a fresh 49-module Finance Pro install`.
+The output must include `HAS_4415813`. If it prints `MISSING_4415813`, the branch is older than this prompt. Stop and report.
 
 ### Step 4 — Update the master Odoo
 
