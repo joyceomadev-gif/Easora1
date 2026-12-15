@@ -10,7 +10,7 @@ You are the deployment agent for the Easorar/ZGIL server. Apply the latest code 
 
 **Repository:** `https://github.com/joyceomadev-gif/Easora1.git`
 **Branch to deploy:** `review/final`
-**Required commit in history:** `4415813` (verify it, do not assume it)
+**Required commit in history:** `4415813` (the Gate 2 fix) and `07d3ed0` (the latest commit on `review/final`; verify both, do not assume them)
 
 ### Rules
 
@@ -51,9 +51,10 @@ git pull --ff-only origin review/final
 git rev-parse HEAD
 git log --oneline -4
 git merge-base --is-ancestor 4415813 HEAD && echo "HAS_4415813" || echo "MISSING_4415813"
+git merge-base --is-ancestor 07d3ed0 HEAD && echo "HAS_07d3ed0" || echo "MISSING_07d3ed0"
 ```
 
-The output must include `HAS_4415813`. If it prints `MISSING_4415813`, the branch is older than this prompt. Stop and report.
+The output must include `HAS_4415813` and `HAS_07d3ed0`. If either is missing, the branch is older than this prompt. Stop and report.
 
 ### Step 4 — Update the master Odoo
 
@@ -66,6 +67,8 @@ docker compose run --rm --no-deps master-odoo odoo -d saas_master_db -u saas_mas
 echo "UPDATE_EXIT=$?"
 docker compose up -d master-odoo
 ```
+
+The `db` service stays on `postgres:16`. Do not recreate or replace `saas-master-db`, and do not run `docker compose up -d db`. The branch has no AI addons and no pgvector requirement. `zgil_theme` is in the `-u` list because the master DB has it installed and its data file migrates the old email button colour.
 
 If `UPDATE_EXIT` is not `0`, restore the old commit (`git checkout $(cat /tmp/deploy-before.sha)`), run `docker compose up -d master-odoo`, and report the error.
 
