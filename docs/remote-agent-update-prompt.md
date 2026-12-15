@@ -62,8 +62,6 @@ The master container mounts `./addons/shared` and `./addons/third_party` from th
 ```bash
 cd "$DEPLOY_DIR"
 docker compose stop master-odoo
-docker compose up -d db
-until docker compose exec -T db pg_isready -U postgres -d postgres >/dev/null 2>&1; do sleep 2; done
 docker compose run --rm --no-deps master-odoo odoo -d saas_master_db -u saas_master,zgil_theme --stop-after-init --no-http
 echo "UPDATE_EXIT=$?"
 docker compose up -d master-odoo

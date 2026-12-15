@@ -12,7 +12,8 @@
 > **Out-of-the-box reuse audit:** same HEAD, 2026-12-09 — **§16**. Answers the client's question "are we rebuilding what Odoo already does?"
 > **Round 3 verification:** commit `0a799d4`, 2026-12-09 — **§17**. That section is the record of the fix pass, including the note that the reviewer wrote it.
 > **Round 4 — Gate 2 closed:** 2026-12-09 — **§18**. A fresh 49-module Finance Pro install with tests is green with the reduced `zgil_reporting` dependency list. Sections 1–17 remain the record of their revisions and are not rewritten.
-> **Round 5 — review of commit `99be701`:** 2026-12-15 — **§19**. Adds eleven Odoo Enterprise AI addons and a pgvector master DB image. The AI addons are `OEEL-1` Enterprise code. This re-opens a blocker. This is the current verdict (**REJECT — 1 blocker open**). §18 remains the record of its revision.
+> **Round 5 — review of commit `99be701`:** 2026-12-15 — **§19**. Adds eleven Odoo Enterprise AI addons and a pgvector master DB image. The AI addons are `OEEL-1` Enterprise code. This re-opens a blocker. §18 remains the record of its revision.
+> **Round 6 — review of commit `b1e6e46`:** 2026-12-15 — **§20**. The Enterprise AI addons are gone, and the email colour fix uses Odoo's own field. The blocker is closed. The reviewer reverted one leftover pgvector change. This is the current verdict (**ACCEPT WITH CONDITIONS**). §19 remains the record of its revision.
 
 ---
 
@@ -751,3 +752,50 @@ I did not install the AI addons (they must not be installed while F-B5 is open) 
 **Verdict: REJECT — 1 blocker open (F-B5).** Commit `99be701` is **not pushed**. It is not a minor-fix commit: removing the eleven Enterprise addons is the only acceptable fix, and after that the pgvector change and the theme line can be kept or dropped independently. The two deploys that were already on GitHub (`review/final` at `21b01eb`, including §18) are unchanged by this review.
 
 **To unblock:** drop `addons/third_party/ai*` and `hr_recruitment_ai` from `99be701` (or revert `99be701` and re-apply only the theme and compose parts). If AI is wanted, pick a Community or OCA-licensed module, or a separate service, and open a new item for it — and add it to the plans only if it is chosen. Then commit, and I re-review the new commit.
+
+---
+
+## 20. Round 6 — review of commit `b1e6e46` (fix pass for F-B5, F-m17, F-m18, 2026-12-15)
+
+`b1e6e46` deletes 703 paths (all 11 AI addons) and edits `zgil_theme` and the deploy prompt. I checked it and made one small follow-up: I reverted the leftover `pgvector/pgvector:pg16` image line in `docker-compose.yml` and the matching `docker compose up -d db` step in the deploy prompt (see F-m18 below). The developer must review that follow-up, as with any commit the reviewer writes.
+
+### 20.1 What `b1e6e46` changes
+
+| Change | Evidence | Read as |
+|---|---|---|
+| All 11 AI addons deleted | `git show b1e6e46 --name-status`: 699 deletions; `git ls-files addons/third_party/ai*` is empty; `grep -rl OEEL-1 addons/third_party` finds nothing; `ls addons/third_party` has no tracked `ai*` module | **F-B5 CLOSED** |
+| Leftover empty dirs on my disk | `addons/third_party/ai*/__pycache__/*.pyc` — untracked and gitignored; no `__manifest__.py`; Odoo does not load a dir without a manifest | observation, not a finding; a clean checkout has nothing |
+| `email_secondary_color` field redefinition removed | `zgil_theme/models/res_company.py` no longer declares the field; it overrides `default_get` to return `#0F6B63` and adds `_apply_default_email_colors`, called by `data/actions.xml` and `post_init_hook` | **F-m17 CLOSED** — uses Odoo's own `mail` field |
+| Existing companies migrated on install and upgrade | `<function model="res.company" name="_apply_default_email_colors"/>` in `zgil_theme/data/actions.xml`; `saas_master` depends on `zgil_theme`, so `-u saas_master,zgil_theme` in the deploy prompt runs it in the master DB | works on master DB and on new tenants |
+| Prompt recreated `db` with pgvector | Step 4 `docker compose up -d db` + `pg_isready` wait; `docker-compose.yml` `db.image` still `pgvector/pgvector:pg16` | **F-m18 reopened as orphan** — AI is gone, so pgvector is unused, and the step recreates the live master DB for no benefit. I reverted both lines. |
+
+### 20.2 What I ran
+
+| Check | Result |
+|---|---|
+| AI addons still tracked | `git ls-files addons/third_party/ai ... hr_recruitment_ai` → empty |
+| `OEEL-1` left in third-party | `grep -rl OEEL-1 addons/third_party` → 0 hits |
+| Plan lists reference AI | 0 hits |
+| Python syntax of the two theme files | `python -m py_compile` OK |
+| `zgil_theme/data/actions.xml` parses | `xml.dom.minidom` OK |
+| `saas_master` depends on `zgil_theme` | yes (`__manifest__.py`), so the XML `<function>` runs on `-u` in `saas_master_db` |
+| `-u` of an uninstalled module | Odoo 19 `module_graph.py:297` logs `not installed, skipped` — not the case here anyway |
+
+No live stack was touched, and no Odoo install was run for this commit (it only deletes files and changes `zgil_theme`, already covered by the §18 Finance install).
+
+### 20.3 Status after this pass
+
+| | Count | Findings |
+|---|---|---|
+| Closed by fix and verified | 3 | F-B5 (blocker), F-m17, F-m18 |
+| Closed by reviewer fix (needs developer review) | — | F-m18 reverted the orphan pgvector line and the `db` recreate step |
+| **Open** | **0 blockers / 1 major / 8 minors** | F-M6 · F-m2, F-m5, F-m6, F-m10, F-m12, F-m14, F-m15, F-m16 |
+
+**Verdict: ACCEPT WITH CONDITIONS — no blocker is open.** The tree is back to the §18 state plus the Easorar email-colour default, with no Enterprise code and no unnecessary DB migration step in the deploy prompt.
+
+**Conditions (unchanged gates, plus one):**
+1. The developer reviews and accepts the reviewer commits: `0a799d4` and the follow-up in this round (pgvector revert).
+2. Gate 2 (§18) still holds.
+3. The client accepts F-M6 and the eight minors in writing, or they are fixed.
+
+**Still CLAIMED-ONLY:** as §19.4 — the deploy prompt was not run on a live server by me; a tenant was not created to see the new email colour; browser POS; benchmark; backup/restore; Service-tier R3 modules.

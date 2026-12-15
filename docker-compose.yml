@@ -55,7 +55,7 @@ services:
     logging: *default-logging
 
   db:
-    image: pgvector/pgvector:pg16
+    image: postgres:16
     container_name: saas-master-db
     restart: unless-stopped
     environment:
