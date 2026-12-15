@@ -11,7 +11,8 @@
 > **Re-review (round 2 after the fix pass):** commit `5c0c9a8`, 2026-12-09 — **§15**. That section is the record of that pass.
 > **Out-of-the-box reuse audit:** same HEAD, 2026-12-09 — **§16**. Answers the client's question "are we rebuilding what Odoo already does?"
 > **Round 3 verification:** commit `0a799d4`, 2026-12-09 — **§17**. That section is the record of the fix pass, including the note that the reviewer wrote it.
-> **Round 4 — Gate 2 closed:** 2026-12-09 — **§18**. A fresh 49-module Finance Pro install with tests is green with the reduced `zgil_reporting` dependency list. This is the current state of the gates and the current verdict (**ACCEPT WITH CONDITIONS**). Sections 1–17 remain the record of their revisions and are not rewritten.
+> **Round 4 — Gate 2 closed:** 2026-12-09 — **§18**. A fresh 49-module Finance Pro install with tests is green with the reduced `zgil_reporting` dependency list. Sections 1–17 remain the record of their revisions and are not rewritten.
+> **Round 5 — review of commit `99be701`:** 2026-12-15 — **§19**. Adds eleven Odoo Enterprise AI addons and a pgvector master DB image. The AI addons are `OEEL-1` Enterprise code. This re-opens a blocker. This is the current verdict (**REJECT — 1 blocker open**). §18 remains the record of its revision.
 
 ---
 
@@ -701,3 +702,52 @@ Gate 2 of §17.3 asked for a fresh install of every plan module, tests included,
 **Still CLAIMED-ONLY:** F-m9 at runtime (the worker path resolves, but no provisioning job ran through it); browser POS behaviour; the benchmark numbers; backup/restore and upgrade; the R3 modules on a Service tenant; a full provisioning run from my own master database.
 
 *Artefacts for this section: `scratch/gate2_finance48.sh`, `scratch/review-r3-finance48.log`.*
+
+---
+
+## 19. Round 5 — review of commit `99be701` (AI addons, pgvector, Easorar branding, 2026-12-15)
+
+`review/final` had two local commits not on GitHub: `3f7f7da` (Step 6 verify fix in `docs/remote-agent-update-prompt.md`) and `99be701` ("feat(ai,theme): enable pgvector, add decoupled AI addons, and apply Easorar branding"). This section reviews `99be701`. `3f7f7da` is fine: `docker logs --since 2m` is more useful than `--tail 80`, and running `curl` inside the container avoids a host port assumption.
+
+### 19.1 What the commit changes
+
+| Change | Files | Read as |
+|---|---|---|
+| Eleven AI addons added under `addons/third_party/`: `ai`, `ai_app`, `ai_account`, `ai_crm`, `ai_crm_livechat`, `ai_fields`, `ai_livechat`, `ai_server_actions`, `ai_website`, `ai_website_livechat`, `hr_recruitment_ai` | 700 files (432 are `i18n/*.po`) | **Blocker — Enterprise code**, see F-B5 |
+| Master DB image `postgres:16` → `pgvector/pgvector:pg16` | `docker-compose.yml` | Needed only for the AI embeddings (`ai` pre-init runs `CREATE EXTENSION IF NOT EXISTS vector`). Image exists locally. Not a problem by itself; see F-m18 |
+| Theme sets `email_secondary_color` to `#0F6B63` | `zgil_theme/hooks.py`, `zgil_theme/models/res_company.py` | Minor — the field already exists in Odoo 19 `mail`, see F-m17 |
+| Step 6 verify commands fixed | `docs/remote-agent-update-prompt.md` | OK (commit `3f7f7da`) |
+
+**No secrets found** in the commit diff (`git diff 21b01eb..99be701` scan for keys, tokens and passwords: 0 hits).
+
+### 19.2 Findings
+
+| ID | Severity | Finding | Evidence |
+|---|---|---|---|
+| **F-B5** | **Blocker** | The commit copies Odoo Enterprise AI addons into the Community product. Nine of the eleven manifests declare `'license': 'OEEL-1'` and `'author': 'Odoo S.A.'` (`ai`, `ai_app`, `ai_account`, `ai_crm`, `ai_crm_livechat`, `ai_livechat`, `ai_website`, `ai_website_livechat`, `hr_recruitment_ai`). `ai_fields` and `ai_server_actions` say `LGPL-3`, but both depend on `ai`, which is `OEEL-1`. None of the eleven modules exist in the official `odoo:19.0` image (`docker run odoo:19.0 ls .../addons | grep '^ai'` returns nothing), so they did not come from Community. This breaks the project rule "Odoo 19.0 Community only; Enterprise dependency = Blocker", and copying `OEEL-1` files into the repo is not a licence we can redistribute. The feature is also not wired in: no `saas.plan` `module_names` list contains any `ai` module, so a tenant never gets it unless someone installs it by hand. | Manifest files; `odoo:19.0` image addon list (all non-AI deps OK: `mail`, `attachment_indexation`, `account`, `crm`, `im_livechat`, `website`, `html_builder`, `hr_recruitment`; `ai*` MISSING); `grep 'ai' saas_master_bootstrap.xml` plans — 0 hits |
+| **F-m17** | Minor | `zgil_theme` declares `email_secondary_color = fields.Char(default="#0F6B63")` on `res.company`, but Odoo 19 `mail` already defines `email_secondary_color = fields.Char("Email Button Color", default="#875A7B", readonly=False)` (`mail/models/res_company.py:31`). The redefinition is a duplicate field, not a new one. The hook then writes `#0F6B63` only at `post_init_hook`, which runs on install and not on `-u zgil_theme`, so existing tenants keep the Odoo purple. | `odoo:19.0` `mail/models/res_company.py:31-35`; `zgil_theme/hooks.py:76` |
+| **F-m18** | Minor | The master DB image changes in `docker-compose.yml`, but `docs/remote-agent-update-prompt.md` never recreates the `db` service. `docker compose up -d master-odoo` alone does not replace `saas-master-db`, so the live server would stay on `postgres:16` and have no `vector` extension. If anyone later installs `ai`, the pre-init hook raises `UserError`. The prompt also does not pull `pgvector/pgvector:pg16`. | Prompt Steps 4–5; `docker-compose.yml` `db.image` |
+
+### 19.3 What I ran
+
+| Check | Result |
+|---|---|
+| Commit range and file list (`git diff --name-status 21b01eb..99be701`) | 703 files: 11 new AI addons, 2 theme files, `docker-compose.yml`, deploy prompt |
+| Licence of all 11 manifests | 9 × `OEEL-1`, 2 × `LGPL-3` (both depend on `ai`) — **F-B5** |
+| Addon presence in `odoo:19.0` image | `ai*` and `hr_recruitment_ai` are absent; every other declared dependency is present |
+| Plans reference any AI module | 0 hits in `saas_master_bootstrap.xml` |
+| `email_secondary_color` in `odoo:19.0` `mail` | Defined at `mail/models/res_company.py:31` — **F-m17** |
+| Secret scan of the diff | 0 hits |
+| `pgvector/pgvector:pg16` image present locally | yes |
+
+I did not install the AI addons (they must not be installed while F-B5 is open) and I did not run the live stack.
+
+### 19.4 Verdict after this commit
+
+| | Count | Findings |
+|---|---|---|
+| Open | **1 blocker / 1 major / 10 minors** | F-B5 · F-M6 · F-m2, F-m5, F-m6, F-m10, F-m12, F-m14, F-m15, F-m16, F-m17, F-m18 |
+
+**Verdict: REJECT — 1 blocker open (F-B5).** Commit `99be701` is **not pushed**. It is not a minor-fix commit: removing the eleven Enterprise addons is the only acceptable fix, and after that the pgvector change and the theme line can be kept or dropped independently. The two deploys that were already on GitHub (`review/final` at `21b01eb`, including §18) are unchanged by this review.
+
+**To unblock:** drop `addons/third_party/ai*` and `hr_recruitment_ai` from `99be701` (or revert `99be701` and re-apply only the theme and compose parts). If AI is wanted, pick a Community or OCA-licensed module, or a separate service, and open a new item for it — and add it to the plans only if it is chosen. Then commit, and I re-review the new commit.
