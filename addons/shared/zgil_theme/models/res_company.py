@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import logging
-from odoo import models, api, fields
+from odoo import models, api
 from odoo.tools.misc import file_open
 
 _logger = logging.getLogger(__name__)
@@ -10,7 +10,20 @@ _logger = logging.getLogger(__name__)
 class ResCompany(models.Model):
     _inherit = 'res.company'
 
-    email_secondary_color = fields.Char(default="#0F6B63")
+    @api.model
+    def default_get(self, fields_list):
+        """Default Email Button Color to the ZGIL/Easorar primary teal (#0F6B63) without redefining mail's field."""
+        res = super().default_get(fields_list)
+        if 'email_secondary_color' in fields_list:
+            res['email_secondary_color'] = '#0F6B63'
+        return res
+
+    @api.model
+    def _apply_default_email_colors(self):
+        """Migrate existing companies still on Odoo's legacy purple (#875A7B) or empty color to #0F6B63."""
+        for comp in self.sudo().search([]):
+            if not comp.email_secondary_color or comp.email_secondary_color.upper() == '#875A7B':
+                comp.email_secondary_color = '#0F6B63'
 
     def _get_logo(self):
         """Use Easorar branded logo as the default company logo instead of Odoo camera placeholder."""

@@ -7,4 +7,7 @@
         <field name="path">home</field>
         <field name="target">main</field>
     </record>
+
+    <!-- Ensure existing companies migrate from legacy #875A7B email button color on install and upgrade -->
+    <function model="res.company" name="_apply_default_email_colors"/>
 </odoo>
