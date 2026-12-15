@@ -8,6 +8,7 @@ Supports:
 """
 import os
 import sys
+import json
 import argparse
 import subprocess
 
@@ -90,6 +91,37 @@ def run_cmd(cmd, check=True):
             raise RuntimeError(f"Command failed: {cmd}\nStderr: {result.stderr.strip()}")
     return result
 
+def resolve_compose_runtime():
+    """Discover the active Compose filestore volume and control network dynamically."""
+    volume_name = None
+    network_name = None
+    try:
+        cid = subprocess.check_output(
+            "docker compose ps -q master-odoo", shell=True, text=True
+        ).strip()
+        if cid:
+            info = json.loads(subprocess.check_output(f"docker inspect {cid}", shell=True, text=True))[0]
+            for m in info.get("Mounts", []):
+                if m.get("Destination") == "/var/lib/odoo" and m.get("Type") == "volume":
+                    volume_name = m.get("Name")
+                    break
+            nets = list((info.get("NetworkSettings", {}).get("Networks") or {}).keys())
+            if nets:
+                network_name = next((n for n in nets if "control" in n), nets[0])
+    except Exception:
+        pass
+    if not volume_name or not network_name:
+        try:
+            cfg = json.loads(subprocess.check_output("docker compose config --format json", shell=True, text=True))
+            proj = cfg.get("name", "odoo-saas")
+            volume_name = volume_name or (cfg.get("volumes", {}).get("odoo-filestore", {}).get("name") or f"{proj}_odoo-filestore")
+            network_name = network_name or (cfg.get("networks", {}).get("saas_control_net", {}).get("name") or "saas_control_net")
+        except Exception:
+            volume_name = volume_name or "odoo-saas_odoo-filestore"
+            network_name = network_name or "saas_control_net"
+    return network_name, volume_name
+
+
 def psql_exec(sql_stmt):
     escaped_sql = sql_stmt.replace('"', '\\"')
     cmd = f'docker compose exec -T db psql -U postgres -d postgres -c "{escaped_sql}"'
@@ -168,10 +200,12 @@ def seed_vertical(key, force=False):
     for stmt in stmts:
         run_cmd(f'docker compose exec -T db psql -U postgres -d {tmpl_db} -c "{stmt}"')
 
-    print(f"3. Installing {label} suite in 768m container...")
+    print(f"3. Installing {label} suite in container...")
+    network_name, volume_name = resolve_compose_runtime()
+    mem_limit = "1024m" if key == "finance" else "768m"
     run_cmd(
-        f"docker run --rm --network saas_control_net --memory 768m --memory-swap 768m "
-        f"-v odoo-saas_odoo-filestore:/var/lib/odoo "
+        f"docker run --rm --network {network_name} --memory {mem_limit} --memory-swap {mem_limit} "
+        f"-v {volume_name}:/var/lib/odoo "
         f"-e HOST=db -e PORT=5432 -e USER=odoo -e PASSWORD={DB_PASSWORD} "
         f"-e PGHOST=db -e PGPORT=5432 -e PGUSER=odoo -e PGPASSWORD={DB_PASSWORD} "
         f"odoo-tenant:19.0 odoo --db_host=db --db_port=5432 --db_user=odoo "

@@ -74,7 +74,7 @@
             <field name="memory_limit">1024m</field>
             <field name="cpu_limit">1.0</field>
             <field name="trial_days">14</field>
-            <field name="template_db">easorar_template_finance</field>
+            <field name="template_db">easorar_template_base</field>
             <field name="module_catalog_ids" eval="[(6, 0, [ref('saas_mod_zgil_theme'), ref('saas_mod_stock'), ref('saas_mod_purchase'), ref('saas_mod_sale_management'), ref('saas_mod_account')])]"/>
             <field name="module_names">zgil_theme,stock,purchase,sale_management,account,l10n_ng</field>
             <field name="active" eval="True"/>
