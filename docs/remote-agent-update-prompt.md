@@ -10,7 +10,7 @@ You are the deployment agent for the Easorar/ZGIL server. Apply the latest code 
 
 **Repository:** `https://github.com/joyceomadev-gif/Easora1.git`
 **Branch to deploy:** `review/final`
-**Required commit in history:** `4415813` (the Gate 2 fix) and `07d3ed0` (the latest commit on `review/final`; verify both, do not assume them)
+**Required commit in history:** `4415813` (the Gate 2 fix), `07d3ed0` and `474ca4c` (template DB prefix rename; the latest code commit on `review/final`; verify all three, do not assume them)
 
 ### Rules
 
@@ -52,9 +52,57 @@ git rev-parse HEAD
 git log --oneline -4
 git merge-base --is-ancestor 4415813 HEAD && echo "HAS_4415813" || echo "MISSING_4415813"
 git merge-base --is-ancestor 07d3ed0 HEAD && echo "HAS_07d3ed0" || echo "MISSING_07d3ed0"
+git merge-base --is-ancestor 474ca4c HEAD && echo "HAS_474ca4c" || echo "MISSING_474ca4c"
 ```
 
-The output must include `HAS_4415813` and `HAS_07d3ed0`. If either is missing, the branch is older than this prompt. Stop and report.
+The output must include `HAS_4415813`, `HAS_07d3ed0` and `HAS_474ca4c`. If any is missing, the branch is older than this prompt. Stop and report.
+
+### Step 3b — Rename template databases and filestores (prefix migration)
+
+Commit `474ca4c` renamed the template prefix from `odoo_template_` to `easorar_template_`. The master DB plan rows and template rows are in a `noupdate="1"` data block, so `-u saas_master` will NOT update them. Do this step before Step 4.
+
+1. Record the current names (read-only):
+   ```bash
+   docker exec saas-master-db psql -U postgres -d postgres -tAc "SELECT datname FROM pg_database WHERE datname LIKE 'odoo_template_%' ORDER BY 1;"
+   docker exec saas-master-db psql -U postgres -d saas_master_db -tAc "SELECT id, db_name FROM saas_template; SELECT id, code, template_db FROM saas_plan ORDER BY id;"
+   ```
+   If no `odoo_template_%` DB exists and all rows already show `easorar_template_%`, skip to point 5.
+
+2. Rename each old database (replace `<name>` with the part after `odoo_template_`):
+   ```bash
+   docker exec saas-master-db psql -U postgres -d postgres -c "ALTER DATABASE \"odoo_template_<name>\" WITH ALLOW_CONNECTIONS = true;"
+   docker exec saas-master-db psql -U postgres -d postgres -c "ALTER DATABASE \"odoo_template_<name>\" RENAME TO \"easorar_template_<name>\";"
+   ```
+
+3. Update the master rows:
+   ```bash
+   docker exec saas-master-db psql -U postgres -d saas_master_db -c "UPDATE saas_plan SET template_db = replace(template_db, 'odoo_template_', 'easorar_template_') WHERE template_db LIKE 'odoo_template_%';"
+   docker exec saas-master-db psql -U postgres -d saas_master_db -c "UPDATE saas_template SET db_name = replace(db_name, 'odoo_template_', 'easorar_template_') WHERE db_name LIKE 'odoo_template_%';"
+   ```
+
+4. Rename the filestore folders inside the `odoo-filestore` volume:
+   ```bash
+   docker compose run --rm --no-deps -T master-odoo sh -c 'cd /var/lib/odoo/filestore && for d in odoo_template_*; do [ -d "$d" ] || continue; n="easorar_template_${d#odoo_template_}"; [ -e "$n" ] && { echo "CONFLICT $n"; continue; }; mv "$d" "$n" && echo "RENAMED $d -> $n"; done; ls -d /var/lib/odoo/filestore/*template* 2>/dev/null'
+   ```
+   Every old folder must show `RENAMED`, and `CONFLICT` must not appear. Stop and report if it does.
+
+5. Update `.env` (do not print it) and rebuild the agent:
+   ```bash
+   grep -n '^DEFAULT_TEMPLATE_DB=' .env
+   sed -i 's|^DEFAULT_TEMPLATE_DB=odoo_template_|DEFAULT_TEMPLATE_DB=easorar_template_|' .env
+   grep -n '^DEFAULT_TEMPLATE_DB=' .env
+   docker compose build saas-agent
+   docker compose up -d saas-agent
+   docker inspect --format '{{.State.Health.Status}}' saas-agent
+   ```
+   `DEFAULT_TEMPLATE_DB` must now start with `easorar_template_`, and the agent must be `healthy`.
+
+6. Confirm the rename:
+   ```bash
+   docker exec saas-master-db psql -U postgres -d postgres -tAc "SELECT datname FROM pg_database WHERE datname LIKE '%template_%' ORDER BY 1;"
+   docker exec saas-master-db psql -U postgres -d saas_master_db -tAc "SELECT id, db_name FROM saas_template;"
+   ```
+   No `odoo_template_` may remain. Report both lists.
 
 ### Step 4 — Update the master Odoo
 
@@ -82,7 +130,7 @@ docker compose build odoo-tenant
 docker image inspect odoo-tenant:19.0 --format '{{.Id}}'
 ```
 
-The image ID must differ from the one in Step 1. You do not start a tenant container. You do not change any `easorar_template_*` database.
+The image ID must differ from the one in Step 1. You do not start a tenant container. You do not clone or edit the contents of any template database (Step 3b only renames them).
 
 ### Step 6 — Verify
 
@@ -106,6 +154,7 @@ Write a short report with:
 1. `$DEPLOY_DIR` and the old commit hash.
 2. The backup file name and size.
 3. The new commit hash and `git log --oneline -3`.
+3b. The template rename results: old and new DB names, filestore `RENAMED` lines, and the old and new `DEFAULT_TEMPLATE_DB` values.
 4. `UPDATE_EXIT` and the result of each verify check in Step 6.
 5. The old and new `odoo-tenant:19.0` image IDs.
 6. Anything that did not match the expected output, and what you did about it.
@@ -117,7 +166,9 @@ cd "$DEPLOY_DIR"
 docker compose stop master-odoo
 git checkout $(cat /tmp/deploy-before.sha)
 docker exec -i saas-master-db pg_restore -U odoo -d saas_master_db --clean --if-exists < /tmp/saas_master_db-YYYYMMDD-HHMM.dump
-docker compose up -d --build master-odoo
+# If Step 3b ran, reverse the DB and filestore renames (easorar_template_* -> odoo_template_*)
+# and restore DEFAULT_TEMPLATE_DB in .env, then rebuild saas-agent.
+docker compose up -d --build master-odoo saas-agent
 ```
 
 ### Do not do these
