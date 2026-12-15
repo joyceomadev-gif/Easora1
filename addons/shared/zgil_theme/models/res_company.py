@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import logging
-from odoo import models, api
+from odoo import models, api, fields
 from odoo.tools.misc import file_open
 
 _logger = logging.getLogger(__name__)
@@ -9,6 +9,8 @@ _logger = logging.getLogger(__name__)
 
 class ResCompany(models.Model):
     _inherit = 'res.company'
+
+    email_secondary_color = fields.Char(default="#0F6B63")
 
     def _get_logo(self):
         """Use Easorar branded logo as the default company logo instead of Odoo camera placeholder."""

@@ -73,6 +73,8 @@ def post_init_hook(env):
                 if comp.uses_default_logo or not comp.logo:
                     comp.partner_id.sudo().write({"image_1920": easorar_logo_b64})
                     comp.sudo().write({"uses_default_logo": True})
+                if not comp.email_secondary_color or comp.email_secondary_color.upper() == "#875A7B":
+                    comp.sudo().write({"email_secondary_color": "#0F6B63"})
     except Exception as e:
         _logger.warning("Could not set default Easorar company logo: %s", e)
 
