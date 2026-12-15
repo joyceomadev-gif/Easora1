@@ -1,7 +1,7 @@
 # Easorar Theme (`zgil_theme`) — End-User Guide
 
 ## 1. Overview
-`zgil_theme` provides the unified **Easorar** visual identity across the backend, customer portal, login screen, database manager, PDF reports, email buttons, and Point of Sale receipts. It replaces standard Odoo branding with the Easorar teal palette (`#0F6B63` primary, `#E4F1EF` mint), `Inter` typography, a custom Home app launcher (`zgil_home`), and a left vertical sidebar.
+`zgil_theme` provides the unified **Easorar** visual identity across the backend, customer portal, login screen, database manager, PDF reports, email buttons, and Point of Sale receipts. It replaces the default vendor branding with the Easorar teal palette (`#0F6B63` primary, `#E4F1EF` mint), `Inter` typography, a custom Home app launcher (`zgil_home`), and a left vertical sidebar.
 
 ---
 
@@ -15,7 +15,7 @@ No custom security groups are required:
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Company (`Settings → General Settings → Companies`):** Confirm your active company name, address, and custom logo (if overriding the default Easorar logo).
 2. **Users (`Settings → Users & Companies → Users`):** Ensure internal users are created (`share=False`); `zgil_theme` sets their default home action to `zgil_theme.action_zgil_home` on install.
 
@@ -31,7 +31,7 @@ No custom security groups are required:
 | Menu Path / URL | What It Does |
 |---|---|
 | `/easorar/home` | Default landing page (`zgil_home`) with greeting, real-time module search, and app card grid. |
-| `/easorar/<subpath>` | Branded backend URLs (legacy `/odoo/<subpath>` URLs automatically `301` redirect here). |
+| `/easorar/<subpath>` | Branded backend URLs (legacy default backend URLs automatically `301` redirect here). |
 | `/web/login` | Branded login screen (`zg-auth`, Easorar mark, *Powered by Jetsoft* footer). |
 | `/web/database/manager` | Branded Database Manager (`zg-dbm`, Easorar logo/title, `/easorar?db=` links). |
 | `/my/home` | Branded Customer Portal with custom SVG cards and *Powered by Easorar* footer. |
@@ -52,7 +52,7 @@ No custom security groups are required:
 1. Print any standard PDF (e.g., Invoice or Quotation) using Standard/Striped/Boxed/Bold external layout.
    - **Expect:** Header displays your custom company logo, or the Easorar logo if `uses_default_logo` is active; portal/global footers display *Powered by Easorar*.
 2. Print a POS receipt.
-   - **Expect:** Receipt header uses your company/Easorar logo instead of Odoo's logo, and *Powered by Odoo* is replaced.
+   - **Expect:** Receipt header uses your company/Easorar logo instead of the default vendor logo, and the default vendor footer is replaced.
 
 ---
 
@@ -63,5 +63,5 @@ No custom security groups are required:
 - **Database Manager Footer:** Only the login page (`/web/login`) shows *Powered by Jetsoft*; portal and global frontend footers show *Powered by Easorar*.
 
 ### Troubleshooting
-- **Legacy Odoo icons still appear in the app grid:** Check `Settings → Technical → Parameters → System Parameters` for `zgil_theme.app_icons = True`, then refresh the browser.
+- **Legacy default icons still appear in the app grid:** Check `Settings → Technical → Parameters → System Parameters` for `zgil_theme.app_icons = True`, then refresh the browser.
 - **Users land on Discuss instead of Home:** Open `Settings → Users & Companies → Users`, check **Home Action** (`action_id`), and set it to `Home` (`zgil_theme.action_zgil_home`).

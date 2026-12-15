@@ -16,7 +16,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Company & Email Server (`Settings → Companies` & `Settings → Technical → Outgoing Mail Servers`):** Configure tenant company details and SMTP if sending customer emails.
 2. **Business Users (`Settings → Users & Companies → Users`):** Ensure at least one active non-support administrator remains enabled at all times.
 

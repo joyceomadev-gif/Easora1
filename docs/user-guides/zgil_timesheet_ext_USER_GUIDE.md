@@ -15,7 +15,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Employees & Working Schedules (`Employees`):** Link users to employees and assign a `Working Hours` calendar (`resource.calendar`) plus public holidays (`resource.calendar.leaves`).
 2. **Projects & Tasks (`Project`):** Create active projects and tasks (mandatory for logging project hours).
 

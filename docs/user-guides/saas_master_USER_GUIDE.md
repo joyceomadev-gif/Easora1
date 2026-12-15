@@ -16,7 +16,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Company & Sales Journal (`Settings → Companies` & `Accounting → Configuration → Journals`):** Confirm the master company, currency, and at least one `Sales` (`sale`) journal for contract invoicing.
 2. **Users (`Settings → Users & Companies → Users`):** Assign support engineers to `Easorar Support (Tenant Apps Access)` if they need Support SSO.
 

@@ -15,7 +15,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users & Employees (`Settings → Users` & `Employees`):** Create POS cashiers and POS Managers, link employees in POS, and set Manager PINs (`advanced_employee_ids` or `hr.employee` with `Manager` role).
 2. **Products & Lots (`Inventory → Products`):** Enable inventory tracking and expiration dates on perishable/lot-tracked products.
 3. **Analytic Accounts & Payment Methods (`Accounting → Configuration`):** Create branch analytic accounts and POS payment methods.

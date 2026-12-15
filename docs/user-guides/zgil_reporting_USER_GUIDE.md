@@ -17,11 +17,11 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users (`Settings → Users & Companies → Users`):** Assign `Inventory → User` for Stock Ageing or `Accounting → Accountant` for all four reports.
 2. **Products (`Inventory → Products → Products`):** Ensure storable products have **Cost** (`standard_price`) populated so `Stock Value` calculates accurately.
 3. **Cash & Bank Journals (`Accounting → Configuration → Journals`):** Ensure active `Cash` and `Bank` journals have a **Default Account** (`default_account_id`) set.
-4. **Chart of Accounts (`Accounting → Configuration → Chart of Accounts`):** Ensure GL accounts use standard Odoo account types (`asset_cash`, `asset_receivable`, `liability_payable`, `asset_current`, `liability_current`, `income`, `income_other`, `expense`, `expense_direct_cost`, `expense_depreciation`).
+4. **Chart of Accounts (`Accounting → Configuration → Chart of Accounts`):** Ensure GL accounts use standard account types (`asset_cash`, `asset_receivable`, `liability_payable`, `asset_current`, `liability_current`, `income`, `income_other`, `expense`, `expense_direct_cost`, `expense_depreciation`).
 
 ---
 
@@ -54,10 +54,10 @@
 ## 6. Known Limits & Troubleshooting
 
 ### Known Limits
-- **SQL-Backed Views Only:** Reports are live PostgreSQL views (`_auto = False`); there are no custom QWeb PDF templates (use Odoo's Pivot **Export XLSX** button for spreadsheet exports).
+- **SQL-Backed Views Only:** Reports are live PostgreSQL views (`_auto = False`); there are no custom QWeb PDF templates (use the Pivot **Export XLSX** button for spreadsheet exports).
 - **Posted Entries Only:** Unposted draft journal entries and open draft POS orders are excluded from Cash Position, KPIs, and Financial Ratios.
 
 ### Troubleshooting
 - **Cash journal missing from Consolidated Cash Position:** Open `Accounting → Configuration → Journals`, verify the journal is `Active`, type is `Cash` or `Bank`, and **Default Account** is set.
 - **Stock Value shows `0.00`:** Set **Cost** (`standard_price`) on the product form (`Inventory → Products → Products`).
-- **Ratios show `0.00`:** Verify GL accounts have standard Odoo account types assigned and entries are `Posted`.
+- **Ratios show `0.00`:** Verify GL accounts have standard account types assigned and entries are `Posted`.

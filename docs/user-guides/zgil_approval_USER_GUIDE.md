@@ -19,7 +19,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users (`Settings → Users & Companies → Users`):** Create separate user accounts for preparers vs. approvers (Segregation of Duties) and assign the appropriate `Approvals (SoD)` group.
 2. **Products & Journals:** Ensure products have `Cost` (`standard_price`) for inventory adjustment value checks, and Bank/Cash journals exist for payments.
 

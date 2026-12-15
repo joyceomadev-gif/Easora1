@@ -17,7 +17,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Warehouses & Locations (`Inventory → Configuration → Warehouses`):** Create warehouses and configure `Transit` locations if using inter-warehouse transit.
 2. **Products (`Inventory → Products → Products`):** Configure storable products (`Goods`, `Track Inventory = True`) and set `au_restrict_negative_stock` rules.
 3. **Users (`Settings → Users & Companies → Users`):** Create warehouse users and assign them to `Inventory → User` or `Administrator`.

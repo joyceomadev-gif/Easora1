@@ -17,7 +17,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Company (`Settings → General Settings → Companies`):** Confirm your active company and currency.
 2. **Users (`Settings → Users & Companies → Users`):** Assign asset accountants to `Accounting → Accountant` (`account.group_account_user`).
 3. **Asset Categories & Fixed Assets (`Accounting → Configuration → Asset Types` & `Accounting → Accounting → Assets`):** Create asset types and confirm/validate at least one fixed asset so its status is `Running` (`open`).

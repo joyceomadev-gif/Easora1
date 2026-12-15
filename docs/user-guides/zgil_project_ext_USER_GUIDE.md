@@ -16,7 +16,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users (`Settings → Users & Companies → Users`):** Assign project staff to `Project → User` or `Administrator`, and set **Individual Sales Target** under **Sales Target (CRM-41)** if tracking quotas.
 2. **Project Stages (`Project → Configuration → Project Stages`):** Ensure closed stages (`Done`, `Closed`, `Cancelled`) are folded or named accordingly.
 3. **Analytic Accounts:** Ensure projects have an analytic account (`account_id`) for cost tracking.

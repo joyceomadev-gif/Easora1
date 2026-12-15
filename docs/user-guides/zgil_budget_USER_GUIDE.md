@@ -16,7 +16,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users (`Settings → Users & Companies → Users`):** Assign budget staff to `Budget Approver`, `Accounting → Accountant`, or `Accounting Manager`.
 2. **Analytic Accounts (`Accounting → Configuration → Analytic Accounting → Analytic Accounts`):** Create project/department analytic accounts if tracking budgets per analytic account.
 3. **Budgetary Positions (`Accounting → Configuration → Management → Budgetary Positions`):** Map each budgetary position to its GL expense accounts.

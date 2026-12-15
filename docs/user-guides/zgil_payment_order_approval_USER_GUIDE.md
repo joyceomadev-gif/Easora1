@@ -15,7 +15,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Company & Journals (`Accounting → Configuration → Journals`):** Configure Bank journals and payment methods (`Inbound`/`Outbound`) used by `account_payment_order`.
 2. **Vendors / Customers & Open Bills:** Ensure partner bank accounts and open posted bills/invoices exist to include in payment orders.
 

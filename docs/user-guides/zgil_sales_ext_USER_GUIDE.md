@@ -16,7 +16,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users (`Settings → Users & Companies → Users`):** Assign sales staff to `Sales → User` or `Sales → Administrator` (`group_sale_manager`).
 2. **Customers (`Sales → Orders → Customers`):** Set a positive **Credit Limit** (`credit_limit > 0`) on the commercial customer record. Customers with `credit_limit <= 0` are not credit-checked.
 3. **Products & POS Payment Methods:** Create products and (if using POS customer credit) configure a `Customer Account` (`pay_later`) payment method in POS.

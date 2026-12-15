@@ -238,7 +238,7 @@
                         <div class="list-group-item d-flex align-items-center">
                             <span class="badge bg-success rounded-pill me-3">&amp;check;</span>
                             <div>
-                                <h6 class="mb-0 fw-semibold">Dedicated Odoo Container Started</h6>
+                                <h6 class="mb-0 fw-semibold">Dedicated Easorar Container Started</h6>
                                 <small class="text-muted">Bound with memory quota and security rules</small>
                             </div>
                         </div>

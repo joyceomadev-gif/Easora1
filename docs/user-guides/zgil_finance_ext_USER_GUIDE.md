@@ -15,7 +15,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Company & Chart of Accounts (`Settings → Companies` & `Accounting → Configuration → Chart of Accounts`):** Confirm active company, currency, and stock valuation accounts on product categories.
 2. **Users (`Settings → Users & Companies → Users`):** Assign finance staff to `Accounting → Accountant` or `Accounting Manager`.
 3. **Products & Warehouses (`Inventory → Products` & `Inventory → Configuration → Warehouses`):** Configure storable products (`is_storable = True`) and warehouses.

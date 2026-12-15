@@ -15,7 +15,7 @@
 
 ## 3. Prerequisites & Configuration (Do This First)
 
-### 3.1 Standard Odoo Master Data
+### 3.1 Standard Easorar Master Data
 1. **Users (`Settings → Users & Companies → Users`):** Assign procurement staff to `Purchase → User` or `Administrator`.
 2. **Vendors (`Purchase → Orders → Vendors`):** Create supplier records.
 3. **Products & Warehouses (`Inventory → Products` & `Inventory → Configuration → Warehouses`):** Create storable products and multiple warehouses (for cross-warehouse stock warnings).

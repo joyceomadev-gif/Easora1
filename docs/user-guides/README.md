@@ -1,6 +1,6 @@
 # Easorar / ZGIL Custom Modules — End-User Guides
 
-Welcome to the end-user documentation for all 15 custom modules in `addons/shared/`. Each guide covers roles, standard Odoo master-data prerequisites, module configuration, menu paths, step-by-step workflows with expected results, and known limits/troubleshooting.
+Welcome to the end-user documentation for all 15 custom modules in `addons/shared/`. Each guide covers roles, standard master-data prerequisites, module configuration, menu paths, step-by-step workflows with expected results, and known limits/troubleshooting.
 
 ## Cross-Module Workflows
 - **[END_TO_END_WORKFLOWS.md](END_TO_END_WORKFLOWS.md)** — Complete worked scenarios spanning multiple modules (Procure-to-Pay, Order-to-Cash & POS, Project Delivery & Billing, Month-End Asset/Inventory Checks, and SaaS Onboarding & Renewal).
