@@ -3,6 +3,8 @@
 ## 1. Overview
 `saas_master` is the central control plane for the Easorar multi-tenant SaaS platform. It manages subscription plans, host servers, customer contracts and billing, automated tenant provisioning, public self-service onboarding, and the customer self-service portal (`/my/instances`).
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

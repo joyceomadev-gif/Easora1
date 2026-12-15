@@ -3,6 +3,8 @@
 ## 1. Overview
 `saas_client` runs inside every isolated customer tenant instance. It enforces subscription seat caps, blocks access when a subscription is suspended or expired, handles single-use HMAC-SHA256 SSO logins from the Master Portal, and protects core system configuration from accidental tampering.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

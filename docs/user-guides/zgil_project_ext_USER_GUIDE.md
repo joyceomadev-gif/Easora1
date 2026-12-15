@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_project_ext` adds automatic project numbering (`PRJ/YYYY/XXXX`), **Estimate at Completion (EAC)** cost forecasting, a **Project Change Request** (`PCR/YYYY/XXXX`) workflow, a **Project Closure Checklist** gate, and **CRM BANT Qualification** + **User Sales Targets**.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

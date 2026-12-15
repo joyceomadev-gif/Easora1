@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_timesheet_ext` enforces mandatory task selection on project timesheets, configurable daily/weekly hour caps, a timesheet lock date, automatic weekend/public-holiday flagging, line-level approval (`Draft → Submitted → Approved / Rejected`), and approved-only Sales Order billing.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

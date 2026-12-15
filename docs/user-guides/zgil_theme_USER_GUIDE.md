@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_theme` provides the unified **Easorar** visual identity across the backend, customer portal, login screen, database manager, PDF reports, email buttons, and Point of Sale receipts. It replaces the default vendor branding with the Easorar teal palette (`#0F6B63` primary, `#E4F1EF` mint), `Inter` typography, a custom Home app launcher (`zgil_home`), and a left vertical sidebar.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

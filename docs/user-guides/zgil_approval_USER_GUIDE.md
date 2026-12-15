@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_approval` enforces Segregation-of-Duties (SoD) multi-tier approvals across **Payments**, **Purchase Requests**, **Internal Stock Transfers**, and **Inventory Adjustments**, and provides a centralized read-only **Authorization History** audit log.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

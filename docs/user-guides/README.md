@@ -2,6 +2,13 @@
 
 Welcome to the end-user documentation for all 15 custom modules in `addons/shared/`. Each guide covers roles, standard master-data prerequisites, module configuration, menu paths, step-by-step workflows with expected results, and known limits/troubleshooting.
 
+## Scope: Custom Features vs. Standard Features
+These guides cover only the Easorar/ZGIL custom modules and the changes they add. They do not repeat the standard platform features that we did not change or extend (for example standard Sales, Purchase, Inventory, Accounting, HR, Project, or Settings screens).
+
+For general reference on standard features, and on out-of-the-box options that are already available in the platform without our changes, use the vendor's official user documentation for the platform release, together with the built-in help and field tooltips in the application.
+- If a task names a custom menu, field, button, or report, follow this guide.
+- For everything else (standard forms, reports, settings, and out-of-the-box options), the vendor's official documentation is the reference.
+
 ## Cross-Module Workflows
 - **[END_TO_END_WORKFLOWS.md](END_TO_END_WORKFLOWS.md)** — Complete worked scenarios spanning multiple modules (Procure-to-Pay, Order-to-Cash & POS, Project Delivery & Billing, Month-End Asset/Inventory Checks, and SaaS Onboarding & Renewal).
 

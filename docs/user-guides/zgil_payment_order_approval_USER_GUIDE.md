@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_payment_order_approval` integrates OCA multi-tier approval (`tier.validation`) onto batch **Payment Orders** (`account.payment.order`). It blocks confirming a draft payment order or generating payment files until all required approvals are completed.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

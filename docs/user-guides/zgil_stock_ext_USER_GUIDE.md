@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_stock_ext` enforces strict per-warehouse access control, blocks negative stock on internal transfers, tracks transfer discrepancies, provides a **Goods in Transit** report, suggests surplus warehouses for reordering, and logs **Offline POS Negative Stock Exceptions** for manager resolution.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_sales_ext` enforces unified customer credit-limit checks across **Sales Orders** and **POS Customer Account (`pay_later`)** payments, adds a formal **Credit Override Request** approval workflow, and enforces a default **10% Sales Order discount** tier approval rule.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

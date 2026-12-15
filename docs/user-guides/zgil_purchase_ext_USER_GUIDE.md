@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_purchase_ext` strengthens procurement controls with cross-warehouse stock warnings on Purchase Requests, confirmed PO revision locking, mandatory cancellation reasons, outstanding PO line tracking, delivery schedule notes, and a **Supplier Scorecard**.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions

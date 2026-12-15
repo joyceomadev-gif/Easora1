@@ -3,6 +3,8 @@
 ## 1. Overview
 `zgil_asset_ext` adds physical location and custodian tracking with an auditable **Transfer History** on fixed assets, plus a **Physical Asset Verification** tick-list workflow for periodic asset counts.
 
+> **Scope:** This guide covers only the custom features added or changed by this module. For standard features and out-of-the-box options that this module does not change, use the vendor's official user documentation with the built-in help in the application.
+
 ---
 
 ## 2. User Roles & Permissions
