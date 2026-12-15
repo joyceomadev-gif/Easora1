@@ -107,11 +107,22 @@
                                         <i class="fa fa-calendar-check-o text-secondary me-1"></i> <strong class="text-dark"><span t-field="p.trial_days"/> days trial</strong>
                                     </p>
                                 </div>
-                                <div>
-                                    <span class="badge bg-light text-secondary border text-start py-2 px-2 text-wrap w-100 small">
-                                        <i class="fa fa-cubes me-1 text-primary"></i>
-                                        <t t-esc="', '.join([m.strip().replace('_', ' ').title() for m in (p.module_names or '').split(',') if m.strip() and m.strip() not in ('zgil_theme', 'saas_client', 'base', 'web')]) or 'Core ERP &amp; POS (Accounting, Inventory, Sales)'"/>
-                                    </span>
+                                <div class="pt-2 border-top">
+                                    <t t-set="raw_mods" t-value="[m.strip() for m in (p.module_names or '').split(',') if m.strip() and m.strip() not in ('zgil_theme', 'saas_client', 'base', 'web')]"/>
+                                    <t t-set="core_mods" t-value="[m.replace('_', ' ').title() for m in raw_mods if not m.startswith(('zgil_', 'om_', 'au_', 'l10n_', 'base_', 'account_', 'purchase_', 'sale_', 'stock_', 'pos_', 'hr_', 'product_', 'bi_', 'report_', 'mis_', 'customer_', 'web_'))]"/>
+                                    <t t-set="display_mods" t-value="core_mods[:4] or [m.replace('_', ' ').title() for m in raw_mods[:4]]"/>
+                                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                                        <i class="fa fa-cubes text-primary small me-1"></i>
+                                        <t t-foreach="display_mods" t-as="m_label">
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.72rem;" t-esc="m_label"/>
+                                        </t>
+                                        <t t-if="len(raw_mods) &gt; len(display_mods)">
+                                            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold" style="font-size: 0.72rem;" t-esc="'+%d more' % (len(raw_mods) - len(display_mods))"/>
+                                        </t>
+                                        <t t-if="not raw_mods">
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.72rem;">Core ERP &amp; POS</span>
+                                        </t>
+                                    </div>
                                 </div>
                             </label>
                         </div>

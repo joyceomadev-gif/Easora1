@@ -134,7 +134,18 @@
                                             <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Dedicated isolated PostgreSQL DB</li>
                                             <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Dedicated private filestore</li>
                                             <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Custom subdomain <code>.<t t-esc="base_domain or 'localhost'"/></code></li>
-                                            <li class="mb-2"><i class="fa fa-check text-success me-2"></i> Included: <t t-esc="', '.join([m.strip().replace('_', ' ').title() for m in (p.module_names or '').split(',') if m.strip() and m.strip() not in ('zgil_theme', 'saas_client', 'base', 'web')]) or 'Core POS, Accounting &amp; Inventory'"/></li>
+                                            <li class="mb-2">
+                                                <t t-set="raw_mods" t-value="[m.strip() for m in (p.module_names or '').split(',') if m.strip() and m.strip() not in ('zgil_theme', 'saas_client', 'base', 'web')]"/>
+                                                <t t-set="core_mods" t-value="[m.replace('_', ' ').title() for m in raw_mods if not m.startswith(('zgil_', 'om_', 'au_', 'l10n_', 'base_', 'account_', 'purchase_', 'sale_', 'stock_', 'pos_', 'hr_', 'product_', 'bi_', 'report_', 'mis_', 'customer_', 'web_'))]"/>
+                                                <t t-set="display_mods" t-value="core_mods[:4] or [m.replace('_', ' ').title() for m in raw_mods[:4]]"/>
+                                                <i class="fa fa-check text-success me-2"></i>
+                                                <span class="text-dark fw-medium">
+                                                    <t t-esc="', '.join(display_mods) or 'Core POS, Accounting &amp; Inventory'"/>
+                                                    <t t-if="len(raw_mods) &gt; len(display_mods)">
+                                                        <span class="text-primary fw-semibold" t-esc="' (+%d more)' % (len(raw_mods) - len(display_mods))"/>
+                                                    </t>
+                                                </span>
+                                            </li>
                                         </ul>
                                     </div>
                                     <div>
