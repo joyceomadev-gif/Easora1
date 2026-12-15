@@ -272,6 +272,31 @@ def install_tenant_modules(
         return
 
     base_mods = {"base", "web", "zgil_theme", "saas_client"}
+    # Verify core platform modules are actually installed in the cloned template DB
+    import psycopg2
+    _conn = psycopg2.connect(
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        user=settings.DB_SUPERUSER,
+        password=settings.DB_SUPERUSER_PASSWORD,
+        dbname=db_name,
+        connect_timeout=5,
+    )
+    try:
+        with _conn.cursor() as _cur:
+            _cur.execute(
+                "SELECT name, state FROM ir_module_module WHERE name = ANY(%s);",
+                (sorted(base_mods),),
+            )
+            _base_states = dict(_cur.fetchall())
+    finally:
+        _conn.close()
+    _missing_base = [m for m in sorted(base_mods) if _base_states.get(m) != "installed"]
+    if _missing_base:
+        raise RuntimeError(
+            f"Template DB '{src_fs}' is missing required base modules: {', '.join(_missing_base)}"
+        )
+
     extra_mods = [m.strip() for m in modules if m and m.strip() not in base_mods]
     if not extra_mods:
         return

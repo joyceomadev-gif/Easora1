@@ -24,7 +24,14 @@
         <field name="model">saas.plan</field>
         <field name="arch" type="xml">
             <form string="Subscription Plan">
+                <header>
+                    <button name="action_validate_modules" type="object" string="Validate Modules" class="btn-secondary"/>
+                </header>
                 <sheet>
+                    <div class="alert alert-info mb-3" role="status">
+                        <strong>Note:</strong> Module changes apply automatically to new signups. Existing tenants require clicking
+                        <strong>Sync Plan Modules</strong> on the tenant form (downgrades flag a mismatch without uninstalling).
+                    </div>
                     <div class="oe_title">
                         <label for="name" string="Plan Name"/>
                         <h1><field name="name" placeholder="e.g. Poultry Farm Pro"/></h1>

@@ -180,8 +180,8 @@ class SaasTenant(models.Model):
             "cpu_limit": self.plan_id.cpu_limit or 0.5,
         }
 
-        # Fix: 180s timeout accommodates plan module bundle installation
-        res = server._send_agent_request("POST", "/tenants", json_payload=payload, timeout=180)
+        # Match/exceed agent INSTALL_TIMEOUT_SECONDS (600s) so large plan installs do not falsely fail
+        res = server._send_agent_request("POST", "/tenants", json_payload=payload, timeout=650)
         if res.status_code == 200:
             data = res.json()
             self.write({
@@ -210,7 +210,7 @@ class SaasTenant(models.Model):
             "POST",
             f"/tenants/{self.tenant_id}/install-modules",
             json_payload={"plan_code": self.plan_id.code, "modules": modules},
-            timeout=300,
+            timeout=650,
         )
         if res.status_code != 200:
             raise exceptions.UserError(_("Agent error installing modules: %s") % res.text)

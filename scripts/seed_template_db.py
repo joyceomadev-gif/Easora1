@@ -24,7 +24,63 @@ if os.path.exists(env_file):
 
 DB_PASSWORD = os.getenv("DB_PASSWORD") or env_vars.get("DB_PASSWORD", "odoo")
 BASE_TEMPLATE = "easorar_template_base"
-RETAIL_TEMPLATE = "easorar_template_retail"
+VERTICAL_TEMPLATES = {
+    "retail": {
+        "db_name": "easorar_template_retail",
+        "label": "Retail Core",
+        "modules": (
+            "point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,"
+            "purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,"
+            "om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,"
+            "base_tier_validation,account_move_tier_validation,purchase_tier_validation,"
+            "sale_tier_validation,au_restrict_negative_stock,"
+            "zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext,zgil_reporting"
+        ),
+    },
+    "finance": {
+        "db_name": "easorar_template_finance",
+        "label": "Finance Pro",
+        "modules": (
+            "point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,"
+            "purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,"
+            "om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,"
+            "base_tier_validation,account_move_tier_validation,purchase_tier_validation,"
+            "sale_tier_validation,au_restrict_negative_stock,"
+            "zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext,"
+            "om_account_asset,zgil_asset_ext,om_account_budget,zgil_budget,zgil_payment_order_approval,"
+            "account_payment_order,account_payment_mode,account_payment_partner,om_account_followup,"
+            "customer_statement,om_account_cash_forecast,om_account_check_printing,om_currency_rate_update,"
+            "om_currency_revaluation,om_fiscal_year,om_recurring_payments,mis_builder,bi_sql_editor,report_xlsx,zgil_reporting"
+        ),
+    },
+    "service": {
+        "db_name": "easorar_template_service",
+        "label": "Service Tier",
+        "modules": (
+            "point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,"
+            "purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,"
+            "om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,"
+            "base_tier_validation,account_move_tier_validation,purchase_tier_validation,"
+            "sale_tier_validation,au_restrict_negative_stock,"
+            "zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext,"
+            "crm,project,sale_project,hr_timesheet,sale_timesheet,web_timeline,helpdesk_mgmt,"
+            "zgil_project_ext,zgil_timesheet_ext"
+        ),
+    },
+    "warehouse": {
+        "db_name": "easorar_template_warehouse",
+        "label": "Warehouse Pro",
+        "modules": (
+            "point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,"
+            "purchase,purchase_request,sale_management,account,l10n_ng,accounting_pdf_reports,"
+            "om_dynamic_reports,om_report_engine,om_account_reconcile,om_account_bank_statement_import,"
+            "base_tier_validation,account_move_tier_validation,purchase_tier_validation,"
+            "sale_tier_validation,au_restrict_negative_stock,"
+            "zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext,"
+            "quality_control_oca,quality_control_stock_oca,stock_landed_costs,zgil_reporting"
+        ),
+    },
+}
 
 def run_cmd(cmd, check=True):
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
@@ -79,25 +135,29 @@ def seed_base(force=False):
     lock_db(BASE_TEMPLATE)
     print(f"Base template '{BASE_TEMPLATE}' successfully created and locked.")
 
-def seed_retail(force=False):
+def seed_vertical(key, force=False):
+    cfg = VERTICAL_TEMPLATES[key]
+    tmpl_db = cfg["db_name"]
+    label = cfg["label"]
+    vertical_modules = cfg["modules"]
     print(f"\n==========================================")
-    print(f"Seeding Retail Template Database: {RETAIL_TEMPLATE}")
+    print(f"Seeding {label} Template Database: {tmpl_db}")
     print(f"==========================================")
     if not db_exists(BASE_TEMPLATE):
         print(f"Base template '{BASE_TEMPLATE}' not found! Creating it first...")
         seed_base(force=False)
 
-    if db_exists(RETAIL_TEMPLATE):
+    if db_exists(tmpl_db):
         if not force:
-            print(f"Retail template '{RETAIL_TEMPLATE}' already exists. Use --force to recreate.")
+            print(f"{label} template '{tmpl_db}' already exists. Use --force to recreate.")
             return
-        drop_db(RETAIL_TEMPLATE)
+        drop_db(tmpl_db)
 
-    print(f"1. Cloning '{BASE_TEMPLATE}' to '{RETAIL_TEMPLATE}' via PostgreSQL...")
+    print(f"1. Cloning '{BASE_TEMPLATE}' to '{tmpl_db}' via PostgreSQL...")
     unlock_db(BASE_TEMPLATE)
-    psql_exec(f'CREATE DATABASE "{RETAIL_TEMPLATE}" TEMPLATE "{BASE_TEMPLATE}" OWNER odoo;')
+    psql_exec(f'CREATE DATABASE "{tmpl_db}" TEMPLATE "{BASE_TEMPLATE}" OWNER odoo;')
     lock_db(BASE_TEMPLATE)
-    unlock_db(RETAIL_TEMPLATE)
+    unlock_db(tmpl_db)
 
     print("2. Setting company country to Nigeria (NG) & currency to NGN...")
     stmts = [
@@ -106,29 +166,21 @@ def seed_retail(force=False):
         "UPDATE res_currency SET active = true WHERE name = 'NGN';"
     ]
     for stmt in stmts:
-        run_cmd(f'docker compose exec -T db psql -U postgres -d {RETAIL_TEMPLATE} -c "{stmt}"')
+        run_cmd(f'docker compose exec -T db psql -U postgres -d {tmpl_db} -c "{stmt}"')
 
-    print("3. Installing lean Retail Core R1 suite (with 6 zgil_* modules) in 768m container...")
-    retail_modules = (
-        "point_of_sale,pos_hr,pos_discount,loyalty,stock,stock_account,product_expiry,"
-        "purchase,purchase_request,account,l10n_ng,accounting_pdf_reports,om_dynamic_reports,"
-        "om_report_engine,om_account_reconcile,om_account_bank_statement_import,"
-        "base_tier_validation,account_move_tier_validation,purchase_tier_validation,"
-        "sale_tier_validation,au_restrict_negative_stock,"
-        "zgil_approval,zgil_pos_ext,zgil_finance_ext,zgil_stock_ext,zgil_purchase_ext,zgil_sales_ext"
-    )
+    print(f"3. Installing {label} suite in 768m container...")
     run_cmd(
         f"docker run --rm --network saas_control_net --memory 768m --memory-swap 768m "
         f"-v odoo-saas_odoo-filestore:/var/lib/odoo "
         f"-e HOST=db -e PORT=5432 -e USER=odoo -e PASSWORD={DB_PASSWORD} "
         f"-e PGHOST=db -e PGPORT=5432 -e PGUSER=odoo -e PGPASSWORD={DB_PASSWORD} "
         f"odoo-tenant:19.0 odoo --db_host=db --db_port=5432 --db_user=odoo "
-        f"-d {RETAIL_TEMPLATE} -i {retail_modules} --no-http --stop-after-init --logfile="
+        f"-d {tmpl_db} -i {vertical_modules} --no-http --stop-after-init --logfile="
     )
-    print("   Retail R1 modules installed successfully.")
+    print(f"   {label} modules installed successfully.")
 
-    print("4. Applying Retail preset (AVCO costing, real_time valuation, COGS location, pos_discount) & scrubbing...")
-    preset_script = """
+    print(f"4. Applying {label} preset (AVCO costing, real_time valuation, COGS location, pos_discount) & scrubbing...")
+    preset_script = f'retail_modules = "{vertical_modules}"\n' + """
 import odoo
 from odoo import fields
 
@@ -253,7 +305,7 @@ print('Preset, scrubbing, and asset pregeneration complete.')
 """
     # Run preset script via odoo shell
     process = subprocess.Popen(
-        f'docker compose exec -T master-odoo odoo shell -d {RETAIL_TEMPLATE} --no-http',
+        f'docker compose exec -T master-odoo odoo shell -d {tmpl_db} --no-http',
         shell=True,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -266,14 +318,14 @@ print('Preset, scrubbing, and asset pregeneration complete.')
     else:
         print("   " + "\n   ".join([line for line in stdout.split("\n") if "complete" in line or "configured" in line or "scrubbed" in line or "valuation" in line]))
 
-    lock_db(RETAIL_TEMPLATE)
-    print(f"Retail template '{RETAIL_TEMPLATE}' successfully created and locked.")
+    lock_db(tmpl_db)
+    print(f"{label} template '{tmpl_db}' successfully created and locked.")
 
 def main():
     parser = argparse.ArgumentParser(description="Seed SaaS Odoo Template Databases")
     parser.add_argument(
         "--template",
-        choices=["base", "retail", "all"],
+        choices=["base", "retail", "finance", "service", "warehouse", "all"],
         default="all",
         help="Which template to seed (default: all)"
     )
@@ -286,11 +338,12 @@ def main():
 
     if args.template == "base":
         seed_base(force=args.force)
-    elif args.template == "retail":
-        seed_retail(force=args.force)
+    elif args.template in VERTICAL_TEMPLATES:
+        seed_vertical(args.template, force=args.force)
     elif args.template == "all":
         seed_base(force=args.force)
-        seed_retail(force=args.force)
+        for key in VERTICAL_TEMPLATES:
+            seed_vertical(key, force=args.force)
 
 if __name__ == "__main__":
     main()

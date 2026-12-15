@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, exceptions, _
 
 
 class SaasPlan(models.Model):
@@ -90,3 +90,39 @@ class SaasPlan(models.Model):
             for rec in self:
                 rec.module_names = ",".join(rec.module_catalog_ids.mapped("technical_name"))
         return res
+
+    def _find_unknown_modules(self):
+        self.ensure_one()
+        mods = self.get_effective_module_list()
+        if not mods:
+            return []
+        known = set(self.env["ir.module.module"].sudo().search([("name", "in", mods)]).mapped("name"))
+        return [m for m in mods if m not in known]
+
+    @api.constrains("module_names")
+    def _check_module_names(self):
+        for rec in self:
+            unknown = rec._find_unknown_modules()
+            if unknown:
+                raise exceptions.ValidationError(
+                    _("Unknown module(s) in Bundled Modules: %s. Please verify the technical names.")
+                    % ", ".join(unknown)
+                )
+
+    def action_validate_modules(self):
+        self.ensure_one()
+        unknown = self._find_unknown_modules()
+        if unknown:
+            raise exceptions.UserError(
+                _("Unknown module(s): %s") % ", ".join(unknown)
+            )
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Modules Validated"),
+                "message": _("All %d bundled module(s) exist in the addon catalog.") % len(self.get_effective_module_list()),
+                "type": "success",
+                "sticky": False,
+            },
+        }
