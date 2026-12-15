@@ -220,7 +220,7 @@ def install_tenant_modules(
     modules: list[str] = None,
     cpu_limit: float = 0.5,
     sso_secret: str = "",
-    template_db: str = "odoo_template_base",
+    template_db: str = "easorar_template_base",
 ):
     """Copies template filestore and installs plan modules in a higher-memory one-off CLI superuser container."""
     global _active_installs, _peak_installs
@@ -249,7 +249,7 @@ def install_tenant_modules(
         volumes.update(addon_mounts)
 
     # Clone template filestore into tenant filestore
-    src_fs = template_db or "odoo_template_base"
+    src_fs = template_db or "easorar_template_base"
     try:
         client.containers.run(
             image="alpine:3.20",
@@ -260,7 +260,7 @@ def install_tenant_modules(
             command=(
                 f"sh -c 'mkdir -p /dst/filestore/{db_name} && "
                 f"if [ -d /src/filestore/{src_fs} ]; then cp -rn /src/filestore/{src_fs}/* /dst/filestore/{db_name}/; "
-                f"elif [ -d /src/filestore/odoo_template_base ]; then cp -rn /src/filestore/odoo_template_base/* /dst/filestore/{db_name}/; fi && "
+                f"elif [ -d /src/filestore/easorar_template_base ]; then cp -rn /src/filestore/easorar_template_base/* /dst/filestore/{db_name}/; fi && "
                 f"chown -R 100:101 /dst && chmod -R 775 /dst'"
             ),
             remove=True,

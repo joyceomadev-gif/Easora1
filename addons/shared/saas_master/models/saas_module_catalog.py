@@ -52,9 +52,9 @@ class SaasTemplate(models.Model):
     @api.constrains("db_name")
     def _check_db_name(self):
         for rec in self:
-            if not re.match(r"^odoo_template_[a-z0-9_]+$", rec.db_name or ""):
+            if not re.match(r"^easorar_template_[a-z0-9_]+$", rec.db_name or ""):
                 raise exceptions.ValidationError(
-                    _("Template database name '%s' must start with 'odoo_template_'.") % rec.db_name
+                    _("Template database name '%s' must start with 'easorar_template_'.") % rec.db_name
                 )
             dup = self.search([("id", "!=", rec.id), ("db_name", "=", rec.db_name)], limit=1)
             if dup:
@@ -62,7 +62,7 @@ class SaasTemplate(models.Model):
 
     @api.model
     def action_sync_from_servers(self):
-        """Discovers available odoo_template_* databases from active SaaS host servers."""
+        """Discovers available easorar_template_* databases from active SaaS host servers."""
         servers = self.env["saas.server"].search([("active", "=", True)])
         synced = 0
         for server in servers:
@@ -76,7 +76,7 @@ class SaasTemplate(models.Model):
                         continue
                     existing = self.search([("db_name", "=", db_name)], limit=1)
                     if not existing:
-                        label = db_name.replace("odoo_template_", "").replace("_", " ").title()
+                        label = db_name.replace("easorar_template_", "").replace("_", " ").title()
                         self.create({
                             "name": label,
                             "db_name": db_name,

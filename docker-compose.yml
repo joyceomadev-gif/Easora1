@@ -152,7 +152,7 @@ services:
       - DOCKER_NETWORK=saas_tenant_net
       - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
       - AGENT_SECRET=${AGENT_SECRET:?AGENT_SECRET is required}
-      - DEFAULT_TEMPLATE_DB=${DEFAULT_TEMPLATE_DB:-odoo_template_base}
+      - DEFAULT_TEMPLATE_DB=${DEFAULT_TEMPLATE_DB:-easorar_template_base}
       - ODOO_IMAGE=odoo-tenant:19.0
       - INSTALL_MEMORY_LIMIT=${INSTALL_MEMORY_LIMIT:-768m}
       - DEV_MODE=false

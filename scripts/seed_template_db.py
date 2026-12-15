@@ -23,8 +23,8 @@ if os.path.exists(env_file):
                 env_vars[k.strip()] = v.strip()
 
 DB_PASSWORD = os.getenv("DB_PASSWORD") or env_vars.get("DB_PASSWORD", "odoo")
-BASE_TEMPLATE = "odoo_template_base"
-RETAIL_TEMPLATE = "odoo_template_retail"
+BASE_TEMPLATE = "easorar_template_base"
+RETAIL_TEMPLATE = "easorar_template_retail"
 
 def run_cmd(cmd, check=True):
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)

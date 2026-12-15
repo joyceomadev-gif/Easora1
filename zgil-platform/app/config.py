@@ -16,7 +16,7 @@ class Settings:
     INSTALL_MEMORY_LIMIT: str = os.getenv("INSTALL_MEMORY_LIMIT", "768m")
     MAX_CONCURRENT_INSTALLS: int = int(os.getenv("MAX_CONCURRENT_INSTALLS", "2"))
     INSTALL_TIMEOUT_SECONDS: int = int(os.getenv("INSTALL_TIMEOUT_SECONDS", "600"))
-    DEFAULT_TEMPLATE_DB: str = os.getenv("DEFAULT_TEMPLATE_DB", "odoo_template_base")
+    DEFAULT_TEMPLATE_DB: str = os.getenv("DEFAULT_TEMPLATE_DB", "easorar_template_base")
     BACKUP_RETENTION_COUNT: int = int(os.getenv("BACKUP_RETENTION_COUNT", "7"))
     DEV_MODE: bool = os.getenv("DEV_MODE", "false").lower() in ("true", "1", "yes")
     HOST_ADDONS_SHARED: str = os.getenv("HOST_ADDONS_SHARED", "")

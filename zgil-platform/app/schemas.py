@@ -16,7 +16,7 @@ class TenantCreateRequest(BaseModel):
     max_users: int = Field(default=5, description="Maximum allowed internal users")
     expiry_date: Optional[str] = Field(default=None, description="Plan expiration date (YYYY-MM-DD)")
     master_url: Optional[str] = Field(default="http://saas-master-odoo:8069", description="Master Odoo telemetry URL")
-    template_db: Optional[str] = Field(default="odoo_template_retail", description="Template database to clone from")
+    template_db: Optional[str] = Field(default="easorar_template_retail", description="Template database to clone from")
     plan_code: Optional[str] = Field(default=None, description="Subscription plan code for entitlement validation")
     modules: List[str] = Field(default_factory=list, description="Extra modules to install/activate")
     memory_limit: str = Field(default="512m", description="Docker memory limit (e.g. 512m, 1g)")
@@ -37,8 +37,8 @@ class TenantCreateRequest(BaseModel):
         if not v:
             return settings.DEFAULT_TEMPLATE_DB
         clean = v.strip().lower()
-        if not re.match(r"^odoo_template_[a-z0-9_]+$", clean):
-            raise ValueError(f"Template DB '{clean}' must match 'odoo_template_<name>'.")
+        if not re.match(r"^easorar_template_[a-z0-9_]+$", clean):
+            raise ValueError(f"Template DB '{clean}' must match 'easorar_template_<name>'.")
         return clean
 
     @field_validator("modules")

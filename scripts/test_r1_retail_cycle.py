@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Full End-to-End R1 Retail Cycle & Security/SoD Verification on l10n_ng.
-Run inside odoo shell on a DB cloned from odoo_template_retail:
+Run inside odoo shell on a DB cloned from easorar_template_retail:
   Get-Content scripts/test_r1_retail_cycle.py -Raw | docker run --rm -i ... odoo-tenant:19.0 odoo shell -d <db> --no-http --logfile=
 """
 import uuid

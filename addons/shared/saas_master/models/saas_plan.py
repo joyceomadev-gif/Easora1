@@ -20,7 +20,7 @@ class SaasPlan(models.Model):
     max_users = fields.Integer(string="Maximum Allowed Users", default=20)
     trial_days = fields.Integer(string="Trial Days", default=14)
     template_id = fields.Many2one("saas.template", string="Database Template")
-    template_db = fields.Char(string="Template DB Name", default="odoo_template_retail")
+    template_db = fields.Char(string="Template DB Name", default="easorar_template_retail")
     memory_limit = fields.Selection(
         [
             ("512m", "512 MiB (Retail Core 1-2 Tills)"),

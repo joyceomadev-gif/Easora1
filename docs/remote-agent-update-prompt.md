@@ -82,7 +82,7 @@ docker compose build odoo-tenant
 docker image inspect odoo-tenant:19.0 --format '{{.Id}}'
 ```
 
-The image ID must differ from the one in Step 1. You do not start a tenant container. You do not change any `odoo_template_*` database.
+The image ID must differ from the one in Step 1. You do not start a tenant container. You do not change any `easorar_template_*` database.
 
 ### Step 6 — Verify
 

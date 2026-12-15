@@ -1,7 +1,7 @@
 param(
     [string]$Tags = "/om_account_budget,/om_account_asset,/om_account_reconcile,/om_dynamic_reports",
     [string]$Modules = "",
-    [string]$TemplateDb = "odoo_template_base",
+    [string]$TemplateDb = "easorar_template_base",
     [string]$MemoryLimit = "1536m",
     [string]$DbContainer = "saas-master-db",
     [string]$Network = "saas_control_net",

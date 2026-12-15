@@ -160,7 +160,7 @@ class SaasTenant(models.Model):
 
         self.state = "provisioning"
         effective_modules = self.plan_id.get_effective_module_list()
-        tmpl_db = self.plan_id.template_db or "odoo_template_retail"
+        tmpl_db = self.plan_id.template_db or "easorar_template_retail"
         tmpl_ver = self.plan_id.template_id.version if self.plan_id.template_id else "19.0.1"
         payload = {
             "tenant_id": self.tenant_id,

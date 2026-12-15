@@ -29,7 +29,7 @@ def check_postgres_health() -> bool:
         return False
 
 def list_template_databases() -> list[dict]:
-    """Lists available odoo_template_* databases dynamically from PostgreSQL."""
+    """Lists available easorar_template_* databases dynamically from PostgreSQL."""
     conn = get_superuser_connection()
     try:
         with conn.cursor() as cur:
@@ -37,7 +37,7 @@ def list_template_databases() -> list[dict]:
                 """
                 SELECT datname
                 FROM pg_database
-                WHERE datname LIKE 'odoo_template_%'
+                WHERE datname LIKE 'easorar_template_%'
                   AND datname NOT IN ('template0', 'template1')
                 ORDER BY datname;
                 """
