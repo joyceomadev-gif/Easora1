@@ -79,18 +79,16 @@
                 }
             }
 
-            // Prevent many2many_tags from crushing sibling columns in multi-column wizard forms
+            // Ensure modal wizard form groups stack cleanly and many2many_tags wrap without overflow
             .o_form_view {
+                .o_form_renderer {
+                    flex-direction: column !important;
+                }
+
                 .o_group {
                     .o_cell,
                     .o_field_widget {
                         min-width: 0 !important;
-                    }
-
-                    .o_field_many2one,
-                    .o_field_date,
-                    .o_field_datetime {
-                        min-width: 140px !important;
                     }
 
                     .o_field_many2many_tags {
@@ -114,8 +112,6 @@
                     }
 
                     .o_field_radio {
-                        min-width: max-content !important;
-
                         .o_radio_item,
                         .form-check {
                             white-space: nowrap !important;
@@ -125,12 +121,6 @@
                                 white-space: nowrap !important;
                             }
                         }
-                    }
-                }
-
-                @media (max-width: 991.98px) {
-                    .o_group {
-                        grid-template-columns: 1fr !important;
                     }
                 }
             }

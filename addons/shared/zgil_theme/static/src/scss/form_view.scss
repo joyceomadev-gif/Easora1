@@ -19,7 +19,9 @@
         align-items: stretch !important;
 
         @media (min-width: 1360px) {
-            flex-direction: row !important;
+            &:has(> .o_form_sheet_bg) {
+                flex-direction: row !important;
+            }
         }
     }
 
@@ -552,7 +554,7 @@
 // When sidebar is collapsed, there is +184px more room so aside chatter fits earlier
 @media (min-width: 1180px) {
     body.zg-sidebar-collapsed .o_form_view {
-        .o_form_renderer {
+        .o_form_renderer:has(> .o_form_sheet_bg) {
             flex-direction: row !important;
         }
 
