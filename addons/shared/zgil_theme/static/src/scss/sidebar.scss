@@ -38,6 +38,7 @@ body:not(.zg-home-active) {
         padding: 0 !important;
         margin: 0 !important;
         position: relative !important;
+        transition: width 0.2s ease, min-width 0.2s ease, max-width 0.2s ease, flex-basis 0.2s ease !important;
 
         .o_main_navbar {
             width: 100% !important;
@@ -68,7 +69,43 @@ body:not(.zg-home-active) {
                 background: transparent !important;
                 box-sizing: border-box !important;
 
-                // 1. Top-Left Dedicated Home Menu Button
+                // 1. Top Row: Home Menu Button + Sidebar Collapse Button
+                .zg-nav-top-row {
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 8px !important;
+                    margin: 0 0 10px 0 !important;
+                    width: 100% !important;
+                }
+
+                .zg-sidebar-collapse-btn {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    width: 38px !important;
+                    min-width: 38px !important;
+                    max-width: 38px !important;
+                    height: 38px !important;
+                    min-height: 38px !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    border: 1px solid var(--zg-line, #E3E6EB) !important;
+                    border-radius: 8px !important;
+                    background-color: #ffffff !important;
+                    color: var(--zg-mut, #55627A) !important;
+                    box-shadow: none !important;
+                    cursor: pointer !important;
+                    flex-shrink: 0 !important;
+                    transition: all 0.15s ease !important;
+
+                    &:hover {
+                        background-color: var(--zg-mint, #E4F1EF) !important;
+                        border-color: var(--zg-pri, #0F6B63) !important;
+                        color: var(--zg-pri, #0F6B63) !important;
+                    }
+                }
+
+                // Dedicated Home Menu Button
                 .zg-nav-home-btn {
                     display: inline-flex !important;
                     align-items: center !important;
@@ -77,7 +114,7 @@ body:not(.zg-home-active) {
                     height: 38px !important;
                     min-height: 38px !important;
                     padding: 0 12px !important;
-                    margin: 0 0 10px 0 !important;
+                    margin: 0 !important;
                     border: 1px solid var(--zg-line, #E3E6EB) !important;
                     border-radius: 8px !important;
                     background-color: var(--zg-bg, #F4F5F7) !important;
@@ -87,7 +124,9 @@ body:not(.zg-home-active) {
                     box-shadow: none !important;
                     cursor: pointer !important;
                     text-decoration: none !important;
-                    width: 100% !important;
+                    flex: 1 1 auto !important;
+                    min-width: 0 !important;
+                    width: auto !important;
                     transition: all 0.15s ease !important;
                     box-sizing: border-box !important;
 
@@ -632,11 +671,213 @@ body:not(.zg-home-active) {
     }
 }
 
+// Collapsed Sidebar Mode (64px compact icon rail to maximize working space)
+body.zg-sidebar-collapsed.o_web_client:not(.zg-home-active),
+body.zg-sidebar-collapsed:not(.zg-home-active) {
+    > header.o_navbar,
+    header.o_navbar {
+        width: 64px !important;
+        min-width: 64px !important;
+        max-width: 64px !important;
+        flex: 0 0 64px !important;
+
+        .o_main_navbar {
+            .o_navbar_apps_menu,
+            .zg-navbar-apps-menu {
+                padding: 12px 10px !important;
+                align-items: center !important;
+
+                .zg-nav-top-row {
+                    flex-direction: column-reverse !important;
+                    gap: 8px !important;
+                    margin-bottom: 10px !important;
+                    align-items: center !important;
+                }
+
+                .zg-nav-home-btn {
+                    width: 38px !important;
+                    min-width: 38px !important;
+                    max-width: 38px !important;
+                    padding: 0 !important;
+                    justify-content: center !important;
+                    flex: 0 0 auto !important;
+
+                    .zg-nav-home-text,
+                    .zg-nav-home-badge {
+                        display: none !important;
+                    }
+                }
+
+                .zg-active-app-header {
+                    justify-content: center !important;
+                    padding: 2px 0 !important;
+                    width: 42px !important;
+
+                    .zg-active-app-name {
+                        display: none !important;
+                    }
+                }
+            }
+
+            .o_menu_sections {
+                display: none !important;
+            }
+
+            .o_menu_systray {
+                padding: 10px 8px !important;
+                align-items: center !important;
+                gap: 6px !important;
+
+                .btn, button, .dropdown-toggle, .o_nav_entry {
+                    width: 40px !important;
+                    min-width: 40px !important;
+                    max-width: 40px !important;
+                    padding: 0 !important;
+                    justify-content: center !important;
+                    gap: 0 !important;
+                }
+
+                .o-mail-DiscussSystray-class,
+                div:has(.fa-comments) {
+                    width: auto !important;
+                    justify-content: center !important;
+
+                    button {
+                        position: relative !important;
+                        width: 40px !important;
+                        padding: 0 !important;
+                        justify-content: center !important;
+
+                        &::after {
+                            display: none !important;
+                            content: none !important;
+                        }
+
+                        .badge {
+                            position: absolute !important;
+                            top: 2px !important;
+                            right: 2px !important;
+                            margin-left: 0 !important;
+                            font-size: 10px !important;
+                            line-height: 12px !important;
+                            padding: 1px 4px !important;
+                            min-width: 14px !important;
+                        }
+                    }
+                }
+
+                > button:has(.fa-clock-o),
+                button:has(.fa-clock-o),
+                div:has(.fa-clock-o),
+                div:has(.fa-clock-o) button,
+                .o-mail-ActivityMenu,
+                button[aria-label="Activities"] {
+                    width: 40px !important;
+                    padding: 0 !important;
+                    justify-content: center !important;
+
+                    &::after {
+                        display: none !important;
+                        content: none !important;
+                    }
+                }
+
+                .o_switch_company_menu {
+                    width: auto !important;
+                    justify-content: center !important;
+
+                    button {
+                        width: 40px !important;
+                        padding: 0 !important;
+                        justify-content: center !important;
+
+                        span.oe_topbar_name {
+                            display: none !important;
+                        }
+
+                        &::after {
+                            margin-left: 0 !important;
+                        }
+                    }
+                }
+
+                .o_user_menu {
+                    width: auto !important;
+                    justify-content: center !important;
+
+                    button {
+                        width: 40px !important;
+                        padding: 0 !important;
+                        justify-content: center !important;
+
+                        small.oe_topbar_name {
+                            display: none !important;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    > .o_action_manager {
+        width: calc(100vw - 64px) !important;
+    }
+}
+
+// Responsive sidebar width on very narrow / high-zoom screens
+@media (max-width: 767.98px) {
+    body.o_web_client:not(.zg-home-active),
+    body:not(.zg-home-active) {
+        header.o_navbar .o_main_navbar .o_menu_systray {
+            height: 100% !important;
+            margin-top: 0 !important;
+
+            .o_mobile_menu_toggle,
+            div:has(.o_mobile_menu_toggle) {
+                display: flex !important;
+                order: -1 !important;
+                margin-bottom: auto !important;
+                justify-content: center !important;
+                width: 40px !important;
+                height: 40px !important;
+                border-radius: 10px !important;
+                border: 1px solid var(--zg-line) !important;
+                background: #ffffff !important;
+                color: var(--zg-pri) !important;
+            }
+        }
+    }
+
+    body.o_web_client:not(.zg-home-active):not(.zg-sidebar-collapsed),
+    body:not(.zg-home-active):not(.zg-sidebar-collapsed) {
+        > header.o_navbar,
+        header.o_navbar {
+            width: 64px !important;
+            min-width: 64px !important;
+            max-width: 64px !important;
+            flex: 0 0 64px !important;
+        }
+
+        > .o_action_manager {
+            width: calc(100vw - 64px) !important;
+        }
+    }
+}
+
 // When on ZGIL Home screen
 body.zg-home-active.o_web_client,
 body.zg-home-active {
     display: flex !important;
     flex-direction: column !important;
+
+    .zg-sidebar-collapse-btn {
+        display: none !important;
+    }
+
+    .zg-nav-top-row {
+        margin: 0 !important;
+        width: auto !important;
+    }
 
     header.o_navbar {
         width: 100% !important;

@@ -5,7 +5,10 @@ import { NavBar } from "@web/webclient/navbar/navbar";
 import { registry } from "@web/core/registry";
 import { browser } from "@web/core/browser/browser";
 import { useBus } from "@web/core/utils/hooks";
+import { useState, onMounted } from "@odoo/owl";
 import { getGlyphForApp, loadIconsConfig } from "./icons";
+
+const SIDEBAR_COLLAPSED_KEY = "zgil_sidebar_collapsed";
 
 // Enhance menuService to support clearing active app when returning Home
 const menuService = registry.category("services").get("menu");
@@ -46,6 +49,13 @@ patch(NavBar.prototype, {
         super.setup(...arguments);
         loadIconsConfig();
 
+        const savedCollapsed = browser.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+        this.sidebarState = useState({ collapsed: savedCollapsed });
+
+        onMounted(() => {
+            document.body.classList.toggle("zg-sidebar-collapsed", this.sidebarState.collapsed);
+        });
+
         useBus(this.env.bus, "ACTION_MANAGER:UPDATE", () => {
             const currentController = this.actionService.currentController;
             const action = currentController && currentController.action;
@@ -83,6 +93,20 @@ patch(NavBar.prototype, {
 
     getMenuItemHref(payload) {
         return `/easorar/${payload.actionPath || "action-" + payload.actionID}`;
+    },
+
+    onToggleSidebar(ev) {
+        if (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+        }
+        const nextCollapsed = !this.sidebarState.collapsed;
+        this.sidebarState.collapsed = nextCollapsed;
+        browser.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, nextCollapsed ? "1" : "0");
+        document.body.classList.toggle("zg-sidebar-collapsed", nextCollapsed);
+        // Notify responsive listeners (e.g. control panel, charts, statusbar) after transition
+        window.dispatchEvent(new Event("resize"));
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 220);
     },
 
     async onHomeMenuClick(ev) {

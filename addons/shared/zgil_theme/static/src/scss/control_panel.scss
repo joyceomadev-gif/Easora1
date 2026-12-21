@@ -20,10 +20,10 @@
     align-items: center !important;
     box-sizing: border-box !important;
 
-    // Force the 3-column grid on .o_control_panel_main
+    // Force the 3-column grid on .o_control_panel_main (flexible center searchbar)
     .o_control_panel_main {
         display: grid !important;
-        grid-template-columns: 1fr 640px 1fr !important;
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 640px) minmax(0, 1fr) !important;
         align-items: center !important;
         width: 100% !important;
         height: 100% !important;
@@ -40,12 +40,14 @@
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 8px 12px !important;
         }
 
         .o_control_panel_breadcrumbs {
-            flex: 0 0 auto !important;
+            flex: 1 1 auto !important;
             width: auto !important;
-            min-width: max-content !important;
+            min-width: 0 !important;
             overflow: visible !important;
         }
 
@@ -431,8 +433,8 @@
         padding: 0 !important;
 
         .o_cp_searchview {
-            width: 640px !important;
-            min-width: 640px !important;
+            width: 100% !important;
+            min-width: 0 !important;
             max-width: 640px !important;
             height: 44px !important;
             min-height: 44px !important;
@@ -746,6 +748,61 @@
                     }
                 }
             }
+        }
+    }
+
+    @media (max-width: 1199.98px) {
+        padding: 0 16px !important;
+
+        .o_control_panel_main {
+            grid-template-columns: auto minmax(160px, 1fr) auto !important;
+            gap: 12px !important;
+        }
+
+        .o_control_panel_breadcrumbs {
+            min-width: 0 !important;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        height: auto !important;
+        min-height: 56px !important;
+        max-height: none !important;
+        padding: 8px 12px !important;
+
+        .o_control_panel_main {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            height: auto !important;
+            gap: 8px !important;
+        }
+
+        .o_control_panel_breadcrumbs {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+
+            .o_breadcrumb .o_last_breadcrumb_item,
+            .o_breadcrumb .o_last_breadcrumb_item span {
+                font-size: 16px !important;
+            }
+        }
+
+        &:has(.o_searchview:not(.d-none)) .o_control_panel_actions {
+            order: 3 !important;
+            flex: 1 1 100% !important;
+
+            .o_cp_searchview {
+                height: 38px !important;
+                min-height: 38px !important;
+                max-height: 38px !important;
+            }
+        }
+
+        .o_control_panel_navigation {
+            width: auto !important;
+            gap: 8px !important;
         }
     }
 }

@@ -12,11 +12,15 @@
 
     .o_form_renderer {
         display: flex !important;
-        flex-direction: row !important;
+        flex-direction: column !important;
         flex-wrap: nowrap !important;
         width: 100% !important;
         min-width: 0 !important;
         align-items: stretch !important;
+
+        @media (min-width: 1360px) {
+            flex-direction: row !important;
+        }
     }
 
     .o_form_sheet_bg {
@@ -27,28 +31,34 @@
 
     .o-mail-Form-chatter,
     .o-mail-ChatterContainer {
-        flex: 0 0 424px !important;
-        width: 424px !important;
-        min-width: 424px !important;
-        max-width: 424px !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background-color: var(--zg-bg) !important;
-        border-left: 1px solid var(--zg-line) !important;
+        border-left: none !important;
+        border-top: 1px solid var(--zg-line) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
 
-        &.o-aside {
-            flex: 0 0 424px !important;
-            width: 424px !important;
-            min-width: 424px !important;
-            max-width: 424px !important;
+        @media (min-width: 1360px) {
+            &.o-aside {
+                flex: 0 0 424px !important;
+                width: 424px !important;
+                min-width: 424px !important;
+                max-width: 424px !important;
+                border-left: 1px solid var(--zg-line) !important;
+                border-top: none !important;
+            }
         }
 
         .o-mail-Chatter {
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
+            border-left: none !important;
         }
     }
 
@@ -75,16 +85,26 @@
             max-width: 100% !important;
             box-sizing: border-box !important;
             display: flex !important;
+            flex-wrap: wrap !important;
             align-items: center !important;
             justify-content: space-between !important;
+            gap: 8px 12px !important;
             min-height: 48px !important;
+            height: auto !important;
             box-shadow: 0 1px 2px rgba(22, 32, 46, 0.03) !important;
 
             // Statusbar action buttons (e.g. Confirm, Cancel, Reset)
             .o_statusbar_buttons {
                 display: flex !important;
+                flex-wrap: wrap !important;
                 align-items: center !important;
                 gap: 8px !important;
+                min-width: 0 !important;
+
+                .btn {
+                    white-space: nowrap !important;
+                    flex-shrink: 0 !important;
+                }
 
                 .btn-primary {
                     background-color: var(--zg-pri) !important;
@@ -124,16 +144,19 @@
             .o_statusbar_status {
                 display: inline-flex !important;
                 flex-direction: row-reverse !important; // Ensures natural progression: Draft -> Posted
-                flex-wrap: nowrap !important; // Task 5: Keep pills strictly aligned on a single row
-                flex-shrink: 0 !important;
+                flex-wrap: wrap !important;
+                flex-shrink: 1 !important;
                 align-items: center !important;
-                gap: 8px !important;
+                justify-content: flex-start !important;
+                gap: 6px 8px !important;
                 margin-left: auto !important;
                 padding: 0 !important;
                 border: none !important;
                 background: transparent !important;
-                height: 32px !important;
-                max-height: 32px !important;
+                min-height: 32px !important;
+                height: auto !important;
+                max-height: none !important;
+                max-width: 100% !important;
 
                 // CRITICAL: Preserve Bootstrap and Odoo d-none classes for mobile/overflow buttons
                 .d-none,
@@ -163,7 +186,12 @@
                     min-height: 32px !important;
                     max-height: 32px !important;
                     line-height: 1 !important;
+                    white-space: nowrap !important;
                     transition: all 0.15s ease !important;
+
+                    &.dropdown-toggle {
+                        cursor: pointer !important;
+                    }
 
                     // Status dot for inactive stages (hollow) - reset Odoo inset & clip-path
                     &::before {
@@ -493,6 +521,7 @@
     // 8. Embedded x2Many List View inside Notebook (No ugly scrollbars)
     // ------------------------------------------------------------------------
     .o_list_renderer {
+        overflow-x: auto !important;
         scrollbar-width: thin !important;
 
         &::-webkit-scrollbar {
@@ -502,6 +531,39 @@
         &::-webkit-scrollbar-thumb {
             background-color: #d1d5db !important;
             border-radius: 4px !important;
+        }
+    }
+
+    @media (max-width: 991.98px) {
+        .o_form_sheet_bg {
+            padding: 12px 12px 24px 12px !important;
+
+            .o_form_statusbar {
+                padding: 8px 12px !important;
+            }
+
+            .o_form_sheet {
+                padding: 16px !important;
+            }
+        }
+    }
+}
+
+// When sidebar is collapsed, there is +184px more room so aside chatter fits earlier
+@media (min-width: 1180px) {
+    body.zg-sidebar-collapsed .o_form_view {
+        .o_form_renderer {
+            flex-direction: row !important;
+        }
+
+        .o-mail-Form-chatter.o-aside,
+        .o-mail-ChatterContainer.o-aside {
+            flex: 0 0 400px !important;
+            width: 400px !important;
+            min-width: 400px !important;
+            max-width: 400px !important;
+            border-left: 1px solid var(--zg-line) !important;
+            border-top: none !important;
         }
     }
 }
