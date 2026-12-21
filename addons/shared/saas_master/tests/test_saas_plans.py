@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import re
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -77,3 +79,19 @@ class TestSaasPlans(TransactionCase):
         self.assertEqual(action.get("type"), "ir.actions.act_url")
         self.assertIn("/saas/auth/sso?token=", action.get("url", ""))
         self.assertIn(f"tenant_id={tenant.tenant_id}", action.get("url", ""))
+
+    def test_03_module_names_technical_format_and_catalog(self):
+        """All active plans must have valid lowercase technical module names and reject labels like 'Commerce'."""
+        Plan = self.env["saas.plan"]
+        for plan in Plan.search([("active", "=", True)]):
+            mods = plan.get_effective_module_list()
+            self.assertTrue(mods, f"Plan {plan.code} must define at least one module")
+            for m in mods:
+                self.assertRegex(m, r"^[a-z0-9_]+$", f"Invalid module name '{m}' on {plan.code}")
+
+        with self.assertRaises(ValidationError):
+            Plan.create({
+                "name": "Invalid Plan",
+                "code": "PLAN-INVALID-TEST",
+                "module_names": "Commerce",
+            })

@@ -142,7 +142,7 @@ services:
     container_name: saas-agent
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${AGENT_PORT:-8000}:8000"
     environment:
       - DOCKER_HOST=tcp://socket-proxy:2375
       - DB_HOST=db

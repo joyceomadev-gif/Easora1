@@ -135,6 +135,7 @@ def drop_db(dbname):
     if db_exists(dbname):
         print(f"Terminating connections and dropping database '{dbname}'...")
         psql_exec(f"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{dbname}' AND pid <> pg_backend_pid();")
+        psql_exec(f'ALTER DATABASE "{dbname}" WITH IS_TEMPLATE = false;')
         psql_exec(f'DROP DATABASE IF EXISTS "{dbname}";')
 
 def lock_db(dbname):

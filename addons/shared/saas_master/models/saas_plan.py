@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
+import re
 from odoo import models, fields, api, exceptions, _
+
+_TECH_NAME_RE = re.compile(r"^[a-z0-9_]+$")
 
 
 class SaasPlan(models.Model):
@@ -102,6 +105,13 @@ class SaasPlan(models.Model):
     @api.constrains("module_names")
     def _check_module_names(self):
         for rec in self:
+            mods = rec.get_effective_module_list()
+            invalid_fmt = [m for m in mods if not _TECH_NAME_RE.match(m)]
+            if invalid_fmt:
+                raise exceptions.ValidationError(
+                    _("Invalid module technical name(s): %s. Use lowercase comma-separated technical names.")
+                    % ", ".join(invalid_fmt)
+                )
             unknown = rec._find_unknown_modules()
             if unknown:
                 raise exceptions.ValidationError(
