@@ -43,6 +43,31 @@ class SaasClientConfig(models.Model):
             raise exceptions.AccessDenied(_("Security Violation: SaaS Configuration cannot be created directly."))
         return super().create(vals_list)
 
+    # Allowlisted Settings menus (excluding Apps and module-install menus like website.menu_website_add_features)
+    SETTINGS_MENUS_FOR_ERP_MANAGER = (
+        "base_setup.menu_config",
+        "account.menu_account_config",
+        "sale.menu_sale_general_settings",
+        "purchase.menu_purchase_general_settings",
+        "stock.menu_stock_general_settings",
+        "point_of_sale.menu_pos_global_settings",
+        "crm.crm_config_settings_menu",
+        "project.project_config_settings_menu_action",
+        "hr_timesheet.hr_timesheet_menu_configuration",
+        "hr.hr_menu_configuration",
+        "hr_expense.menu_hr_expense_global_settings",
+        "hr_recruitment.menu_hr_recruitment_global_settings",
+        "mrp.menu_mrp_config",
+        "calendar.menu_calendar_settings",
+        "event.menu_event_global_settings",
+        "fleet.fleet_config_settings_menu",
+        "maintenance.menu_maintenance_config",
+        "mass_mailing.menu_mass_mailing_global_settings",
+        "website.menu_website_global_configuration",
+        "website.menu_website_website_settings",
+        "website_slides.website_slides_menu_config_settings",
+    )
+
     @api.model
     def _register_hook(self):
         super()._register_hook()
@@ -51,6 +76,7 @@ class SaasClientConfig(models.Model):
                 self.env.cr.execute("SELECT pg_advisory_xact_lock(918273645);")
                 self._ensure_easorar_support_user()
                 self._enforce_erp_manager_hardening()
+                self._expose_module_settings_menus()
         except Exception as err:
             _logger.warning("SaaS Client _register_hook skipped/deferred: %s", err)
 
@@ -155,6 +181,21 @@ class SaasClientConfig(models.Model):
         support_group = self.env.ref("saas_client.group_easorar_support", raise_if_not_found=False)
         if import_menu and support_group:
             import_menu.sudo().write({"group_ids": [(6, 0, [support_group.id])]})
+
+    @api.model
+    def _expose_module_settings_menus(self):
+        """Grants base.group_erp_manager visibility to allowlisted module Settings menus.
+
+        Module installation and Apps menus remain restricted to Easorar Support via
+        ResConfigSettings.execute() / _install_modules() and IrModuleModule overrides.
+        """
+        erp_group = self.env.ref("base.group_erp_manager", raise_if_not_found=False)
+        if not erp_group:
+            return
+        for xmlid in self.SETTINGS_MENUS_FOR_ERP_MANAGER:
+            menu = self.env.ref(xmlid, raise_if_not_found=False)
+            if menu and erp_group not in menu.sudo().group_ids:
+                menu.sudo().write({"group_ids": [(4, erp_group.id)]})
 
     @api.model
     def _cron_report_telemetry(self):
