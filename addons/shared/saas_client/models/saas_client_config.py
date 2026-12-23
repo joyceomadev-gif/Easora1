@@ -185,6 +185,8 @@ class SaasClientConfig(models.Model):
     # Optional models referenced by module Settings / Payment configuration that only grant
     # base.group_system in core Odoo ACLs (model_name, read, write, create, unlink).
     SETTINGS_MODEL_ACLS_FOR_ERP_MANAGER = (
+        ("ir.actions.act_window", True, False, False, False),
+        ("ir.actions.act_window.view", True, False, False, False),
         ("payment.provider", True, True, True, True),
         ("payment.method", True, True, True, True),
         ("payment.token", True, False, False, False),
