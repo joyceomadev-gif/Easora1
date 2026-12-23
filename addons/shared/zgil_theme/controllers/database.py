@@ -35,10 +35,14 @@ class ZgilDatabase(Database):
 </div>"""
         html_str = re.sub(r'<img[^>]*logo2\.png[^>]*/>', brand_html, html_str)
 
-        # 4. Replace page title & favicon references
+        # 4. Replace page title, footer attribution & favicon references
         html_str = html_str.replace("<title>Odoo</title>", "<title>Easorar Database Manager</title>")
         html_str = html_str.replace('/web/static/img/favicon.ico', '/zgil_theme/static/src/img/zgil-mark.svg')
         html_str = html_str.replace('/odoo?db=', '/easorar?db=')
         html_str = html_str.replace('href="/odoo"', 'href="/easorar"')
+        html_str = re.sub(r'href="https?://(?:www\.)?odoo\.com[^"]*"', 'href="https://jetsoft.com"', html_str, flags=re.IGNORECASE)
+        html_str = html_str.replace("Powered by Odoo", "Powered by Jetsoft")
+        html_str = html_str.replace("Odoo Database", "Easorar Database")
+        html_str = re.sub(r">\s*Odoo\s*<", ">Easorar<", html_str)
 
         return html_str

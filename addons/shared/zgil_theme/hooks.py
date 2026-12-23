@@ -30,13 +30,13 @@ def post_init_hook(env):
                 image_data = base64.b64encode(f.read())
 
         if partner_root:
-            vals = {"name": "EasorarBot", "email": "easorarbot@example.com"}
+            vals = {"name": "EasorarBot", "email": "easorarbot@easorar.com"}
             if image_data:
                 vals["image_1920"] = image_data
             partner_root.sudo().write(vals)
 
         if user_root:
-            user_root.sudo().write({"name": "EasorarBot", "email": "easorarbot@example.com"})
+            user_root.sudo().write({"name": "EasorarBot", "email": "easorarbot@easorar.com"})
 
         # Update channels with OdooBot in name
         if "discuss.channel" in env:
@@ -76,6 +76,59 @@ def post_init_hook(env):
             env["res.company"].sudo()._apply_default_email_colors()
     except Exception as e:
         _logger.warning("Could not set default Easorar company logo: %s", e)
+
+    # Set PWA / web app name branding if unset or still defaulting to Odoo
+    try:
+        icp = env["ir.config_parameter"].sudo()
+        current_app_name = icp.get_param("web.web_app_name")
+        if not current_app_name or current_app_name.strip().lower() == "odoo":
+            icp.set_param("web.web_app_name", "Easorar")
+    except Exception as e:
+        _logger.warning("Could not set web.web_app_name: %s", e)
+
+    # Scrub Odoo branding from standalone mail.template records (subject & body_html)
+    try:
+        import re
+        if "mail.template" in env:
+            templates = env["mail.template"].sudo().with_context(active_test=False).search([
+                "|", ("subject", "ilike", "Odoo"), ("body_html", "ilike", "Odoo"),
+            ])
+            phrase_replacements = [
+                ("Powered by Odoo", "Powered by Jetsoft"),
+                ("OdooBot", "EasorarBot"),
+                ("Odoo's", "Easorar's"),
+                ("Welcome to Odoo", "Welcome to Easorar"),
+                ("Your Odoo ", "Your Easorar "),
+                ("Odoo account", "Easorar account"),
+                ("Odoo instance", "Easorar instance"),
+                ("on Odoo", "on Easorar"),
+                ("in Odoo", "in Easorar"),
+            ]
+            for tmpl in templates:
+                updates = {}
+                if tmpl.subject and "Odoo" in tmpl.subject:
+                    new_subj = tmpl.subject
+                    for old, new in phrase_replacements:
+                        new_subj = new_subj.replace(old, new)
+                    if new_subj != tmpl.subject:
+                        updates["subject"] = new_subj
+                if tmpl.body_html and ("Odoo" in str(tmpl.body_html) or "odoo.com" in str(tmpl.body_html)):
+                    new_body = str(tmpl.body_html)
+                    new_body = re.sub(
+                        r'href="https?://(?:www\.)?odoo\.com[^"]*"',
+                        'href="https://jetsoft.com"',
+                        new_body,
+                        flags=re.IGNORECASE,
+                    )
+                    new_body = re.sub(r'>\s*Odoo\s*</a>', '>Jetsoft</a>', new_body)
+                    for old, new in phrase_replacements:
+                        new_body = new_body.replace(old, new)
+                    if new_body != str(tmpl.body_html):
+                        updates["body_html"] = new_body
+                if updates:
+                    tmpl.write(updates)
+    except Exception as e:
+        _logger.warning("Could not scrub mail.template Odoo branding: %s", e)
 
     # Clear menu cache
     try:

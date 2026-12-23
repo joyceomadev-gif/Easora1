@@ -11,14 +11,23 @@
             <link type="image/png" sizes="32x32" rel="icon" href="/zgil_theme/static/src/img/zgil-32.png"/>
             <link type="image/png" sizes="16x16" rel="icon" href="/zgil_theme/static/src/img/zgil-16.png"/>
             <link rel="apple-touch-icon" href="/zgil_theme/static/src/img/zgil-192.png"/>
+            <meta name="application-name" content="Easorar"/>
+            <meta name="apple-mobile-web-app-title" content="Easorar"/>
         </xpath>
     </template>
 
-    <!-- Global Frontend Footer De-branding ("Powered by Odoo" -> "Powered by Easorar") -->
+    <!-- Override mobile browser / PWA theme-color from Odoo purple (#714B67) to Easorar teal -->
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap" name="Easorar WebClient Bootstrap">
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#0F6B63</attribute>
+        </xpath>
+    </template>
+
+    <!-- Global Frontend Footer De-branding ("Powered by Odoo" -> "Powered by Jetsoft") -->
     <template id="brand_promotion" inherit_id="web.brand_promotion" name="Easorar Global Brand Promotion">
         <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace">
             <div class="o_brand_promotion text-muted small">
-                Powered by <a target="_blank" href="https://easorar.com" class="fw-bold text-decoration-none" style="color: var(--zg-pri, #0F6B63);">Easorar</a>
+                Powered by <a target="_blank" href="https://jetsoft.com" class="fw-bold text-decoration-none text-primary">Jetsoft</a>
             </div>
         </xpath>
     </template>
@@ -50,11 +59,11 @@
         </xpath>
     </template>
 
-    <!-- Portal Record Sidebar De-branding ("Powered by Odoo" -> "Powered by Easorar") -->
+    <!-- Portal Record Sidebar De-branding ("Powered by Odoo" -> "Powered by Jetsoft") -->
     <template id="portal_record_sidebar" inherit_id="portal.portal_record_sidebar" name="Easorar Portal Record Sidebar">
         <xpath expr="//div[hasclass('text-muted')][contains(., 'Powered by')]" position="replace">
             <div class="d-none d-lg-block mt-5 small text-center text-muted">
-                Powered by <a target="_blank" href="https://easorar.com" class="fw-bold text-decoration-none" style="color: var(--zg-pri, #0F6B63);">Easorar</a>
+                Powered by <a target="_blank" href="https://jetsoft.com" class="fw-bold text-decoration-none text-primary">Jetsoft</a>
             </div>
         </xpath>
     </template>

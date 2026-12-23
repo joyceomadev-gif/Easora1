@@ -5,5 +5,9 @@
             <field name="key">zgil_theme.app_icons</field>
             <field name="value">True</field>
         </record>
+        <record id="config_parameter_web_app_name" model="ir.config_parameter">
+            <field name="key">web.web_app_name</field>
+            <field name="value">Easorar</field>
+        </record>
     </data>
 </odoo>

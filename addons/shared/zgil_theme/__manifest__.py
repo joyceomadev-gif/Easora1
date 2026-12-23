@@ -21,6 +21,7 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
         "data/actions.xml",
         "views/layout_templates.xml",
         "views/login_templates.xml",
+        "views/mail_templates.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [
@@ -51,10 +52,12 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
             "zgil_theme/static/src/js/navbar_patch.js",
             "zgil_theme/static/src/js/settings_patch.js",
             "zgil_theme/static/src/js/favicon.js",
+            "zgil_theme/static/src/js/debrand.js",
             "zgil_theme/static/src/js/zgil_home.js",
             "zgil_theme/static/src/js/list_renderer.js",
             "zgil_theme/static/src/xml/navbar.xml",
             "zgil_theme/static/src/xml/zgil_home.xml",
+            "zgil_theme/static/src/xml/settings_edition.xml",
         ],
         "point_of_sale._assets_pos": [
             "zgil_theme/static/src/scss/fonts.scss",
