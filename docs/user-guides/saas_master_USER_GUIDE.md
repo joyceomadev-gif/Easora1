@@ -64,6 +64,25 @@
 2. *(Portal Customer)* Pay the invoice via `/my/invoices`.
    - **Expect:** Once `payment_state == 'paid'`, `end_date` extends automatically (30 days or 1 year), syncs to the tenant, and resumes any `Suspended` / `Expired` tenant.
 
+### 5.4 Adding Apps to Existing Tenants (`*Role: Easorar Support*`)
+> **Prerequisite:** Your Master user must have the **Easorar Support (Tenant Apps Access)** group enabled under `Settings → Users & Companies → Users` (otherwise **Sync Plan Modules** and **Support Login (Apps)** are hidden). Tenants cannot install apps themselves.
+
+#### Option A: Plan-Managed Install (`Sync Plan Modules` — Recommended)
+Use this when the app should be managed as part of the tenant's subscription plan.
+1. Add the required module(s) to the tenant's plan under `Easorar SaaS → Plans` (`module_catalog_ids` / `module_names`), **or** change the tenant's **Subscription Plan** to a plan that already includes them.
+2. Open `Easorar SaaS → Tenants` and select the `Running` tenant.
+3. Click **Sync Plan Modules**.
+   - **Expect:** Master computes missing modules (`desired − installed`) and calls `POST /tenants/{tenant_id}/install-modules` on the host agent. The agent validates plan entitlement, verifies the module exists in the tenant DB/image, runs the install in a capped container, re-locks permissions (`demote_tenant_admin`), and restarts the tenant container.
+   - **Downgrades:** Extra installed modules are **not** automatically uninstalled — they remain installed and are flagged in `downgrade_flag_modules` (`has_module_mismatch = True`) for manual review.
+
+#### Option B: Ad-Hoc Install (`Support Login (Apps)`)
+Use this for one-off installs or upgrades outside the plan sync workflow.
+1. Open `Easorar SaaS → Tenants` and select the `Running` tenant.
+2. Click **Support Login (Apps)**.
+   - **Expect:** Opens the tenant via single-use HMAC SSO as `support@easorar.com` (`saas_client.group_easorar_support`) and records an entry in **Support Audit Log**.
+3. Open the **Apps** menu inside the tenant and install or upgrade the module directly.
+   - **Expect:** Module installs immediately. Note that protected core modules (`saas_client`, `zgil_theme`) cannot be uninstalled, and ad-hoc installs are not automatically tracked in `installed_plan_modules`.
+
 ---
 
 ## 6. Known Limits & Troubleshooting
@@ -73,5 +92,6 @@
 - **Rate Limit:** Public `/saas/signup` is rate-limited to 5 attempts/hour/IP.
 
 ### Troubleshooting
+- **Missing `Sync Plan Modules` / `Support Login (Apps)` Buttons:** Open `Settings → Users & Companies → Users` on Master, enable **Easorar Support (Tenant Apps Access)** on your user account, save, and refresh the tenant form.
 - **Failed Provisioning / Backup Job:** Open `Easorar SaaS → Configuration → Audit Jobs`, inspect the error (auto-retries 3 times with 2m/10m backoff), fix the host/network issue, and click **Retry Job**.
 - **Host Server Offline:** Open `Host Servers`, verify `agent_url` and `secret`, and click **Test Connection (Ping)**.
