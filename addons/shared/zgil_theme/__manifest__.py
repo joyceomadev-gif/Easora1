@@ -58,6 +58,7 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
             "zgil_theme/static/src/xml/navbar.xml",
             "zgil_theme/static/src/xml/zgil_home.xml",
             "zgil_theme/static/src/xml/settings_edition.xml",
+            "zgil_theme/static/src/xml/install_scoped_app.xml",
         ],
         "point_of_sale._assets_pos": [
             "zgil_theme/static/src/scss/fonts.scss",

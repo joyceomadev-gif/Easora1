@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="zgil_theme_debrand.PosConfigLnaChecklist" t-inherit="point_of_sale.PosConfigLnaChecklist" t-inherit-mode="extension">
+        <xpath expr="//label[@for='lna_epson']" position="replace">
+            <label class="form-check-label ms-2" for="lna_epson"> I use an Epson printer (Check supported printers in Easorar documentation) </label>
+        </xpath>
+    </t>
+</templates>

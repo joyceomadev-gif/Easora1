@@ -23,6 +23,18 @@
         </xpath>
     </template>
 
+    <!-- Offline PWA Page De-branding -->
+    <template id="webclient_offline" inherit_id="web.webclient_offline" name="Easorar Offline Page">
+        <xpath expr="//div[hasclass('card')]" position="replace">
+            <div class="card">
+                <img t-attf-src="data:image/png;base64,{{odoo_icon}}" alt="Easorar logo"/>
+                <h1>You are offline</h1>
+                <p>Check your network connection and come back here. Easorar will load as soon as you're back online.</p>
+                <button onclick="location.reload()" style="background-color: #0F6B63; border-color: #0F6B63;">Check again</button>
+            </div>
+        </xpath>
+    </template>
+
     <!-- Global Frontend Footer De-branding ("Powered by Odoo" -> "Powered by Jetsoft") -->
     <template id="brand_promotion" inherit_id="web.brand_promotion" name="Easorar Global Brand Promotion">
         <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace">

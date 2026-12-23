@@ -2,7 +2,11 @@
 
 import { patch } from "@web/core/utils/patch";
 import { registry } from "@web/core/registry";
+import { _t } from "@web/core/l10n/translation";
 import { WebClient } from "@web/webclient/webclient";
+import { MessagingMenu } from "@mail/core/public_web/messaging_menu";
+import { Dialog } from "@web/core/dialog/dialog";
+import { RPCErrorDialog } from "@web/core/errors/error_dialogs";
 
 // 1. Set WebClient title prefix cleanly (avoids initial "Odoo" flash before favicon.js runs)
 patch(WebClient.prototype, {
@@ -11,6 +15,16 @@ patch(WebClient.prototype, {
         if (this.title && typeof this.title.setParts === "function") {
             this.title.setParts({ zopenerp: "Easorar" });
         }
+    },
+});
+
+// 1b. Rebrand MessagingMenu PWA prompt ("Install Odoo" -> "Install Easorar")
+patch(MessagingMenu.prototype, {
+    get installationRequest() {
+        return {
+            ...super.installationRequest,
+            displayName: _t("Install Easorar"),
+        };
     },
 });
 
@@ -23,17 +37,57 @@ for (const key of ["documentation", "support", "odoo_account"]) {
 }
 
 // 3. De-brand Odoo error / warning / session dialog titles without mutating frozen Owl props
-function replaceOdooTitle(str) {
+function replaceOdooBrand(str) {
     if (typeof str === "string" && str.includes("Odoo")) {
-        return str.replace(/\bOdoo\b/g, "Easorar");
+        return str
+            .replace(/\bOdooBot\b/g, "EasorarBot")
+            .replace(/\bOdoo's\b/g, "Easorar's")
+            .replace(/\bOdoo\b/g, "Easorar");
     }
     return str;
 }
 
+if (Dialog.defaultProps) {
+    Dialog.defaultProps.title = "Easorar";
+}
+
+patch(RPCErrorDialog.prototype, {
+    setup() {
+        super.setup(...arguments);
+        if (typeof this.title === "string") {
+            this.title = replaceOdooBrand(this.title);
+        }
+    },
+});
+
 const errorDialogsRegistry = registry.category("error_dialogs");
 for (const [, DialogComponent] of errorDialogsRegistry.getEntries()) {
     if (DialogComponent && typeof DialogComponent.title === "string") {
-        DialogComponent.title = replaceOdooTitle(DialogComponent.title);
+        DialogComponent.title = replaceOdooBrand(DialogComponent.title);
+    }
+}
+
+// 3b. Wrap notification service so all core toasts (push permission, barcode camera, etc.) say Easorar
+const servicesRegistry = registry.category("services");
+if (servicesRegistry.contains("notification")) {
+    const notificationService = servicesRegistry.get("notification");
+    if (notificationService && typeof notificationService.start === "function") {
+        const origStart = notificationService.start;
+        notificationService.start = function () {
+            const api = origStart.apply(this, arguments);
+            if (api && typeof api.add === "function") {
+                const origAdd = api.add.bind(api);
+                api.add = function (message, options) {
+                    const cleanMsg = replaceOdooBrand(message);
+                    const cleanOpts =
+                        options && typeof options.title === "string"
+                            ? { ...options, title: replaceOdooBrand(options.title) }
+                            : options;
+                    return origAdd(cleanMsg, cleanOpts);
+                };
+            }
+            return api;
+        };
     }
 }
 

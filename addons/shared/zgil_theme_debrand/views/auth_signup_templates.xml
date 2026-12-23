@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="reset_password_email" inherit_id="auth_signup.reset_password_email" name="Jetsoft Reset Password Email Footer">
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <a target="_blank" href="https://jetsoft.com" t-attf-style="color: {{object.company_id.email_secondary_color or '#0F6B63'}}; text-decoration: none; font-weight: 600;">Jetsoft</a>
+        </xpath>
+    </template>
+</odoo>

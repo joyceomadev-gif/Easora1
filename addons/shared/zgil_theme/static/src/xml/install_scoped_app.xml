@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="zgil_theme.InstallScopedApp" t-inherit="web.InstallScopedApp" t-inherit-mode="extension">
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <a class="text-primary text-decoration-none" href="https://jetsoft.com" alt="Jetsoft" target="_blank">Jetsoft</a>
+        </xpath>
+    </t>
+</templates>
