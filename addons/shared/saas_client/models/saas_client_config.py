@@ -182,9 +182,19 @@ class SaasClientConfig(models.Model):
         if import_menu and support_group:
             import_menu.sudo().write({"group_ids": [(6, 0, [support_group.id])]})
 
+    # Optional models referenced by module Settings / Payment configuration that only grant
+    # base.group_system in core Odoo ACLs (model_name, read, write, create, unlink).
+    SETTINGS_MODEL_ACLS_FOR_ERP_MANAGER = (
+        ("payment.provider", True, True, True, True),
+        ("payment.method", True, True, True, True),
+        ("payment.token", True, False, False, False),
+        ("payment.transaction", True, True, True, False),
+        ("decimal.precision", True, True, False, False),
+    )
+
     @api.model
     def _expose_module_settings_menus(self):
-        """Grants base.group_erp_manager visibility to allowlisted module Settings menus.
+        """Grants base.group_erp_manager visibility to allowlisted module Settings menus and ACLs.
 
         Module installation and Apps menus remain restricted to Easorar Support via
         ResConfigSettings.execute() / _install_modules() and IrModuleModule overrides.
@@ -196,6 +206,34 @@ class SaasClientConfig(models.Model):
             menu = self.env.ref(xmlid, raise_if_not_found=False)
             if menu and erp_group not in menu.sudo().group_ids:
                 menu.sudo().write({"group_ids": [(4, erp_group.id)]})
+
+        IrModel = self.env["ir.model"].sudo()
+        IrModelAccess = self.env["ir.model.access"].sudo()
+        for model_name, p_read, p_write, p_create, p_unlink in self.SETTINGS_MODEL_ACLS_FOR_ERP_MANAGER:
+            model = IrModel.search([("model", "=", model_name)], limit=1)
+            if not model:
+                continue
+            acl_name = f"saas_client.{model_name}.erp_manager"
+            acl = IrModelAccess.search([
+                ("model_id", "=", model.id),
+                ("group_id", "=", erp_group.id),
+            ], limit=1)
+            vals = {
+                "perm_read": p_read,
+                "perm_write": p_write,
+                "perm_create": p_create,
+                "perm_unlink": p_unlink,
+            }
+            if acl:
+                if any(getattr(acl, k) != v for k, v in vals.items()):
+                    acl.write(vals)
+            else:
+                IrModelAccess.create({
+                    "name": acl_name,
+                    "model_id": model.id,
+                    "group_id": erp_group.id,
+                    **vals,
+                })
 
     @api.model
     def _cron_report_telemetry(self):

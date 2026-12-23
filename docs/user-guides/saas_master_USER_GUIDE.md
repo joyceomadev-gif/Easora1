@@ -65,23 +65,111 @@
    - **Expect:** Once `payment_state == 'paid'`, `end_date` extends automatically (30 days or 1 year), syncs to the tenant, and resumes any `Suspended` / `Expired` tenant.
 
 ### 5.4 Adding Apps to Existing Tenants (`*Role: Easorar Support*`)
-> **Prerequisite:** Your Master user must have the **Easorar Support (Tenant Apps Access)** group enabled under `Settings → Users & Companies → Users` (otherwise **Sync Plan Modules** and **Support Login (Apps)** are hidden). Tenants cannot install apps themselves.
+
+Tenants cannot install, upgrade, or uninstall apps from inside their own instance — the **Apps** menu, `ir.module.module` actions, and `module_*` toggles in Settings are locked down by `saas_client`. All post-onboarding app additions are performed by **Easorar Support** from `saas_master` using one of two methods.
+
+#### Which Method Should You Use?
+| Scenario | Recommended Method | Tracked in `installed_plan_modules`? | Brief Container Restart? | Audited in Support Audit Log? |
+|---|---|---|---|---|
+| Upgrading a tenant to a higher plan or adding an app to all tenants on a plan | **Option A: Sync Plan Modules** | Yes | Yes (automatic) | No (logged in tenant chatter) |
+| One-off app install, custom module rollout, or urgent module upgrade for a single tenant | **Option B: Support Login (Apps)** | No | No (Odoo reloads registry in-place) | Yes (`support@easorar.com` SSO row) |
+
+---
+
+#### Prerequisites (Required for Both Methods)
+1. **Assign the Support Role on Master:**
+   - Open `Settings → Users & Companies → Users`.
+   - Select your Master user account (e.g. `Administrator`).
+   - Enable **`Easorar Support (Tenant Apps Access)`** (`saas_master.group_easorar_support`) and click **Save**.
+   - Refresh the tenant page — both **Sync Plan Modules** and **Support Login (Apps)** will now appear in the top action bar.
+2. **Confirm Tenant & Host Status:**
+   - In `Easorar SaaS → Tenants`, confirm the tenant state is **`Running`**. (If `Suspended`, resume it first.)
+   - Confirm the tenant's **Host Server** is **`Online`** (`Easorar SaaS → Configuration → Host Servers → Test Connection (Ping)`).
+3. **Optional Safety Backup:**
+   - Before installing major apps (e.g., Accounting, Inventory, Manufacturing, POS) on a production tenant, click **Backup Now** on the tenant form and verify the job succeeds under `Easorar SaaS → Configuration → Audit Jobs`.
+
+---
 
 #### Option A: Plan-Managed Install (`Sync Plan Modules` — Recommended)
-Use this when the app should be managed as part of the tenant's subscription plan.
-1. Add the required module(s) to the tenant's plan under `Easorar SaaS → Plans` (`module_catalog_ids` / `module_names`), **or** change the tenant's **Subscription Plan** to a plan that already includes them.
-2. Open `Easorar SaaS → Tenants` and select the `Running` tenant.
-3. Click **Sync Plan Modules**.
-   - **Expect:** Master computes missing modules (`desired − installed`) and calls `POST /tenants/{tenant_id}/install-modules` on the host agent. The agent validates plan entitlement, verifies the module exists in the tenant DB/image, runs the install in a capped container, re-locks permissions (`demote_tenant_admin`), and restarts the tenant container.
-   - **Downgrades:** Extra installed modules are **not** automatically uninstalled — they remain installed and are flagged in `downgrade_flag_modules` (`has_module_mismatch = True`) for manual review.
+
+Use this method when the app is part of the tenant's subscription plan entitlement and should stay in sync with billing.
+
+##### Step 1: Identify the Module Technical Name
+1. Go to `Easorar SaaS → Configuration → Module Catalog`.
+2. Find the app(s) you want to install and verify the exact **`technical_name`** (e.g., `sale_management`, `purchase`, `stock`, `account`, `point_of_sale`, `project`, `hr_timesheet`, `zgil_approval`).
+3. Confirm the module exists in the tenant Docker image (if a module is missing from the image, the agent will reject it during pre-flight validation).
+
+##### Step 2: Update the Plan Entitlement
+Choose whichever applies:
+- **Add the app to the tenant's current plan (affects all tenants on that plan when synced):**
+  1. Open `Easorar SaaS → Plans` and select the tenant's **Subscription Plan**.
+  2. Add the app under **Module Catalog** (`module_catalog_ids`) — saving automatically updates the comma-separated `module_names` list.
+- **Upgrade only this tenant to a higher plan:**
+  1. Open `Easorar SaaS → Tenants` and select the tenant.
+  2. Change **Subscription Plan** (`plan_id`) to the target plan that already includes the required apps, then click **Save**.
+  3. Update the linked **Contract** (`contract_id`) pricing/user limit if applicable.
+
+##### Step 3: Run `Sync Plan Modules`
+1. On the tenant form (`Easorar SaaS → Tenants → <Tenant>`), click **Sync Plan Modules**.
+2. Wait for the request to complete (up to ~10 minutes for large dependency trees; timeout is 650s).
+
+**What happens behind the scenes:**
+1. `saas_master` compares `plan_id.get_effective_module_list()` against `installed_plan_modules` and computes `missing = desired − current`.
+2. Master calls `POST /tenants/{tenant_id}/install-modules` on the host agent with `{"plan_code": ..., "modules": missing}`.
+3. The agent runs pre-flight checks:
+   - Verifies the tenant database exists.
+   - Calls `validate_plan_entitlement()` against `saas_master_db` to confirm every requested module is entitled by the plan.
+   - Calls `validate_modules_in_db()` to confirm every module is known, installable, and present on disk in the tenant image.
+4. The agent temporarily restores ownership of protected tables to the tenant DB role, runs module installation in a semaphore-capped one-shot container, **re-locks the database and runs `demote_tenant_admin()`** in a `finally` block (so `uid = 2` remains `base.group_erp_manager`), and restarts the tenant container.
+5. Master updates `installed_plan_modules` and posts a confirmation message in the tenant chatter: *"Plan upgrade modules installed: ..."*.
+
+##### Step 4: Verify the Result
+1. Refresh the tenant form in Master and confirm the new module(s) appear in **Installed Plan Modules**.
+2. Check the chatter log for the install confirmation message.
+3. Click **One-Click SSO Login** to open the tenant as the customer admin and verify the new app icon appears in the Home Menu.
+
+##### Handling Plan Downgrades
+If you switch a tenant to a plan with **fewer** modules and click **Sync Plan Modules**:
+- Extra installed modules are **never** automatically uninstalled (to prevent data loss).
+- Master sets **`Module Mismatch` (`has_module_mismatch = True`)** and lists the extra modules in **`downgrade_flag_modules`**.
+- A chatter warning is posted for manual review. Only uninstall extra modules manually via **Option B** after taking a backup and getting customer approval.
+
+---
 
 #### Option B: Ad-Hoc Install (`Support Login (Apps)`)
-Use this for one-off installs or upgrades outside the plan sync workflow.
+
+Use this method for one-off installs, pilot features, custom addons, or direct module upgrades that you do not want tied to a plan change.
+
+##### Step 1: Launch Support SSO into the Tenant
 1. Open `Easorar SaaS → Tenants` and select the `Running` tenant.
 2. Click **Support Login (Apps)**.
-   - **Expect:** Opens the tenant via single-use HMAC SSO as `support@easorar.com` (`saas_client.group_easorar_support`) and records an entry in **Support Audit Log**.
-3. Open the **Apps** menu inside the tenant and install or upgrade the module directly.
-   - **Expect:** Module installs immediately. Note that protected core modules (`saas_client`, `zgil_theme`) cannot be uninstalled, and ad-hoc installs are not automatically tracked in `installed_plan_modules`.
+3. A single-use, HMAC-signed SSO link (60-second expiry, single-use nonce) signs you into the tenant as **`support@easorar.com`** (`saas_client.group_easorar_support`, which implies `base.group_system`).
+4. Master automatically records the session in `Easorar SaaS → Configuration → Support Audit Log`.
+
+##### Step 2: Install or Upgrade the Module Inside the Tenant
+1. From the tenant's Home Menu, open **Apps**.
+2. If you don't see the module, remove the default **`Apps`** filter in the search bar (or click **Update Apps List** first if a new addon was recently added to the image).
+3. Search for the module by name or technical name.
+4. Click **Activate** (to install) or **Upgrade** (from the module's card `⋮` menu).
+5. Wait for Odoo to finish reloading the registry and assets.
+
+##### Step 3: Post-Install Check & Governance Notes
+- **Tenant Admin Settings Access:** After the registry reloads, `saas_client`'s `_register_hook()` runs `_expose_module_settings_menus()`, automatically granting `base.group_erp_manager` access to allowlisted Settings menus (Sales, Accounting, Purchase, Inventory, POS, CRM, Project, Timesheets, HR, MRP, Website Settings, etc.) without granting `Apps` or `base.group_system`.
+- **Module Manager Groups:** If a tenant admin still needs module-specific operational access (e.g., Approver/Manager), assign them that module's Manager group under `Settings → Users & Companies → Users` inside the tenant (non-protected groups can be assigned by the tenant admin too).
+- **Protected Core Modules:** `saas_client` and `zgil_theme` **cannot** be uninstalled, even by Support.
+- **Not Tracked on Master:** Ad-hoc installs do **not** update `installed_plan_modules` on the Master tenant record. Document any permanent paid add-on in the tenant chatter or linked contract so future operators know why it is installed.
+
+---
+
+#### Common Errors & Quick Fixes
+| Symptom / Error | Cause | Fix |
+|---|---|---|
+| **Sync Plan Modules** or **Support Login (Apps)** button is missing | Master user lacks `saas_master.group_easorar_support` | Enable **Easorar Support (Tenant Apps Access)** on your Master user, save, and refresh. |
+| `Tenant must be running to sync plan modules.` | Tenant is `Suspended`, `Draft`, `Provisioning`, or `Failed` | Resume or finish provisioning the tenant first. |
+| `403 Plan entitlement validation failed` | Requested module is not included in the tenant's `plan_code` | Add the module to the plan in `Easorar SaaS → Plans` (or switch the tenant to a higher plan) and retry. |
+| `400 Module pre-flight validation failed` | Unknown module name, uninstallable module, or missing from the tenant image | Double-check `technical_name` in `Module Catalog` and confirm the addon is built into the tenant Docker image. |
+| Tenant admin cannot see the new app's **Settings** page | Tenant still running an older `saas_client` version or user lacks the app's Manager group | Upgrade `saas_client` on the tenant (`-u saas_client`) or restart the container, and verify the user has the app's Manager/Administrator role. |
+| `Security Lockout: Module management is restricted to Easorar Support.` | Logged in as the tenant admin instead of `support@easorar.com` | Launch the tenant via **Support Login (Apps)** from Master instead of **One-Click SSO Login**. |
 
 ---
 
