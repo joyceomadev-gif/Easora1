@@ -16,16 +16,62 @@ Every step uses the exact menus, buttons, and labels you see on screen.
 
 ---
 
-## 2. Who Can Do What
+## 2. How `easorar.com` and `<tenant>.easorar.com` Work Together
+
+Think of the platform as **one headquarters** and **many separate customer offices**:
+
+| Address | What It Is | Who Uses It |
+|---|---|---|
+| **`easorar.com`** *(Master)* | Your central control panel. This is where you manage plans, customers, contracts, billing, servers, signups, and support. | **You** (Platform Admin & Easorar Support). Customers only see the public signup page and their portal (`/my/instances` and `/my/invoices`). |
+| **`<tenant>.easorar.com`** *(Dynamic Customer Workspaces)* | A separate, private workspace created automatically whenever a customer signs up and picks a web address (for example, choosing `sunrise` creates `sunrise.easorar.com`). Each workspace has its own users, data, and apps. | **Each individual customer** and their team (plus Easorar Support when helping them). |
+
+### How You Manage Any `<tenant>.easorar.com` From `easorar.com`
+You do not need to remember customer passwords or log into each server manually. Everything happens from **`easorar.com` → Easorar SaaS → Tenants → *(pick the customer)***:
+
+| Scenario | What You Do on `easorar.com` |
+|---|---|
+| Check what the customer sees or help them with daily work | Click **One-Click SSO Login** — opens `<tenant>.easorar.com` directly as the customer's main user. |
+| Install, upgrade, or troubleshoot apps inside the workspace | Click **Support Login (Apps)** — opens `<tenant>.easorar.com` as **Easorar Support** with access to the **Apps** menu *(logged in Support Audit Log)*. |
+| Give a customer the new apps from a plan upgrade | Change their **Subscription Plan** (or update the plan itself) and click **Sync Plan Modules**. |
+| Check how many seats/users the customer is using | Click **Audit Users**. |
+| Save a safety copy before a big change | Click **Backup Now** (monitor under **Audit Jobs**). |
+| Refresh a workspace after a server or setting update | Click **Restart**. |
+| Pause a workspace (e.g., overdue invoice or customer request) | Click **Suspend** — users can no longer log into `<tenant>.easorar.com`. |
+| Bring a paused workspace back online | Click **Resume** (or wait — paying an invoice in `/my/invoices` resumes it automatically). |
+| Remove a test or cancelled workspace | Click **Delete Instance** (takes a safety backup first, then removes the workspace). |
+
+---
+
+## 3. Who Can Do What (Including the Customer's First User)
+
+### 3.1 On `easorar.com` (Master Dashboard)
 | Role | Who It Is For | What They Can Do |
 |---|---|---|
 | **Administrator** | Platform Owners & Operations | Access Tenants, Contracts, Plans, Host Servers, Audit Jobs, Database Templates, and Module Catalog. |
 | **Easorar Support** | Support Team | Everything an Administrator can do, **plus** the **Support Login (Apps)** button, **Sync Plan Modules** button, and the **Support Audit Log**. |
 | **Customer** | Subscribed Businesses | Visit the customer portal (`/my/instances`) to see their workspace, launch it with one click, and view/pay invoices (`/my/invoices`). |
 
+### 3.2 Inside `<tenant>.easorar.com`: What the First User Created During Onboarding Can & Cannot Do
+When a customer signs up (e.g. `agbara@gmail.com` on `agbara.easorar.com`), the platform automatically creates their **first user** as the workspace's **Workspace Admin**. That user is designed to run the business safely without accidentally breaking the workspace or bypassing their plan.
+
+| Action Inside `<tenant>.easorar.com` | Can the First Tenant User Do It? | If Not, Who Handles It? |
+|---|---|---|
+| Use all apps included in their plan (Sales, Accounting, Purchase, Inventory, POS, etc.) | **Yes** | — |
+| Open **Settings** and change configuration for their installed apps | **Yes** *(for apps where they hold Administrator access)* | — |
+| Update company name, logo, address, currency, and outgoing email | **Yes** | — |
+| Add, edit, or archive team members up to their plan's user limit | **Yes** | — |
+| Assign app roles (User / Administrator) to their team members | **Yes** | — |
+| Add more users **beyond** their plan's user limit | **No** | **Master Admin** (upgrade the plan / contract user limit on `easorar.com`) |
+| See or open the **Apps** menu | **No** | **Easorar Support** (via **Support Login (Apps)** on `easorar.com`) |
+| Install, upgrade, or uninstall apps (or toggle options in Settings that install new apps) | **No** | **Easorar Support** (via **Sync Plan Modules** or **Support Login (Apps)** on `easorar.com`) |
+| Switch any user's **Role** to full **Administrator** (platform-level system access) | **No** | **Easorar Support** only |
+| Edit or remove the hidden **Easorar Support** account | **No** | Protected automatically by the platform |
+| Change their subscription status, expiry date, or plan directly | **No** | **Customer** pays invoices in `/my/invoices` or **Master Admin** updates the contract/plan on `easorar.com` |
+| Back up, restart, suspend, resume, or delete their workspace | **No** | **Master Admin** (from **Easorar SaaS → Tenants** on `easorar.com`) |
+
 ---
 
-## 3. First-Time Setup Checklist
+## 4. First-Time Setup Checklist
 Complete these steps once before inviting customers (or running your first test signup):
 
 1. **Check Company & Invoicing**
@@ -47,7 +93,7 @@ Complete these steps once before inviting customers (or running your first test 
 
 ---
 
-## 4. Map of the Easorar SaaS Menu
+## 5. Map of the Easorar SaaS Menu
 | Menu Path | What You Use It For |
 |---|---|
 | **Easorar SaaS → Tenants** | See every customer workspace, create a test workspace manually, log in, add apps, back up, restart, suspend, resume, or delete. |
@@ -61,9 +107,9 @@ Complete these steps once before inviting customers (or running your first test 
 
 ---
 
-## 5. Onboarding a New Tenant (Two Ways to Test)
+## 6. Onboarding a New Tenant (Two Ways to Test)
 
-### 5.1 Option A: Test the Public Customer Signup (Self-Service)
+### 6.1 Option A: Test the Public Customer Signup (Self-Service)
 This is the exact experience your customers go through:
 1. Open the signup page in a browser (for example, in an **Incognito / Private** window so you are logged out).
 2. Choose one of your **Active** subscription plans.
@@ -78,7 +124,7 @@ This is the exact experience your customers go through:
 5. Once it shows **Running**, click **Launch** to jump straight into the new workspace without typing a password again.
 6. Back in the Master dashboard, open **Easorar SaaS → Tenants** and **Easorar SaaS → Contracts** to see the new records.
 
-### 5.2 Option B: Create a Tenant Manually From the Dashboard
+### 6.2 Option B: Create a Tenant Manually From the Dashboard
 Great for internal tests, demos, or onboarding a customer yourself:
 1. Open **Easorar SaaS → Tenants** and click **New**.
 2. Fill in the main details:
@@ -97,11 +143,11 @@ Great for internal tests, demos, or onboarding a customer yourself:
 
 ---
 
-## 6. Creating & Updating Subscription Plans
+## 7. Creating & Updating Subscription Plans
 
 Open **Easorar SaaS → Plans** to see all plans.
 
-### 6.1 Create a New Plan
+### 7.1 Create a New Plan
 1. Click **New**.
 2. Enter a clear **Plan Name** (e.g., `Retail Starter` or `Poultry Farm Pro`).
 3. Fill in **Pricing & Terms**:
@@ -119,7 +165,7 @@ Open **Easorar SaaS → Plans** to see all plans.
 5. Click **Save**.
 6. Click **Validate Modules** in the top bar to confirm the selected apps are valid and ready for provisioning.
 
-### 6.2 Update an Existing Plan
+### 7.2 Update an Existing Plan
 1. Open **Easorar SaaS → Plans** and click the plan you want to change.
 2. Adjust what you need — for example:
    - Update **Monthly Price**, **Trial Days**, or **Billing Recurrence**.
@@ -134,13 +180,13 @@ Open **Easorar SaaS → Plans** to see all plans.
   - To push newly added apps to an existing customer, open their workspace under **Easorar SaaS → Tenants** and click **Sync Plan Modules**.
   - If you **removed** an app from the plan, clicking **Sync Plan Modules** will **not** delete it from existing customers — it flags **Module Mismatch** so you can review it manually with the customer and protect their data.
 
-### 6.3 Hide / Retire a Plan
+### 7.3 Hide / Retire a Plan
 Instead of deleting a plan that existing customers still use:
 1. Open the plan under **Easorar SaaS → Plans**.
 2. Uncheck **Active** and click **Save**.
 3. Existing customers stay untouched, and the plan will no longer show up for new signups.
 
-### 6.4 Add New Apps to the Module Catalog
+### 7.4 Add New Apps to the Module Catalog
 If an app isn't listed when you edit **Default Modules** on a plan:
 1. Open **Easorar SaaS → Configuration → Module Catalog**.
 2. Click **New**, enter the app's details, and click **Save**.
@@ -148,7 +194,7 @@ If an app isn't listed when you edit **Default Modules** on a plan:
 
 ---
 
-## 7. Day-to-Day Workspace Management (Tenants)
+## 8. Day-to-Day Workspace Management (Tenants)
 
 Open **Easorar SaaS → Tenants** and select any workspace. The buttons across the top depend on the workspace's current status:
 
@@ -172,7 +218,7 @@ Open **Easorar SaaS → Tenants** and select any workspace. The buttons across t
 
 ---
 
-## 8. Adding Apps to an Existing Workspace
+## 9. Adding Apps to an Existing Workspace
 
 Customers cannot install apps themselves — the **Apps** menu is reserved for Easorar Support. You have **two ways** to add apps after onboarding:
 
@@ -209,7 +255,7 @@ Use this for a quick single-customer install or upgrade without changing their p
 
 ---
 
-## 9. Contracts, Trials, Invoices & Renewals
+## 10. Contracts, Trials, Invoices & Renewals
 
 Open **Easorar SaaS → Contracts** to manage subscriptions:
 - **Statuses:** **Draft → Trial → Open → Suspended / Expired / Cancelled**.
@@ -220,7 +266,7 @@ Open **Easorar SaaS → Contracts** to manage subscriptions:
 
 ---
 
-## 10. Monitoring Servers, Jobs & Support History
+## 11. Monitoring Servers, Jobs & Support History
 - **Host Servers (`Easorar SaaS → Configuration → Host Servers`):**
   - Check **Agent Health** (**Online** / **Degraded** / **Offline**).
   - Watch **Current Tenants** vs. **Max Tenants Capacity** so new signups always have room.
@@ -234,7 +280,7 @@ Open **Easorar SaaS → Contracts** to manage subscriptions:
 
 ---
 
-## 11. 5-Minute End-to-End Test Walkthrough
+## 12. 5-Minute End-to-End Test Walkthrough
 Try this sequence to verify everything works smoothly on your setup:
 1. Confirm your **Host Server** shows **Online** and your user has **Easorar Support (Tenant Apps Access)** enabled.
 2. Under **Easorar SaaS → Plans**, duplicate or create a test plan (e.g., `Test Starter`), set a 14-day trial and 5 users, pick a template and 2–3 apps, save, and click **Validate Modules**.
@@ -250,7 +296,7 @@ Try this sequence to verify everything works smoothly on your setup:
 
 ---
 
-## 12. Common Questions & Fixes
+## 13. Common Questions & Fixes
 | Problem | What To Do |
 |---|---|
 | I don't see **Sync Plan Modules**, **Support Login (Apps)**, or **Support Audit Log** | Open **Settings → Users & Companies → Users**, turn on **Easorar Support (Tenant Apps Access)** on your account, save, and refresh. |
