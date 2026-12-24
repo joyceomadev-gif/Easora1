@@ -92,12 +92,33 @@ class SaasClientConfig(models.Model):
             })
         return config
 
+    # App manager groups assigned to Easorar Support when those apps are installed,
+    # so support@easorar.com can open Settings / app views without ACL denials (e.g. POS models).
+    SUPPORT_APP_MANAGER_GROUPS = (
+        "account.group_account_manager",
+        "sales_team.group_sale_manager",
+        "purchase.group_purchase_manager",
+        "stock.group_stock_manager",
+        "point_of_sale.group_pos_manager",
+        "hr.group_hr_manager",
+        "project.group_project_manager",
+        "hr_timesheet.group_timesheet_manager",
+        "mrp.group_mrp_manager",
+        "website.group_website_designer",
+    )
+
     @api.model
     def _ensure_easorar_support_user(self):
         """Creates or updates the hidden SSO-only Easorar Support account on install/upgrade."""
         support_group = self.env.ref("saas_client.group_easorar_support", raise_if_not_found=False)
         if not support_group:
             return
+        group_ids = [support_group.id]
+        for xmlid in self.SUPPORT_APP_MANAGER_GROUPS:
+            grp = self.env.ref(xmlid, raise_if_not_found=False)
+            if grp:
+                group_ids.append(grp.id)
+        group_cmds = [(4, gid) for gid in group_ids]
         Users = self.env["res.users"].sudo().with_context(active_test=False, no_reset_password=True)
         support_user = Users.search([("login", "=", "support@easorar.com")], limit=1)
         if not support_user:
@@ -107,14 +128,16 @@ class SaasClientConfig(models.Model):
                 "email": "support@easorar.com",
                 "is_easorar_support": True,
                 "active": True,
-                "group_ids": [(4, support_group.id)],
+                "group_ids": group_cmds,
             })
         else:
+            missing_cmds = [(4, gid) for gid in group_ids if gid not in support_user.group_ids.ids]
             vals = {
                 "is_easorar_support": True,
                 "active": True,
-                "group_ids": [(4, support_group.id)],
             }
+            if missing_cmds:
+                vals["group_ids"] = missing_cmds
             if support_user.password:
                 vals["password"] = False
             support_user.write(vals)

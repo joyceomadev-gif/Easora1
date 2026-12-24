@@ -36,20 +36,29 @@ class ResUsers(models.Model):
                 ids.add(grp.id)
         return ids
 
-    def _extract_group_ids_from_commands(self, commands):
-        """Returns group IDs added or removed by x2many commands on group_ids."""
-        touched = set()
+    def _touches_protected_group(self, commands, existing_group_ids=None):
+        """Returns True if x2many commands would actually add or remove a protected group.
+
+        No-op unlinks (e.g. Odoo's Role selector sending (3, group_system) for a user who
+        already lacks group_system) are allowed.
+        """
+        protected = self._protected_group_ids()
+        existing_protected = set(existing_group_ids or ()) & protected
         for cmd in commands or []:
             if not isinstance(cmd, (list, tuple)) or not cmd:
                 continue
             op = cmd[0]
-            if op in (3, 4) and len(cmd) >= 2:
-                touched.add(cmd[1])
+            if op == 4 and len(cmd) >= 2 and cmd[1] in protected:
+                return True
+            elif op == 3 and len(cmd) >= 2 and cmd[1] in existing_protected:
+                return True
             elif op == 6 and len(cmd) >= 3 and isinstance(cmd[2], (list, tuple)):
-                touched.update(cmd[2])
-            elif op == 5:
-                touched.update(self._protected_group_ids())
-        return touched
+                new_protected = set(cmd[2]) & protected
+                if new_protected != existing_protected:
+                    return True
+            elif op == 5 and existing_protected:
+                return True
+        return False
 
     def _check_credentials(self, credential, env):
         # Block password / API-key / token credential checks for Easorar Support accounts
@@ -108,19 +117,16 @@ class ResUsers(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if not self._is_support_operator():
-            protected = self._protected_group_ids()
             for vals in vals_list:
                 if vals.get("is_easorar_support"):
                     raise exceptions.AccessDenied(
                         _("Security Violation: Only Easorar Support can create support accounts.")
                     )
                 for field_name in ("group_ids", "groups_id"):
-                    if field_name in vals:
-                        touched = self._extract_group_ids_from_commands(vals[field_name])
-                        if touched & protected:
-                            raise exceptions.AccessDenied(
-                                _("Security Violation: You cannot assign system or support administration groups.")
-                            )
+                    if field_name in vals and self._touches_protected_group(vals[field_name]):
+                        raise exceptions.AccessDenied(
+                            _("Security Violation: You cannot assign system or support administration groups.")
+                        )
 
         config = self.env["saas.client.config"].sudo().get_config()
         if config and config.max_internal_users > 0:
@@ -156,23 +162,14 @@ class ResUsers(models.Model):
                 raise exceptions.AccessDenied(
                     _("Security Violation: Only Easorar Support can modify support account flags.")
                 )
-            protected = self._protected_group_ids()
             for field_name in ("group_ids", "groups_id"):
                 if field_name in vals:
-                    # For op 6 (replace), also check if protected groups are being added or removed
                     cmds = vals[field_name]
-                    touched = self._extract_group_ids_from_commands(cmds)
-                    if touched & protected:
+                    existing_ids = set(self.sudo().mapped("group_ids").ids)
+                    if self._touches_protected_group(cmds, existing_group_ids=existing_ids):
                         raise exceptions.AccessDenied(
                             _("Security Violation: You cannot modify system or support administration groups.")
                         )
-                    for cmd in cmds or []:
-                        if isinstance(cmd, (list, tuple)) and cmd and cmd[0] == 6:
-                            existing_protected = set(self.sudo().mapped("group_ids").ids) & protected
-                            if existing_protected:
-                                raise exceptions.AccessDenied(
-                                    _("Security Violation: You cannot modify system or support administration groups.")
-                                )
 
         # Block 2FA / API key / non-empty password changes on Easorar Support accounts
         if any(u.sudo().is_easorar_support for u in self):
