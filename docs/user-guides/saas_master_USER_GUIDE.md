@@ -154,8 +154,9 @@ Use this method for one-off installs, pilot features, custom addons, or direct m
 5. Wait for Odoo to finish reloading the registry and assets.
 
 ##### Step 3: Post-Install Check & Governance Notes
-- **Tenant Admin Settings Access:** After the registry reloads, `saas_client`'s `_register_hook()` runs `_expose_module_settings_menus()`, automatically granting `base.group_erp_manager` access to allowlisted Settings menus (Sales, Accounting, Purchase, Inventory, POS, CRM, Project, Timesheets, HR, MRP, Website Settings, etc.) without granting `Apps` or `base.group_system`.
-- **Module Manager Groups:** If a tenant admin still needs module-specific operational access (e.g., Approver/Manager), assign them that module's Manager group under `Settings → Users & Companies → Users` inside the tenant (non-protected groups can be assigned by the tenant admin too).
+- **Tenant Admin Settings Access:** After the registry reloads, `saas_client`'s `_register_hook()` runs `_expose_module_settings_menus()`, automatically granting `base.group_erp_manager` access to allowlisted Settings menus (Sales, Accounting, Purchase, Inventory, POS, CRM, Project, Timesheets, HR, MRP, Website Settings, etc.) and required read/settings ACLs (`ir.actions.act_window`, `ir.actions.act_window.view`, `payment.*`, `decimal.precision`) without granting `Apps` or `base.group_system`.
+- **Support User App Groups:** `_register_hook()` also runs `_ensure_easorar_support_user()`, automatically assigning installed app manager groups (including `point_of_sale.group_pos_manager`, `account.group_account_manager`, etc.) to `support@easorar.com` so Settings and app views open without ACL denials.
+- **Module Manager Groups:** If a tenant admin still needs module-specific operational access (e.g., Approver/Manager), assign them that module's Manager group under `Settings → Users & Companies → Users` inside the tenant (non-protected groups can be assigned by the tenant admin too; keep **Role** set to **`User`**).
 - **Protected Core Modules:** `saas_client` and `zgil_theme` **cannot** be uninstalled, even by Support.
 - **Not Tracked on Master:** Ad-hoc installs do **not** update `installed_plan_modules` on the Master tenant record. Document any permanent paid add-on in the tenant chatter or linked contract so future operators know why it is installed.
 
