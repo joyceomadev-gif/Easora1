@@ -8,12 +8,5 @@
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>
-        <record id="seq_zgil_batch_payment" model="ir.sequence">
-            <field name="name">Easorar Batch Payment</field>
-            <field name="code">zgil.batch.payment</field>
-            <field name="prefix">BATCH/%(year)s/</field>
-            <field name="padding">4</field>
-            <field name="company_id" eval="False"/>
-        </record>
     </data>
 </odoo>

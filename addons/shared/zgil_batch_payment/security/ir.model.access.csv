@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zgil_batch_payment,zgil.batch.payment,model_zgil_batch_payment,account.group_account_user,1,1,1,1

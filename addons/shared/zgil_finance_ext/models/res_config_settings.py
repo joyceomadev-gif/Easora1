@@ -17,7 +17,3 @@ class ResConfigSettings(models.TransientModel):
         related="company_id.zgil_match_price_tolerance_pct",
         readonly=False,
     )
-    zgil_batch_payment_enabled = fields.Boolean(
-        related="company_id.zgil_batch_payment_enabled",
-        readonly=False,
-    )

@@ -6,4 +6,3 @@ from . import account_payment
 from . import purchase_order
 from . import stock_warehouse
 from . import stock_move
-from . import zgil_batch_payment

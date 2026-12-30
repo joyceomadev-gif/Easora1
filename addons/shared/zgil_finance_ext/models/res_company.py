@@ -23,7 +23,3 @@ class ResCompany(models.Model):
         string="3-Way Match Price Tolerance (%)",
         default=0.0,
     )
-    zgil_batch_payment_enabled = fields.Boolean(
-        string="Batch Payments",
-        default=True,
-    )

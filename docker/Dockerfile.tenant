@@ -21,6 +21,7 @@ COPY addons/shared/zgil_theme /opt/odoo/addons/shared/zgil_theme
 COPY addons/shared/zgil_approval /opt/odoo/addons/shared/zgil_approval
 COPY addons/shared/zgil_pos_ext /opt/odoo/addons/shared/zgil_pos_ext
 COPY addons/shared/zgil_finance_ext /opt/odoo/addons/shared/zgil_finance_ext
+COPY addons/shared/zgil_batch_payment /opt/odoo/addons/shared/zgil_batch_payment
 COPY addons/shared/zgil_stock_ext /opt/odoo/addons/shared/zgil_stock_ext
 COPY addons/shared/zgil_purchase_ext /opt/odoo/addons/shared/zgil_purchase_ext
 COPY addons/shared/zgil_sales_ext /opt/odoo/addons/shared/zgil_sales_ext
