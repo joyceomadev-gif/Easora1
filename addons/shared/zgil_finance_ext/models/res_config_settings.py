@@ -4,16 +4,4 @@ from odoo import fields, models
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
-
-    zgil_three_way_match_mode = fields.Selection(
-        related="company_id.zgil_three_way_match_mode",
-        readonly=False,
-    )
-    zgil_match_qty_tolerance_pct = fields.Float(
-        related="company_id.zgil_match_qty_tolerance_pct",
-        readonly=False,
-    )
-    zgil_match_price_tolerance_pct = fields.Float(
-        related="company_id.zgil_match_price_tolerance_pct",
-        readonly=False,
-    )
+    # 3-way matching settings are now owned exclusively by zgil_settings_bridge_purchase + zgil_3way_match.

@@ -1,22 +1,5 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
-
-
-class AccountPaymentRegister(models.TransientModel):
-    _inherit = "account.payment.register"
-
-    def _create_payments(self):
-        held_bills = self.line_ids.move_id.filtered(lambda m: m.zgil_payment_hold)
-        if held_bills:
-            raise ValidationError(
-                _(
-                    "Payment blocked by 3-way matching hold on bill(s): %s. "
-                    "An Accounting Manager must release the payment hold first."
-                )
-                % ", ".join(held_bills.mapped("display_name"))
-            )
-        return super()._create_payments()
 
 
 class AccountPayment(models.Model):
@@ -72,53 +55,8 @@ class AccountPayment(models.Model):
         return self.env.ref("zgil_finance_ext.action_report_zgil_wht_certificate_payment").report_action(self)
 
     def action_post(self):
-        for payment in self:
-            held = (payment.reconciled_bill_ids | payment.invoice_ids).filtered(
-                lambda m: m.zgil_payment_hold
-            )
-            if not held and payment.zgil_purchase_id:
-                held = payment.zgil_purchase_id.invoice_ids.filtered(
-                    lambda m: m.zgil_payment_hold
-                )
-            if (
-                not held
-                and not (payment.reconciled_bill_ids or payment.invoice_ids or payment.zgil_purchase_id)
-                and payment.payment_type == "outbound"
-                and payment.partner_type == "supplier"
-                and payment.partner_id
-            ):
-                held = self.env["account.move"].search([
-                    ("partner_id", "=", payment.partner_id.id),
-                    ("company_id", "=", payment.company_id.id),
-                    ("move_type", "in", ("in_invoice", "in_refund")),
-                    ("zgil_payment_hold", "=", True),
-                    ("state", "=", "posted"),
-                    ("amount_residual", ">", 0.0),
-                ])
-            if held:
-                raise ValidationError(
-                    _(
-                        "Payment %s cannot be posted while linked bill(s) %s are on 3-way match payment hold."
-                    )
-                    % (payment.display_name, ", ".join(held.mapped("display_name")))
-                )
         res = super().action_post()
         for payment in self:
             if payment.zgil_wht_amount > 0 and not payment.zgil_wht_cert_number:
                 payment.zgil_wht_cert_number = self.env["ir.sequence"].next_by_code("zgil.wht.certificate")
         return res
-
-
-class AccountMoveLine(models.Model):
-    _inherit = "account.move.line"
-
-    def reconcile(self):
-        held = self.mapped("move_id").filtered(lambda m: m.zgil_payment_hold)
-        if held:
-            raise ValidationError(
-                _(
-                    "Cannot reconcile payment against bill(s) %s while on 3-way match payment hold."
-                )
-                % ", ".join(held.mapped("display_name"))
-            )
-        return super().reconcile()

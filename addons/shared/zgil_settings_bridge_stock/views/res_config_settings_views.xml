@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_stock_bridge" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.stock.zgil.bridge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='quality_control']" position="replace">
+                <setting id="quality_control" help="Add quality checks to your transfer operations (installs OCA Quality Control).">
+                    <field name="module_quality_control_oca"/>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='process_operations_barcodes']" position="replace">
+                <setting id="process_operations_barcodes"
+                         help="Installs Easorar Warehouse Controls (zgil_stock_ext), including Barcode Scanner, location capacity, quarantine, and stock controls. Unchecking affects the full warehouse controls module."
+                         company_dependent="1">
+                    <field name="module_zgil_stock_ext"/>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='compute_shipping_costs_bpost']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='compute_shipping_costs_easypost']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='compute_shipping_costs_sendcloud']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='compute_shipping_costs_shiprocket']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='compute_shipping_costs_starshipit']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='compute_shipping_costs_envia']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

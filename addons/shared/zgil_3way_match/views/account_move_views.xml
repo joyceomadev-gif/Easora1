@@ -39,7 +39,7 @@
                         domain="[('move_type', 'in', ('in_invoice', 'in_refund')), ('state', '=', 'draft')]"/>
                 <filter name="zgil_bills_to_pay"
                         string="Bills to Pay"
-                        domain="[('move_type', 'in', ('in_invoice', 'in_refund')), ('release_to_pay', '=', 'yes')]"/>
+                        domain="[('move_type', 'in', ('in_invoice', 'in_refund')), ('state', '=', 'posted'), ('release_to_pay', '=', 'yes')]"/>
                 <filter name="zgil_bills_in_exception"
                         string="Bills in Exception"
                         domain="[('move_type', 'in', ('in_invoice', 'in_refund')), ('release_to_pay', 'in', ('no', 'exception'))]"/>

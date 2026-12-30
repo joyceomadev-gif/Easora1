@@ -151,87 +151,6 @@ class TestZgilFinanceExt(TransactionCase):
             picking.with_context(skip_backorder=True).button_validate()
         return po
 
-    def test_01_three_way_matching_modes_and_service_exemption(self):
-        """AP-02: payment_hold posts & blocks payment until released; block_post blocks post; services stay 2-way."""
-        self.company.zgil_three_way_match_mode = "payment_hold"
-        po = self._create_po_and_receive(self.storable_product, ordered_qty=10.0, received_qty=4.0)
-        po_line = po.order_line[0]
-
-        # Bill for 6 > 4 received -> mismatch
-        bill = self.env["account.move"].create({
-            "move_type": "in_invoice",
-            "partner_id": self.vendor.id,
-            "journal_id": self.purchase_journal.id,
-            "invoice_date": fields.Date.today(),
-            "invoice_line_ids": [Command.create({
-                "product_id": self.storable_product.id,
-                "purchase_line_id": po_line.id,
-                "quantity": 6.0,
-                "price_unit": 100.0,
-                "account_id": self.expense_acc.id,
-            })],
-        })
-        self.assertEqual(bill.zgil_match_status, "mismatch")
-        bill.action_post()
-        self.assertEqual(bill.state, "posted")
-        self.assertTrue(bill.zgil_payment_hold)
-
-        # Payment registration blocked while zgil_payment_hold is True
-        reg = self.env["account.payment.register"].with_context(
-            active_model="account.move", active_ids=bill.ids
-        ).create({"journal_id": self.bank_journal.id})
-        with self.assertRaises(ValidationError):
-            reg._create_payments()
-
-        # Non-manager cannot release hold
-        with self.assertRaises(AccessError):
-            bill.with_user(self.account_user).action_release_payment_hold()
-
-        # Manager releases hold -> payment succeeds
-        bill.with_user(self.account_manager).action_release_payment_hold()
-        self.assertFalse(bill.zgil_payment_hold)
-        payments = reg._create_payments()
-        self.assertTrue(payments)
-
-        # block_post mode blocks posting on mismatch
-        self.company.zgil_three_way_match_mode = "block_post"
-        po2 = self._create_po_and_receive(self.storable_product, ordered_qty=5.0, received_qty=2.0)
-        bill2 = self.env["account.move"].create({
-            "move_type": "in_invoice",
-            "partner_id": self.vendor.id,
-            "journal_id": self.purchase_journal.id,
-            "invoice_date": fields.Date.today(),
-            "invoice_line_ids": [Command.create({
-                "product_id": self.storable_product.id,
-                "purchase_line_id": po2.order_line[0].id,
-                "quantity": 5.0,
-                "price_unit": 100.0,
-                "account_id": self.expense_acc.id,
-            })],
-        })
-        self.assertEqual(bill2.zgil_match_status, "mismatch")
-        with self.assertRaises(ValidationError):
-            bill2.action_post()
-
-        # Service product stays 2-way (na) even in block_post mode
-        po_svc = self._create_po_and_receive(self.service_product, ordered_qty=3.0, received_qty=0.0)
-        bill_svc = self.env["account.move"].create({
-            "move_type": "in_invoice",
-            "partner_id": self.vendor.id,
-            "journal_id": self.purchase_journal.id,
-            "invoice_date": fields.Date.today(),
-            "invoice_line_ids": [Command.create({
-                "product_id": self.service_product.id,
-                "purchase_line_id": po_svc.order_line[0].id,
-                "quantity": 3.0,
-                "price_unit": 200.0,
-                "account_id": self.expense_acc.id,
-            })],
-        })
-        self.assertEqual(bill_svc.zgil_match_status, "na")
-        bill_svc.action_post()
-        self.assertEqual(bill_svc.state, "posted")
-
     def test_02_stock_valuation_analytic_inheritance(self):
         """ANA-09: Branch analytic distribution propagates to stock valuation account.move.line."""
         po = self._create_po_and_receive(self.storable_product, ordered_qty=3.0, received_qty=3.0)
@@ -344,46 +263,10 @@ class TestZgilFinanceExt(TransactionCase):
         reg._create_payments()
         self.assertAlmostEqual(bill.amount_residual, 550.0, places=2)
 
-    def test_05_three_way_tolerance_advance_po_and_wht_certificate(self):
-        """AP-04 (tolerance %), AP-12 (advance PO link), and TAX-04 (WHT cert sequence + PDF)."""
-        # AP-04: 5% qty & 5% price tolerance
-        self.company.write({
-            "zgil_three_way_match_mode": "payment_hold",
-            "zgil_match_qty_tolerance_pct": 5.0,
-            "zgil_match_price_tolerance_pct": 5.0,
-        })
+    def test_05_advance_po_and_wht_certificate(self):
+        """AP-12 (advance PO link) and TAX-04 (WHT cert sequence + PDF).
+        3-way matching tests now live in standalone zgil_3way_match."""
         po = self._create_po_and_receive(self.storable_product, ordered_qty=100.0, received_qty=100.0)
-        # 104 qty (+4% <= 5%) and 104 price (+4% <= 5%) -> ok
-        bill_ok = self.env["account.move"].create({
-            "move_type": "in_invoice",
-            "partner_id": self.vendor.id,
-            "journal_id": self.purchase_journal.id,
-            "invoice_date": fields.Date.today(),
-            "invoice_line_ids": [Command.create({
-                "product_id": self.storable_product.id,
-                "purchase_line_id": po.order_line[0].id,
-                "quantity": 104.0,
-                "price_unit": 104.0,
-                "account_id": self.expense_acc.id,
-            })],
-        })
-        self.assertEqual(bill_ok.zgil_match_status, "ok")
-
-        # 110 qty (+10% > 5%) -> mismatch
-        bill_bad = self.env["account.move"].create({
-            "move_type": "in_invoice",
-            "partner_id": self.vendor.id,
-            "journal_id": self.purchase_journal.id,
-            "invoice_date": fields.Date.today(),
-            "invoice_line_ids": [Command.create({
-                "product_id": self.storable_product.id,
-                "purchase_line_id": po.order_line[0].id,
-                "quantity": 110.0,
-                "price_unit": 100.0,
-                "account_id": self.expense_acc.id,
-            })],
-        })
-        self.assertEqual(bill_bad.zgil_match_status, "mismatch")
 
         # AP-12: Supplier advance payment linked to PO
         adv_pay = self.env["account.payment"].create({
@@ -412,44 +295,3 @@ class TestZgilFinanceExt(TransactionCase):
             "zgil_finance_ext.action_report_zgil_wht_certificate_payment", adv_pay.ids
         )
         self.assertTrue(len(pdf_bytes) > 0)
-
-        # RR-M5: Manual payment with arbitrary memo linked via zgil_purchase_id to a held bill is blocked
-        po_hold = self._create_po_and_receive(self.storable_product, ordered_qty=10.0, received_qty=5.0)
-        held_bill = self.env["account.move"].create({
-            "move_type": "in_invoice",
-            "partner_id": self.vendor.id,
-            "journal_id": self.purchase_journal.id,
-            "invoice_date": fields.Date.today(),
-            "invoice_line_ids": [Command.create({
-                "product_id": self.storable_product.id,
-                "purchase_line_id": po_hold.order_line[0].id,
-                "quantity": 10.0,
-                "price_unit": 100.0,
-                "account_id": self.expense_acc.id,
-            })],
-        })
-        held_bill.action_post()
-        self.assertTrue(held_bill.zgil_payment_hold)
-        manual_pay = self.env["account.payment"].create({
-            "payment_type": "outbound",
-            "partner_type": "supplier",
-            "partner_id": self.vendor.id,
-            "amount": 500.0,
-            "journal_id": self.bank_journal.id,
-            "memo": "UNRELATED-MEMO-999",
-            "zgil_purchase_id": po_hold.id,
-        })
-        with self.assertRaises(ValidationError):
-            manual_pay.action_post()
-
-        # RR-M7: Unlinked manual payment (no PO link, no reconciled_bill_ids) to held supplier is also blocked
-        unlinked_pay = self.env["account.payment"].create({
-            "payment_type": "outbound",
-            "partner_type": "supplier",
-            "partner_id": self.vendor.id,
-            "amount": 300.0,
-            "journal_id": self.bank_journal.id,
-            "memo": "UNLINKED-MANUAL-CASH-OUT",
-        })
-        with self.assertRaises(ValidationError):
-            unlinked_pay.action_post()

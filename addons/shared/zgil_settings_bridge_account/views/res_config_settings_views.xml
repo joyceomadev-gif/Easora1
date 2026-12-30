@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_account_bridge" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.account.zgil.bridge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='update_exchange_rates']" position="replace">
+                <setting id="update_exchange_rates" invisible="not group_multi_currency" help="Update exchange rates automatically.">
+                    <field name="module_om_currency_rate_update"/>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='intrastat_statistics']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='account_batch_payment']" position="replace">
+                <setting id="account_batch_payment" string="Batch Payments" help="Group confirmed customer or vendor payments into a single batch to ease bank reconciliation (installs zgil_batch_payment).">
+                    <field name="module_zgil_batch_payment"/>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='collect_customer_payment']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='sepa_payments']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//block[@id='account_digitalization']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='module_account_bank_statement_import_qif']/.." position="replace">
+                <setting string="Bank Statement Import" help="Import bank statements (CSV, OFX, QIF, etc.) from files.">
+                    <field name="module_om_account_bank_statement_import"/>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='dynamic_report']" position="replace">
+                <setting id="dynamic_report" groups="account.group_account_user"
+                         help="Installs Dynamic Financial Reports (om_dynamic_reports). Note: required by zgil_finance_ext.">
+                    <field name="module_om_dynamic_reports"/>
+                </setting>
+            </xpath>
+            <xpath expr="//setting[@id='account_budget']" position="replace">
+                <setting id="account_budget"
+                         groups="account.group_account_user"
+                         help="Installs Easorar Budget Control (zgil_budget), which also enables om_account_budget, purchase_request, and zgil_approval.">
+                    <field name="module_zgil_budget"/>
+                </setting>
+            </xpath>
+            <xpath expr="//block[@id='account_reports_settings']" position="attributes">
+                <attribute name="invisible">not module_om_dynamic_reports</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

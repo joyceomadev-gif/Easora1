@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_purchase_bridge" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.purchase.zgil.bridge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='three_way_matching']" position="replace">
+                <setting id="three_way_matching"
+                         title="Activates Release-to-Pay 3-way matching on vendor bills comparing PO, receipt/order policy, and bill prices."
+                         help="Make sure you only pay bills for which you received or ordered the expected goods or services (installs zgil_3way_match).">
+                    <field name="module_zgil_3way_match" string="3-way matching"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

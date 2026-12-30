@@ -1,41 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="res_config_settings_view_form_zgil_finance" model="ir.ui.view">
-        <field name="name">res.config.settings.view.form.inherit.zgil.finance</field>
-        <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//app[@name='account']" position="inside">
-                <block title="ZGIL 3-Way Invoice Matching (AP-02 / AP-04)" name="zgil_three_way_match_block">
-                    <setting id="zgil_three_way_match_mode_setting"
-                             help="Controls how vendor bills with billed quantities or prices exceeding tolerances are handled.">
-                        <field name="zgil_three_way_match_mode"/>
-                    </setting>
-                    <setting id="zgil_match_qty_tolerance_setting"
-                             help="Allowed quantity over-billing tolerance percentage before flagging a 3-way match mismatch.">
-                        <field name="zgil_match_qty_tolerance_pct"/>
-                    </setting>
-                    <setting id="zgil_match_price_tolerance_setting"
-                             help="Allowed unit price variance percentage between PO and vendor bill before flagging a mismatch.">
-                        <field name="zgil_match_price_tolerance_pct"/>
-                    </setting>
-                </block>
-            </xpath>
-        </field>
-    </record>
-
-    <record id="res_config_settings_view_form_purchase_zgil_3way" model="ir.ui.view">
-        <field name="name">res.config.settings.view.form.inherit.purchase.zgil.3way</field>
-        <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
-        <field name="arch" type="xml">
-            <xpath expr="//block[@name='invoicing_settings_container']" position="inside">
-                <setting id="zgil_purchase_three_way_matching"
-                         string="3-Way Matching"
-                         help="Compare PO, Receipt, and Vendor Bill quantities/prices before paying or posting.">
-                    <field name="zgil_three_way_match_mode"/>
-                </setting>
-            </xpath>
-        </field>
-    </record>
+    <!-- 3-way matching settings moved to zgil_settings_bridge_purchase + zgil_3way_match. -->
 </odoo>

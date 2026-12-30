@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools.float_utils import float_compare
 
 
@@ -97,7 +98,6 @@ class AccountMoveLine(models.Model):
         "purchase_line_id",
         "purchase_line_id.product_qty",
         "purchase_line_id.qty_received",
-        "purchase_line_id.qty_invoiced",
         "purchase_line_id.price_unit",
         "purchase_line_id.order_id.currency_id",
         "product_id.purchase_method",
@@ -110,7 +110,6 @@ class AccountMoveLine(models.Model):
                 continue
             po_line = line.purchase_line_id
             if not po_line:
-                # Non-PO bill lines remain payable with exception notice only if policy requires
                 line.can_be_paid = "yes"
                 continue
 
@@ -120,8 +119,9 @@ class AccountMoveLine(models.Model):
             control_policy = line.product_id.purchase_method or "receive"
             expected_qty = po_line.product_qty if control_policy == "purchase" else po_line.qty_received
 
-            # Compare invoiced quantity against expected quantity
-            if float_compare(po_line.qty_invoiced, expected_qty, precision_rounding=precision) > 0:
+            # Compare the bill line's own quantity against expected quantity
+            # (avoids two independent draft bills poisoning each other via po_line.qty_invoiced).
+            if float_compare(line.quantity, expected_qty, precision_rounding=precision) > 0:
                 line.can_be_paid = "no"
                 continue
 
@@ -140,3 +140,41 @@ class AccountMoveLine(models.Model):
                 continue
 
             line.can_be_paid = "yes"
+
+
+class AccountPaymentRegister(models.TransientModel):
+    _inherit = "account.payment.register"
+
+    def _create_payments(self):
+        blocked = self.line_ids.move_id.filtered(
+            lambda m: m.move_type in ("in_invoice", "in_refund")
+            and m.release_to_pay in ("no", "exception")
+        )
+        if blocked:
+            raise ValidationError(
+                _(
+                    "Payment blocked by 3-way matching on bill(s): %s. "
+                    "Review the discrepancy or manually set 'Should Be Paid' to 'Yes' to override."
+                )
+                % ", ".join(blocked.mapped("display_name"))
+            )
+        return super()._create_payments()
+
+
+class AccountPayment(models.Model):
+    _inherit = "account.payment"
+
+    def action_post(self):
+        for payment in self:
+            blocked = (payment.reconciled_bill_ids | payment.invoice_ids).filtered(
+                lambda m: m.move_type in ("in_invoice", "in_refund")
+                and m.release_to_pay in ("no", "exception")
+            )
+            if blocked:
+                raise ValidationError(
+                    _(
+                        "Payment %s cannot be posted while linked bill(s) %s are not released to pay."
+                    )
+                    % (payment.display_name, ", ".join(blocked.mapped("display_name")))
+                )
+        return super().action_post()
