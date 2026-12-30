@@ -22,6 +22,7 @@
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
         "report/wht_certificate_report.xml",
+        "views/zgil_batch_payment_views.xml",
         "views/res_config_settings_views.xml",
         "views/account_move_views.xml",
         "views/account_payment_views.xml",

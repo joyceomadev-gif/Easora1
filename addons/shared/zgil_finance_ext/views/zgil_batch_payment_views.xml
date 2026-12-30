@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_batch_payment_list" model="ir.ui.view">
+        <field name="name">zgil.batch.payment.list</field>
+        <field name="model">zgil.batch.payment</field>
+        <field name="arch" type="xml">
+            <list string="Batch Payments">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="journal_id"/>
+                <field name="batch_type"/>
+                <field name="payment_count"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'sent'"
+                       decoration-success="state == 'reconciled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_batch_payment_form" model="ir.ui.view">
+        <field name="name">zgil.batch.payment.form</field>
+        <field name="model">zgil.batch.payment</field>
+        <field name="arch" type="xml">
+            <form string="Batch Payment">
+                <header>
+                    <button name="action_validate" type="object" string="Validate"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reconcile" type="object" string="Mark Reconciled"
+                            class="btn-primary" invisible="state != 'sent'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'sent'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,reconciled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="batch_type" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="payment_count"/>
+                            <field name="amount_total"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payments" name="payments">
+                            <field name="payment_ids"
+                                   readonly="state != 'draft'"
+                                   domain="[('journal_id', '=', journal_id), ('payment_type', '=', batch_type), ('state', '=', 'posted')]">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zgil_batch_payment" model="ir.actions.act_window">
+        <field name="name">Batch Payments</field>
+        <field name="res_model">zgil.batch.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first batch payment
+            </p>
+            <p>
+                Group posted customer or vendor payments into a single batch to streamline bank reconciliation.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_zgil_batch_payment"
+              name="Batch Payments"
+              parent="account.menu_finance_entries"
+              action="action_zgil_batch_payment"
+              groups="account.group_account_user"
+              sequence="45"/>
+</odoo>

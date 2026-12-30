@@ -19,7 +19,30 @@
                              help="Allowed unit price variance percentage between PO and vendor bill before flagging a mismatch.">
                         <field name="zgil_match_price_tolerance_pct"/>
                     </setting>
+                    <setting id="zgil_batch_payment_setting"
+                             help="Group posted customer or vendor payments into a single batch to ease bank reconciliation.">
+                        <field name="zgil_batch_payment_enabled"/>
+                        <div class="mt8" invisible="not zgil_batch_payment_enabled">
+                            <button name="%(action_zgil_batch_payment)d" icon="oi-arrow-right" type="action"
+                                    string="Batch Payments" class="btn-link"/>
+                        </div>
+                    </setting>
                 </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_purchase_zgil_3way" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.purchase.zgil.3way</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='invoicing_settings_container']" position="inside">
+                <setting id="zgil_purchase_three_way_matching"
+                         string="3-Way Matching"
+                         help="Compare PO, Receipt, and Vendor Bill quantities/prices before paying or posting.">
+                    <field name="zgil_three_way_match_mode"/>
+                </setting>
             </xpath>
         </field>
     </record>
