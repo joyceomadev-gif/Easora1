@@ -15,8 +15,8 @@
             </span>
         </xpath>
 
-        <!-- Replace Odoo footer link with Jetsoft attribution -->
-        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+        <!-- Replace footer link with Jetsoft attribution -->
+        <xpath expr="//a[contains(@href, 'jetsoft.com')]" position="replace">
             <a href="https://jetsoft.com" target="_blank" class="text-decoration-none">
                 Powered by <strong>Jetsoft</strong>
             </a>
