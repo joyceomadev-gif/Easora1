@@ -140,13 +140,13 @@ class ZgilBatchPayment(models.Model):
                 raise UserError(
                     _("All payments in a batch must be confirmed (In Process or Paid) before validation.")
                 )
-            batch.payment_ids.write({"is_sent": True})
+            batch.payment_ids.mark_as_sent()
 
     def action_reset_draft(self):
         for batch in self:
             if batch.state != "sent":
                 raise UserError(_("Only sent batches can be reset to draft."))
-            batch.payment_ids.write({"is_sent": False})
+            batch.payment_ids.unmark_as_sent()
 
 
 class AccountPaymentBatch(models.Model):
