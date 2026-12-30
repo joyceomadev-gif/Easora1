@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_zgil_batch_payment,zgil.batch.payment,model_zgil_batch_payment,account.group_account_user,1,1,1,1
+access_zgil_batch_payment_readonly,zgil.batch.payment readonly,model_zgil_batch_payment,account.group_account_readonly,1,0,0,0
+access_zgil_batch_payment_invoice,zgil.batch.payment invoice,model_zgil_batch_payment,account.group_account_invoice,1,1,1,1
+access_zgil_batch_payment_user,zgil.batch.payment user,model_zgil_batch_payment,account.group_account_user,1,1,1,1

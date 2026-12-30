@@ -10,6 +10,7 @@
         "account",
     ],
     "data": [
+        "security/zgil_batch_payment_security.xml",
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
         "views/zgil_batch_payment_views.xml",
