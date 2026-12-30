@@ -4,3 +4,10 @@ access_zgil_stock_ageing_acct_user,zgil.stock.ageing.report.acct,model_zgil_stoc
 access_zgil_cash_position_acct_user,zgil.cash.position.report.acct,model_zgil_cash_position_report,account.group_account_user,1,0,0,0
 access_zgil_management_kpi_acct_user,zgil.management.kpi.acct,model_zgil_management_kpi,account.group_account_user,1,0,0,0
 access_zgil_financial_ratios_acct_user,zgil.financial.ratios.acct,model_zgil_financial_ratios,account.group_account_user,1,0,0,0
+access_zgil_abc_analysis_stock_user,zgil.abc.analysis.stock,model_zgil_abc_analysis,stock.group_stock_user,1,0,0,0
+access_zgil_abc_analysis_stock_manager,zgil.abc.analysis.manager,model_zgil_abc_analysis,stock.group_stock_manager,1,1,1,1
+access_zgil_abc_wizard_stock_manager,zgil.abc.analysis.wizard.manager,model_zgil_abc_analysis_wizard,stock.group_stock_manager,1,1,1,1
+access_zgil_demand_forecast_stock_user,zgil.demand.forecast.stock,model_zgil_demand_forecast,stock.group_stock_user,1,1,1,0
+access_zgil_demand_forecast_stock_manager,zgil.demand.forecast.manager,model_zgil_demand_forecast,stock.group_stock_manager,1,1,1,1
+access_zgil_demand_forecast_line_stock_user,zgil.demand.forecast.line.stock,model_zgil_demand_forecast_line,stock.group_stock_user,1,0,0,0
+access_zgil_demand_forecast_line_stock_manager,zgil.demand.forecast.line.manager,model_zgil_demand_forecast_line,stock.group_stock_manager,1,1,1,1

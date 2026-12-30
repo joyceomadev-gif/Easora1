@@ -18,6 +18,8 @@
         "views/zgil_cash_position_views.xml",
         "views/zgil_management_dashboard_views.xml",
         "views/zgil_financial_ratios_views.xml",
+        "views/zgil_abc_analysis_views.xml",
+        "views/zgil_demand_forecast_views.xml",
     ],
     "installable": True,
     "application": False,

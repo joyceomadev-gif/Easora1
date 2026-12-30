@@ -118,6 +118,65 @@ class TestZgilReporting(TransactionCase):
 
         kpi = self.env["zgil.management.kpi"].search([("company_id", "=", self.company.id)], limit=1)
         self.assertTrue(kpi)
+
+    def test_03_abc_analysis_classification(self):
+        """F5: ABC analysis ranks products descending by value and assigns A/B/C classes."""
+        p_a = self.env["product.product"].create({
+            "name": "ABC Class A Item", "type": "consu", "is_storable": True, "standard_price": 800.0,
+        })
+        p_b = self.env["product.product"].create({
+            "name": "ABC Class B Item", "type": "consu", "is_storable": True, "standard_price": 150.0,
+        })
+        p_c = self.env["product.product"].create({
+            "name": "ABC Class C Item", "type": "consu", "is_storable": True, "standard_price": 50.0,
+        })
+        Quant = self.env["stock.quant"]
+        Quant._update_available_quantity(p_a, self.warehouse.lot_stock_id, 1.0)
+        Quant._update_available_quantity(p_b, self.warehouse.lot_stock_id, 1.0)
+        Quant._update_available_quantity(p_c, self.warehouse.lot_stock_id, 1.0)
+
+        wiz = self.env["zgil.abc.analysis.wizard"].create({
+            "company_id": self.company.id,
+            "warehouse_id": self.warehouse.id,
+            "basis": "stock_value",
+            "threshold_a_pct": 80.0,
+            "threshold_b_pct": 95.0,
+            "update_products": True,
+        })
+        wiz.action_recalculate()
+        self.assertEqual(p_a.product_tmpl_id.zgil_abc_class, "A")
+        self.assertEqual(p_b.product_tmpl_id.zgil_abc_class, "B")
+        self.assertEqual(p_c.product_tmpl_id.zgil_abc_class, "C")
+
+    def test_04_demand_forecast_generation(self):
+        """F4: Demand forecast computes daily average, projected stock, and suggested replenishment."""
+        cust_loc = self.env.ref("stock.stock_location_customers")
+        move = self.env["stock.move"].create({
+            "product_id": self.product.id,
+            "product_uom_qty": 30.0,
+            "product_uom": self.product.uom_id.id,
+            "location_id": self.warehouse.lot_stock_id.id,
+            "location_dest_id": cust_loc.id,
+        })
+        move._action_confirm()
+        move.quantity = 30.0
+        move.picked = True
+        move._action_done()
+
+        fc = self.env["zgil.demand.forecast"].create({
+            "name": "Test Forecast",
+            "company_id": self.company.id,
+            "warehouse_id": self.warehouse.id,
+            "history_days": 30,
+            "horizon_days": 30,
+            "safety_factor_pct": 0.0,
+            "method": "moving_avg",
+        })
+        fc.action_generate_forecast()
+        line = fc.line_ids.filtered(lambda l: l.product_id == self.product)
+        self.assertTrue(line)
+        self.assertAlmostEqual(line.avg_daily_demand, 1.0, places=2)
+        self.assertAlmostEqual(line.forecasted_demand, 30.0, places=2)
         self.assertGreaterEqual(kpi.cash_balance, 2500.0)
 
         self.env.flush_all()

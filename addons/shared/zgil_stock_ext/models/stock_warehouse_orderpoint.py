@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, models
+from odoo import Command, fields, models, _
+from odoo.exceptions import UserError
 
 
 class StockWarehouseOrderpoint(models.Model):
@@ -39,3 +40,41 @@ class StockWarehouseOrderpoint(models.Model):
             rule.zgil_suggested_surplus_wh_id = best_wh.id if best_wh else False
             results[rule.id] = best_wh.id if best_wh else False
         return results
+
+    def action_create_surplus_transfer(self):
+        """INV-26: Create a draft internal transfer from the suggested surplus warehouse."""
+        self.ensure_one()
+        if not self.zgil_suggested_surplus_wh_id:
+            self.action_suggest_surplus_source()
+        if not self.zgil_suggested_surplus_wh_id:
+            raise UserError(
+                _("No warehouse in %s currently has enough surplus stock to replenish %s.")
+                % (self.company_id.name, self.product_id.display_name)
+            )
+        surplus_wh = self.zgil_suggested_surplus_wh_id
+        needed = max(0.0, (self.product_max_qty or self.product_min_qty or 1.0) - (self.qty_on_hand or 0.0))
+        if needed <= 0.0:
+            raise UserError(_("No replenishment quantity is currently needed for %s.") % self.product_id.display_name)
+
+        picking_type = self.warehouse_id.int_type_id or surplus_wh.int_type_id
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": picking_type.id,
+            "location_id": surplus_wh.lot_stock_id.id,
+            "location_dest_id": self.location_id.id,
+            "origin": _("Multi-Site Replenishment (%s)") % (self.name or self.product_id.display_name),
+            "move_ids": [Command.create({
+                "product_id": self.product_id.id,
+                "product_uom_qty": needed,
+                "product_uom": self.product_id.uom_id.id,
+                "location_id": surplus_wh.lot_stock_id.id,
+                "location_dest_id": self.location_id.id,
+            })],
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Surplus Transfer Request"),
+            "res_model": "stock.picking",
+            "res_id": picking.id,
+            "view_mode": "form",
+            "target": "current",
+        }

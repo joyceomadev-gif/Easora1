@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_location_form_zgil_capacity" model="ir.ui.view">
+        <field name="name">stock.location.form.inherit.zgil.capacity</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="after">
+                <group string="Storage Capacity" invisible="usage != 'internal'">
+                    <group>
+                        <field name="zgil_enforce_capacity"/>
+                        <field name="zgil_max_qty" invisible="zgil_enforce_capacity == 'none'"/>
+                        <field name="zgil_max_weight" invisible="zgil_enforce_capacity == 'none'"/>
+                    </group>
+                    <group>
+                        <field name="zgil_current_qty" readonly="1"/>
+                        <field name="zgil_current_weight" readonly="1"/>
+                        <field name="zgil_capacity_pct" widget="progressbar" readonly="1"
+                               invisible="zgil_max_qty == 0 and zgil_max_weight == 0"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_location_tree_zgil_capacity" model="ir.ui.view">
+        <field name="name">stock.location.list.inherit.zgil.capacity</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="barcode" optional="show"/>
+                <field name="zgil_max_qty" optional="hide"/>
+                <field name="zgil_current_qty" optional="hide"/>
+                <field name="zgil_capacity_pct" widget="progressbar" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

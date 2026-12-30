@@ -274,3 +274,63 @@ class TestZgilStockExt(TransactionCase):
         res = rule.action_suggest_surplus_source()
         self.assertEqual(res[rule.id], self.wh2.id)
         self.assertEqual(rule.zgil_suggested_surplus_wh_id, self.wh2)
+
+        action = rule.action_create_surplus_transfer()
+        picking = self.env["stock.picking"].browse(action["res_id"])
+        self.assertEqual(picking.location_id, self.wh2.lot_stock_id)
+        self.assertEqual(picking.location_dest_id, self.wh1.lot_stock_id)
+        self.assertEqual(sum(picking.move_ids.mapped("product_uom_qty")), 10.0)
+
+    def test_08_location_capacity_block_and_warn(self):
+        """F1: Location capacity blocks incoming move when enforce='block' and warns when 'warn'."""
+        self.loc_wh1_b.write({
+            "zgil_enforce_capacity": "block",
+            "zgil_max_qty": 5.0,
+        })
+        self.env["stock.quant"]._update_available_quantity(self.product, self.loc_wh1, 10.0)
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": self.wh1.int_type_id.id,
+            "location_id": self.loc_wh1.id,
+            "location_dest_id": self.loc_wh1_b.id,
+            "move_ids": [Command.create({
+                "product_id": self.product.id,
+                "product_uom_qty": 6.0,
+                "product_uom": self.product.uom_id.id,
+                "location_id": self.loc_wh1.id,
+                "location_dest_id": self.loc_wh1_b.id,
+            })],
+        })
+        picking.action_confirm()
+        for move in picking.move_ids:
+            move.quantity = 6.0
+            move.picked = True
+        with self.assertRaises(UserError):
+            picking.button_validate()
+
+        self.loc_wh1_b.zgil_enforce_capacity = "warn"
+        picking.button_validate()
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(self.loc_wh1_b.zgil_current_qty, 6.0)
+
+    def test_09_barcode_lookup_and_transfer_rpc(self):
+        """F2 & F6: Barcode lookup resolves location/product and barcode transfer enforces warehouse access."""
+        self.loc_wh1_b.barcode = "LOC-WH1-B"
+        self.product.barcode = "PRD-TEST-001"
+        self.env["stock.quant"]._update_available_quantity(self.product, self.loc_wh1, 8.0)
+
+        loc_res = self.env["stock.picking"].zgil_barcode_lookup("LOC-WH1-B")
+        self.assertEqual(loc_res["type"], "location")
+        self.assertEqual(loc_res["data"]["id"], self.loc_wh1_b.id)
+
+        prod_res = self.env["stock.picking"].zgil_barcode_lookup("PRD-TEST-001")
+        self.assertEqual(prod_res["type"], "product")
+        self.assertEqual(prod_res["data"]["id"], self.product.id)
+
+        created = self.env["stock.picking"].zgil_barcode_create_internal_transfer(
+            self.loc_wh1.id,
+            self.loc_wh1_b.id,
+            [{"product_id": self.product.id, "qty": 3.0}],
+        )
+        self.assertEqual(created["lines"][0]["quantity"], 3.0)
+        res = self.env["stock.picking"].browse(created["id"]).zgil_barcode_validate()
+        self.assertEqual(res["data"]["state"], "done")

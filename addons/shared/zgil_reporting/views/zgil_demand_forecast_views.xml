@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_demand_forecast_form" model="ir.ui.view">
+        <field name="name">zgil.demand.forecast.form</field>
+        <field name="model">zgil.demand.forecast</field>
+        <field name="arch" type="xml">
+            <form string="Demand Forecast">
+                <header>
+                    <button name="action_generate_forecast" string="Generate Forecast" type="object" class="btn-primary"/>
+                    <button name="action_open_lines" string="Analyze Lines (Pivot/Graph)" type="object" class="btn-secondary" invisible="not line_ids"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Q1 2027 Demand Forecast"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="warehouse_id"/>
+                            <field name="categ_id"/>
+                            <field name="computed_on"/>
+                        </group>
+                        <group>
+                            <field name="method"/>
+                            <field name="history_days"/>
+                            <field name="horizon_days"/>
+                            <field name="safety_factor_pct"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Forecast Lines" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list decoration-danger="projected_ending_qty &lt; 0"
+                                      decoration-success="projected_ending_qty &gt;= 0">
+                                    <field name="product_id"/>
+                                    <field name="categ_id" optional="show"/>
+                                    <field name="historical_qty" sum="Total Hist."/>
+                                    <field name="avg_daily_demand"/>
+                                    <field name="forecasted_demand" sum="Total Forecast"/>
+                                    <field name="on_hand_qty" sum="Total On Hand"/>
+                                    <field name="incoming_qty" sum="Total Incoming"/>
+                                    <field name="projected_ending_qty"/>
+                                    <field name="suggested_replenish_qty" sum="Total Suggested"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_zgil_demand_forecast_list" model="ir.ui.view">
+        <field name="name">zgil.demand.forecast.list</field>
+        <field name="model">zgil.demand.forecast</field>
+        <field name="arch" type="xml">
+            <list string="Demand Forecasts">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <field name="categ_id"/>
+                <field name="method"/>
+                <field name="history_days"/>
+                <field name="horizon_days"/>
+                <field name="safety_factor_pct"/>
+                <field name="computed_on"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_demand_forecast_line_list" model="ir.ui.view">
+        <field name="name">zgil.demand.forecast.line.list</field>
+        <field name="model">zgil.demand.forecast.line</field>
+        <field name="arch" type="xml">
+            <list string="Demand Forecast Lines" create="0" edit="0" delete="0"
+                  decoration-danger="projected_ending_qty &lt; 0">
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="historical_qty" sum="Total Hist."/>
+                <field name="avg_daily_demand"/>
+                <field name="forecasted_demand" sum="Total Forecast"/>
+                <field name="on_hand_qty" sum="Total On Hand"/>
+                <field name="incoming_qty" sum="Total Incoming"/>
+                <field name="projected_ending_qty"/>
+                <field name="suggested_replenish_qty" sum="Total Suggested"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_demand_forecast_line_pivot" model="ir.ui.view">
+        <field name="name">zgil.demand.forecast.line.pivot</field>
+        <field name="model">zgil.demand.forecast.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Demand Forecast Analysis">
+                <field name="categ_id" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="forecasted_demand" type="measure"/>
+                <field name="on_hand_qty" type="measure"/>
+                <field name="suggested_replenish_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_zgil_demand_forecast_line_graph" model="ir.ui.view">
+        <field name="name">zgil.demand.forecast.line.graph</field>
+        <field name="model">zgil.demand.forecast.line</field>
+        <field name="arch" type="xml">
+            <graph string="Forecasted Demand vs On Hand" type="bar">
+                <field name="product_id"/>
+                <field name="forecasted_demand" type="measure"/>
+                <field name="on_hand_qty" type="measure"/>
+                <field name="suggested_replenish_qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_zgil_demand_forecast" model="ir.actions.act_window">
+        <field name="name">Demand Forecasting</field>
+        <field name="res_model">zgil.demand.forecast</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_zgil_demand_forecast"
+              name="Demand Forecasting"
+              parent="stock.menu_warehouse_report"
+              action="action_zgil_demand_forecast"
+              sequence="44"
+              groups="stock.group_stock_user"/>
+</odoo>

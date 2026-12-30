@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="zgil_stock_ext.BarcodeScanner">
+        <div class="container-fluid py-3 o_action">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h3 class="mb-0 fw-bold">
+                            <i class="fa fa-barcode me-2 text-primary"/>Warehouse Barcode Scanner
+                        </h3>
+                        <div class="btn-group" role="group">
+                            <button type="button"
+                                    t-attf-class="btn #{state.mode === 'lookup' ? 'btn-primary' : 'btn-outline-primary'}"
+                                    t-on-click="() => this.setMode('lookup')">
+                                Lookup Location / Item
+                            </button>
+                            <button type="button"
+                                    t-attf-class="btn #{state.mode === 'picking' ? 'btn-primary' : 'btn-outline-primary'}"
+                                    t-on-click="() => this.setMode('picking')">
+                                Receive / Pick
+                            </button>
+                            <button type="button"
+                                    t-attf-class="btn #{state.mode === 'transfer' ? 'btn-primary' : 'btn-outline-primary'}"
+                                    t-on-click="() => this.setMode('transfer')">
+                                Internal Transfer
+                            </button>
+                        </div>
+                    </div>
+
+                    <form t-on-submit.prevent="onScanSubmit" class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted mb-1">
+                                <t t-if="state.mode === 'lookup'">Scan Location, Product, or Transfer Barcode</t>
+                                <t t-elif="state.mode === 'picking' and !state.pickingData">Scan Transfer / Receipt Reference</t>
+                                <t t-elif="state.mode === 'picking'">Scan Product Barcode</t>
+                                <t t-else="">Scan Source Location → Products → Destination Location</t>
+                            </label>
+                            <input type="text"
+                                   t-ref="scanInput"
+                                   class="form-control form-control-lg"
+                                   placeholder="Scan or type barcode and press Enter..."
+                                   autofocus="autofocus"
+                                   t-model="state.barcode"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted mb-1">Qty / Scan</label>
+                            <input type="number" min="0.01" step="any" class="form-control form-control-lg" t-model="state.qty"/>
+                        </div>
+                        <div class="col-md-2" t-if="state.mode === 'picking'">
+                            <label class="form-label small text-muted mb-1">Lot / Serial</label>
+                            <input type="text" class="form-control form-control-lg" placeholder="Optional" t-model="state.lotName"/>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg w-100" t-att-disabled="state.busy">
+                                Scan
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-lg" t-on-click="clearCurrent" title="Reset">
+                                <i class="fa fa-refresh"/>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div t-if="state.lastSuccess" class="alert alert-success mt-3 mb-0 py-2">
+                        <i class="fa fa-check-circle me-2"/><t t-esc="state.lastSuccess"/>
+                    </div>
+                    <div t-if="state.lastError" class="alert alert-danger mt-3 mb-0 py-2">
+                        <i class="fa fa-exclamation-triangle me-2"/><t t-esc="state.lastError"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lookup: Location Details -->
+            <div t-if="state.locationData" class="card shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0 fw-bold"><t t-esc="state.locationData.complete_name"/></h5>
+                        <small class="text-muted">Barcode: <span class="font-monospace"><t t-esc="state.locationData.barcode"/></span></small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                t-on-click="() => this.startTransferFromLocation(state.locationData)">
+                            Transfer from Here
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                t-on-click="() => this.startTransferToLocation(state.locationData)">
+                            Transfer to Here
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Current Qty</div>
+                                <div class="fs-5 fw-bold"><t t-esc="state.locationData.current_qty"/></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Max Qty</div>
+                                <div class="fs-5 fw-bold">
+                                    <t t-esc="state.locationData.max_qty > 0 ? state.locationData.max_qty : 'Unlimited'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Capacity Utilization</div>
+                                <div class="fs-5 fw-bold"><t t-esc="state.locationData.capacity_pct"/>%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Barcode</th>
+                                <th>Lot/Serial</th>
+                                <th class="text-end">On Hand</th>
+                                <th class="text-end">Reserved</th>
+                                <th>UoM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.locationData.quants" t-as="q" t-key="q.id">
+                                <td><t t-esc="q.product_name"/></td>
+                                <td class="font-monospace"><t t-esc="q.product_barcode"/></td>
+                                <td><t t-esc="q.lot_name or '—'"/></td>
+                                <td class="text-end fw-bold"><t t-esc="q.quantity"/></td>
+                                <td class="text-end"><t t-esc="q.reserved_quantity"/></td>
+                                <td><t t-esc="q.uom"/></td>
+                            </tr>
+                            <tr t-if="!state.locationData.quants.length">
+                                <td colspan="6" class="text-center text-muted py-3">Location is currently empty.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Lookup: Product Details -->
+            <div t-if="state.productData" class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-1"><t t-esc="state.productData.name"/></h5>
+                    <div class="text-muted small mb-2">
+                        Barcode: <span class="font-monospace"><t t-esc="state.productData.barcode or '—'"/></span>
+                        · Code: <span class="font-monospace"><t t-esc="state.productData.default_code or '—'"/></span>
+                        · Tracking: <t t-esc="state.productData.tracking"/>
+                    </div>
+                    <span class="badge bg-primary fs-6">
+                        On Hand: <t t-esc="state.productData.qty_available"/> <t t-esc="state.productData.uom"/>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Picking / Receive Mode -->
+            <div t-if="state.pickingData" class="card shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0 fw-bold">
+                            <t t-esc="state.pickingData.name"/>
+                            <span class="badge bg-secondary ms-2"><t t-esc="state.pickingData.state"/></span>
+                        </h5>
+                        <small class="text-muted">
+                            <t t-esc="state.pickingData.location_name"/> → <t t-esc="state.pickingData.location_dest_name"/>
+                        </small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" t-on-click="openPickingForm">
+                            Open Form
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm"
+                                t-if="state.pickingData.state !== 'done' and state.pickingData.state !== 'cancel'"
+                                t-on-click="onValidatePicking">
+                            Validate Transfer
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Barcode</th>
+                                <th class="text-end">Demand</th>
+                                <th class="text-end">Done</th>
+                                <th>UoM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.pickingData.lines" t-as="line" t-key="line.move_id"
+                                t-attf-class="#{line.quantity >= line.demand ? 'table-success' : ''}">
+                                <td><t t-esc="line.product_name"/></td>
+                                <td class="font-monospace"><t t-esc="line.product_barcode"/></td>
+                                <td class="text-end"><t t-esc="line.demand"/></td>
+                                <td class="text-end fw-bold"><t t-esc="line.quantity"/></td>
+                                <td><t t-esc="line.uom"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Internal Transfer Builder -->
+            <div t-if="state.mode === 'transfer'" class="card shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">Build Internal Transfer</h5>
+                    <button type="button" class="btn btn-primary btn-sm"
+                            t-att-disabled="!state.srcLocation or !state.destLocation or !state.transferLines.length"
+                            t-on-click="onCreateTransfer">
+                        Create Transfer
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">From Location</div>
+                                <div class="fw-bold"><t t-esc="state.srcLocation ? state.srcLocation.complete_name : 'Scan source location...'"/></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">To Location</div>
+                                <div class="fw-bold"><t t-esc="state.destLocation ? state.destLocation.complete_name : 'Scan destination location...'"/></div>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-end">Qty</th>
+                                <th>UoM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.transferLines" t-as="tl" t-key="tl.product_id">
+                                <td><t t-esc="tl.name"/></td>
+                                <td class="text-end fw-bold"><t t-esc="tl.qty"/></td>
+                                <td><t t-esc="tl.uom"/></td>
+                            </tr>
+                            <tr t-if="!state.transferLines.length">
+                                <td colspan="3" class="text-center text-muted py-3">Scan product barcodes to add lines.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

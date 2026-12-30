@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_zgil_barcode_scanner" model="ir.actions.client">
+        <field name="name">Barcode Scanner</field>
+        <field name="tag">zgil_stock_ext.barcode_scanner</field>
+    </record>
+
+    <menuitem id="menu_zgil_barcode_scanner"
+              name="Barcode Scanner"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_zgil_barcode_scanner"
+              sequence="5"
+              groups="stock.group_stock_user"/>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_orderpoint_tree_zgil_surplus" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.list.inherit.zgil.surplus</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="inherit_id" ref="stock.view_warehouse_orderpoint_tree_editable"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="zgil_suggested_surplus_wh_id" optional="show"/>
+                <button name="action_suggest_surplus_source"
+                        string="Check Surplus WH"
+                        type="object"
+                        icon="fa-search"
+                        title="Find another warehouse with surplus stock before purchasing"/>
+                <button name="action_create_surplus_transfer"
+                        string="Request Transfer"
+                        type="object"
+                        icon="fa-exchange"
+                        class="btn-link"
+                        invisible="not zgil_suggested_surplus_wh_id"
+                        title="Create draft internal transfer from suggested surplus warehouse"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_warehouse_orderpoint_form_zgil_surplus" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.form.inherit.zgil.surplus</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="inherit_id" ref="stock.view_warehouse_orderpoint_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Multi-Site Replenishment (INV-26)">
+                    <group>
+                        <field name="zgil_suggested_surplus_wh_id"/>
+                    </group>
+                    <group>
+                        <button name="action_suggest_surplus_source"
+                                string="Check Surplus WH"
+                                type="object"
+                                class="btn-secondary"/>
+                        <button name="action_create_surplus_transfer"
+                                string="Request Transfer"
+                                type="object"
+                                class="btn-primary"
+                                invisible="not zgil_suggested_surplus_wh_id"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
