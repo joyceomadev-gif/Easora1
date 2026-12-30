@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -39,7 +39,7 @@ class TestZgilBatchPayment(TransactionCase):
 
         action = (p1 | p2).action_create_zgil_batch_payment()
         batch = self.env["zgil.batch.payment"].browse(action["res_id"])
-        self.assertTrue(batch.name.startswith("BATCH/"))
+        self.assertTrue(batch.name.startswith("BATCH/OUT/"))
         self.assertEqual(batch.payment_count, 2)
         self.assertEqual(batch.amount_total, 400.0)
         self.assertEqual(batch.state, "draft")
@@ -66,10 +66,9 @@ class TestZgilBatchPayment(TransactionCase):
         if not self.bank_journal:
             self.skipTest("No bank journal available in test company")
         p_wrong_type = self._create_confirmed_payment(self.bank_journal, "inbound", 50.0)
-        batch = self.env["zgil.batch.payment"].create({
-            "batch_type": "outbound",
-            "journal_id": self.bank_journal.id,
-            "payment_ids": [(6, 0, [p_wrong_type.id])],
-        })
-        with self.assertRaises(UserError):
-            batch.action_validate()
+        with self.assertRaises(ValidationError):
+            self.env["zgil.batch.payment"].create({
+                "batch_type": "outbound",
+                "journal_id": self.bank_journal.id,
+                "payment_ids": [(6, 0, [p_wrong_type.id])],
+            })

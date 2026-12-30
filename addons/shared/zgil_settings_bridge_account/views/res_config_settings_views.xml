@@ -28,14 +28,14 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//field[@name='module_account_bank_statement_import_qif']/.." position="replace">
-                <setting string="Bank Statement Import" help="Import bank statements (CSV, OFX, QIF, etc.) from files.">
-                    <field name="module_om_account_bank_statement_import"/>
+                <setting string="Bank Statement Import" help="Import bank statements (CSV, OFX, QIF, etc.) from files. Required by zgil_finance_ext while installed.">
+                    <field name="module_om_account_bank_statement_import" readonly="module_om_account_bank_statement_import"/>
                 </setting>
             </xpath>
             <xpath expr="//setting[@id='dynamic_report']" position="replace">
                 <setting id="dynamic_report" groups="account.group_account_user"
-                         help="Installs Dynamic Financial Reports (om_dynamic_reports). Note: required by zgil_finance_ext.">
-                    <field name="module_om_dynamic_reports"/>
+                         help="Installs Dynamic Financial Reports (om_dynamic_reports). Required by zgil_finance_ext while installed.">
+                    <field name="module_om_dynamic_reports" readonly="module_om_dynamic_reports"/>
                 </setting>
             </xpath>
             <xpath expr="//setting[@id='account_budget']" position="replace">
