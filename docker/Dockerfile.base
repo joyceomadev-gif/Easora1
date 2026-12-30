@@ -51,10 +51,9 @@ RUN pip install --no-cache-dir --upgrade pip wheel \
     && rm -f /tmp/odoo-requirements.txt
 
 # Copy Easorar Core (Odoo 19.0 fork) source
-COPY vendor/odoo /opt/odoo/core
+COPY --chown=odoo:odoo vendor/odoo /opt/odoo/core
 RUN printf '#!/bin/sh\nexec python3 /opt/odoo/core/odoo-bin "$@"\n' > /usr/local/bin/odoo \
-    && chmod 755 /usr/local/bin/odoo \
-    && chown -R odoo:odoo /opt/odoo/core
+    && chmod 755 /usr/local/bin/odoo
 
 # Copy default wait-for-psql helper
 COPY docker/wait-for-psql.py /usr/local/bin/wait-for-psql.py

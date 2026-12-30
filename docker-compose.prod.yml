@@ -4,7 +4,7 @@ services:
       - ./docker/traefik/traefik.prod.yml:/etc/traefik/traefik.yml:ro
       - traefik-certificates:/letsencrypt
 
-  master-odoo:
+  master-easorar:
     labels: !override
       - "traefik.enable=true"
       - "traefik.docker.network=saas_control_net"

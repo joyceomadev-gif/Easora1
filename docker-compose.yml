@@ -67,7 +67,7 @@ services:
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
-      - odoo-db-data:/var/lib/postgresql/data
+      - easorar-db-data:/var/lib/postgresql/data
       - ./docker/init/01-create-odoo-role.sh:/docker-entrypoint-initdb.d/01-create-odoo-role.sh:ro
       - ./docker/init/02-hba-hardening.sh:/docker-entrypoint-initdb.d/02-hba-hardening.sh:ro
     healthcheck:
@@ -81,19 +81,19 @@ services:
       - saas_tenant_net
     logging: *default-logging
 
-  odoo-base:
+  easorar-base:
     build:
       context: .
       dockerfile: docker/Dockerfile.base
-    image: easorar-odoo-base:19.0
+    image: easorar-base:19.0
     scale: 0
 
-  master-odoo:
+  master-easorar:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: odoo-client:latest
-    container_name: saas-master-odoo
+    image: easorar-client:latest
+    container_name: saas-master-easorar
     command: odoo -d saas_master_db
     restart: unless-stopped
     environment:
@@ -107,7 +107,7 @@ services:
     volumes:
       - ./addons/shared:/opt/odoo/addons/shared
       - ./addons/third_party:/opt/odoo/addons/third_party
-      - odoo-filestore:/var/lib/odoo
+      - easorar-filestore:/var/lib/odoo
       - ./docker/odoo.conf:/etc/odoo/odoo.conf:ro
     depends_on:
       db:
@@ -132,11 +132,11 @@ services:
       - "traefik.http.routers.master-odoo.entrypoints=web"
       - "traefik.http.services.master-odoo.loadbalancer.server.port=8069"
 
-  odoo-tenant:
+  easorar-tenant:
     build:
       context: .
       dockerfile: docker/Dockerfile.tenant
-    image: odoo-tenant:19.0
+    image: easorar-tenant:19.0
     scale: 0
     networks:
       - saas_control_net
@@ -160,14 +160,14 @@ services:
       - BASE_DOMAIN=${BASE_DOMAIN:-localhost}
       - AGENT_SECRET=${AGENT_SECRET:?AGENT_SECRET is required}
       - DEFAULT_TEMPLATE_DB=${DEFAULT_TEMPLATE_DB:-easorar_template_base}
-      - ODOO_IMAGE=odoo-tenant:19.0
+      - ODOO_IMAGE=easorar-tenant:19.0
       - INSTALL_MEMORY_LIMIT=${INSTALL_MEMORY_LIMIT:-768m}
       - DEV_MODE=false
       - BACKUP_DIR=/backups
       - NONCE_DB_PATH=/backups/nonces.sqlite
     volumes:
       - ./zgil-platform/app:/app/app
-      - odoo-backups:/backups
+      - easorar-backups:/backups
     depends_on:
       db:
         condition: service_healthy
@@ -205,6 +205,6 @@ networks:
         - subnet: ${TENANT_SUBNET:-172.21.0.0/16}
 
 volumes:
-  odoo-filestore:
-  odoo-db-data:
-  odoo-backups:
+  easorar-filestore:
+  easorar-db-data:
+  easorar-backups:

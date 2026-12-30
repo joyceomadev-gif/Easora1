@@ -1,4 +1,4 @@
-FROM easorar-odoo-base:19.0
+FROM easorar-base:19.0
 
 USER root
 
