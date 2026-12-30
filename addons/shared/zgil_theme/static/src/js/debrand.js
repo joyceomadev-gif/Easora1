@@ -28,15 +28,8 @@ patch(MessagingMenu.prototype, {
     },
 });
 
-// 2. Remove Odoo-branded items from the top-right user menu
-const userMenuRegistry = registry.category("user_menuitems");
-for (const key of ["documentation", "support", "odoo_account"]) {
-    if (userMenuRegistry.contains(key)) {
-        userMenuRegistry.remove(key);
-    }
-}
-
-// 3. De-brand Odoo error / warning / session dialog titles without mutating frozen Owl props
+// 2. Error/warning dialog titles are now branded natively in Easorar core;
+//    keep runtime scrubbing for any remaining third-party strings.
 function replaceOdooBrand(str) {
     if (typeof str === "string" && str.includes("Odoo")) {
         return str
@@ -45,10 +38,6 @@ function replaceOdooBrand(str) {
             .replace(/\bOdoo\b/g, "Easorar");
     }
     return str;
-}
-
-if (Dialog.defaultProps) {
-    Dialog.defaultProps.title = "Easorar";
 }
 
 patch(RPCErrorDialog.prototype, {

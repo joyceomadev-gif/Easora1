@@ -81,6 +81,13 @@ services:
       - saas_tenant_net
     logging: *default-logging
 
+  odoo-base:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.base
+    image: easorar-odoo-base:19.0
+    scale: 0
+
   master-odoo:
     build:
       context: .

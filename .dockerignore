@@ -1,0 +1,21 @@
+.git
+.gitignore
+.gitmodules
+.cloud-attachments
+.freebuff
+.env
+.env.example
+previews
+redesign
+scratch
+screenshots
+scripts
+tmp
+docs
+zip modules
+zgil-platform
+*.md
+vendor/odoo/.git
+vendor/odoo/doc
+vendor/odoo/setup
+vendor/odoo/addons/*/tests

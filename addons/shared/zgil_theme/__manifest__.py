@@ -48,7 +48,6 @@ Official theme and visual foundation for Easorar ERP by Jetsoft:
             "zgil_theme/static/src/scss/kanban_view.scss",
             "zgil_theme/static/src/scss/modal_dialogs.scss",
             "zgil_theme/static/src/js/icons.js",
-            "zgil_theme/static/src/js/router_patch.js",
             "zgil_theme/static/src/js/navbar_patch.js",
             "zgil_theme/static/src/js/settings_patch.js",
             "zgil_theme/static/src/js/favicon.js",

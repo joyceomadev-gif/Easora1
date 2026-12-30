@@ -1,4 +1,4 @@
-FROM odoo:19.0
+FROM easorar-odoo-base:19.0
 
 USER root
 

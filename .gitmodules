@@ -1,0 +1,4 @@
+[submodule "vendor/odoo"]
+	path = vendor/odoo
+	url = https://github.com/joyceomadev-gif/Easora.git
+	branch = easorar-19.0
