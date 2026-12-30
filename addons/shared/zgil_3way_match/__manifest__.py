@@ -3,7 +3,7 @@
     "name": "Easorar 3-Way Matching (Release to Pay)",
     "version": "19.0.1.0.0",
     "category": "Accounting/Purchase",
-    "summary": "Release-to-Pay 3-way matching on vendor bills comparing PO, receipt, and bill quantities/prices",
+    "summary": "Release-to-Pay 3-way matching (Yes/No/Exception) on vendor bills with safety payment block and manual override",
     "license": "LGPL-3",
     "author": "Jetsoft",
     "depends": [
