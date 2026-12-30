@@ -15,6 +15,7 @@
         "zgil_approval",
     ],
     "data": [
+        "data/ir_sequence_data.xml",
         "security/zgil_stock_security.xml",
         "security/ir.model.access.csv",
         "report/location_barcode_report.xml",
@@ -24,6 +25,8 @@
         "views/goods_in_transit_views.xml",
         "views/zgil_negative_stock_exception_views.xml",
         "views/stock_picking_discrepancy_views.xml",
+        "views/zgil_quarantine_views.xml",
+        "views/zgil_cycle_count_views.xml",
         "views/zgil_barcode_views.xml",
     ],
     "assets": {

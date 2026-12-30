@@ -6,6 +6,11 @@ from odoo.exceptions import UserError
 class StockLocation(models.Model):
     _inherit = "stock.location"
 
+    zgil_is_quarantine = fields.Boolean(
+        string="Is Quarantine Location",
+        default=False,
+        help="Designates this internal location for holding damaged, rejected, or unverified stock.",
+    )
     zgil_enforce_capacity = fields.Selection(
         [
             ("none", "No Limit"),

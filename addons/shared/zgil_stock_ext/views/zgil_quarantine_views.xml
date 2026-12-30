@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_zgil_quarantine_form" model="ir.ui.view">
+        <field name="name">zgil.quarantine.record.form</field>
+        <field name="model">zgil.quarantine.record</field>
+        <field name="arch" type="xml">
+            <form string="Quarantine Hold">
+                <header>
+                    <button name="action_move_to_quarantine" string="Move to Quarantine" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_release" string="Release to Stock" type="object"
+                            class="btn-success" invisible="state != 'quarantined'"
+                            groups="stock.group_stock_manager"/>
+                    <button name="action_scrap" string="Scrap Stock" type="object"
+                            class="btn-danger" invisible="state != 'quarantined'"
+                            groups="stock.group_stock_manager"/>
+                    <button name="action_mark_returned" string="Mark Returned" type="object"
+                            class="btn-secondary" invisible="state != 'quarantined'"
+                            groups="stock.group_stock_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,quarantined,released"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id"/>
+                            <field name="product_id"/>
+                            <field name="lot_id" groups="stock.group_production_lot"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                            <field name="reason"/>
+                        </group>
+                        <group>
+                            <field name="source_location_id"/>
+                            <field name="quarantine_location_id"/>
+                            <field name="release_location_id"/>
+                            <field name="picking_id"/>
+                            <field name="transfer_picking_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Resolution Audit" invisible="state in ('draft', 'quarantined')">
+                        <field name="responsible_id"/>
+                        <field name="resolved_by_id"/>
+                        <field name="resolved_date"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1" placeholder="Record damage, QC failure details, or inspection observations..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_zgil_quarantine_list" model="ir.ui.view">
+        <field name="name">zgil.quarantine.record.list</field>
+        <field name="model">zgil.quarantine.record</field>
+        <field name="arch" type="xml">
+            <list string="Quarantine Holds"
+                  decoration-warning="state == 'quarantined'"
+                  decoration-success="state == 'released'"
+                  decoration-danger="state == 'scrapped'">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <field name="product_id"/>
+                <field name="lot_id" groups="stock.group_production_lot" optional="show"/>
+                <field name="quantity"/>
+                <field name="reason"/>
+                <field name="quarantine_location_id" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="responsible_id" optional="hide"/>
+                <field name="resolved_date" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zgil_quarantine_search" model="ir.ui.view">
+        <field name="name">zgil.quarantine.record.search</field>
+        <field name="model">zgil.quarantine.record</field>
+        <field name="arch" type="xml">
+            <search string="Quarantine Holds">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <filter string="Currently Quarantined" name="filter_quarantined" domain="[('state', '=', 'quarantined')]"/>
+                <filter string="QC Failed" name="filter_qc_fail" domain="[('reason', '=', 'qc_fail')]"/>
+                <filter string="Damaged" name="filter_damaged" domain="[('reason', '=', 'damaged')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Reason" name="group_reason" context="{'group_by': 'reason'}"/>
+                    <filter string="Warehouse" name="group_wh" context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zgil_quarantine_record" model="ir.actions.act_window">
+        <field name="name">Quarantine Holds</field>
+        <field name="res_model">zgil.quarantine.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_zgil_quarantine_search"/>
+    </record>
+
+    <menuitem id="menu_zgil_quarantine_record"
+              name="Quarantine Holds"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_zgil_quarantine_record"
+              sequence="40"
+              groups="stock.group_stock_user"/>
+</odoo>

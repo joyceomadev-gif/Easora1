@@ -132,14 +132,16 @@ class TestZgilStockExt(TransactionCase):
         pm = self.env["pos.payment.method"].create({
             "name": "Cash", "is_cash_count": True, "journal_id": cash_j.id, "company_id": self.company.id,
         })
-        cfg = self.env["pos.config"].create({
+        cfg_vals = {
             "name": "Stock Ext POS",
             "company_id": self.company.id,
             "journal_id": sales_j.id,
             "picking_type_id": self.wh1.pos_type_id.id,
             "payment_method_ids": [Command.set([pm.id])],
-            "zgil_block_negative_stock": False,
-        })
+        }
+        if "zgil_block_negative_stock" in self.env["pos.config"]._fields:
+            cfg_vals["zgil_block_negative_stock"] = False
+        cfg = self.env["pos.config"].create(cfg_vals)
         session = self.env["pos.session"].create({"config_id": cfg.id})
         session.action_pos_session_open()
 
@@ -334,3 +336,49 @@ class TestZgilStockExt(TransactionCase):
         self.assertEqual(created["lines"][0]["quantity"], 3.0)
         res = self.env["stock.picking"].browse(created["id"]).zgil_barcode_validate()
         self.assertEqual(res["data"]["state"], "done")
+
+    def test_10_quarantine_hold_and_release(self):
+        """Quarantine hold moves stock into quarantine location and releases it back cleanly."""
+        q_loc = self.env["stock.location"].create({
+            "name": "WH1 Quarantine",
+            "usage": "internal",
+            "location_id": self.wh1.view_location_id.id,
+            "zgil_is_quarantine": True,
+        })
+        self.env["stock.quant"]._update_available_quantity(self.product, self.loc_wh1, 10.0)
+        hold = self.env["zgil.quarantine.record"].create({
+            "warehouse_id": self.wh1.id,
+            "product_id": self.product.id,
+            "quantity": 4.0,
+            "source_location_id": self.loc_wh1.id,
+            "quarantine_location_id": q_loc.id,
+            "release_location_id": self.loc_wh1.id,
+            "reason": "damaged",
+        })
+        hold.action_move_to_quarantine()
+        self.assertEqual(hold.state, "quarantined")
+        self.assertEqual(self.product.with_context(location=q_loc.id).qty_available, 4.0)
+
+        hold.action_release()
+        self.assertEqual(hold.state, "released")
+        self.assertEqual(self.product.with_context(location=q_loc.id).qty_available, 0.0)
+
+    def test_11_cycle_count_blind_and_apply(self):
+        """Cycle count generates lines, records counted qty, and applies inventory adjustment."""
+        self.env["stock.quant"]._update_available_quantity(self.product, self.loc_wh1, 12.0)
+        cc = self.env["zgil.cycle.count"].create({
+            "warehouse_id": self.wh1.id,
+            "location_id": self.loc_wh1.id,
+            "blind_count": True,
+        })
+        cc.action_start()
+        self.assertEqual(cc.state, "in_progress")
+        line = cc.line_ids.filtered(lambda l: l.product_id == self.product)
+        self.assertTrue(line)
+        line.write({"counted_qty": 9.0, "is_counted": True})
+        cc.action_submit()
+        self.assertEqual(cc.state, "submitted")
+        self.assertEqual(line.diff_qty, -3.0)
+        cc.action_apply_adjustments()
+        self.assertEqual(cc.state, "done")
+        self.assertEqual(self.product.with_context(location=self.loc_wh1.id).qty_available, 9.0)

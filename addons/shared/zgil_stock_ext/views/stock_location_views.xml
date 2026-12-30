@@ -8,6 +8,7 @@
             <xpath expr="//sheet/group" position="after">
                 <group string="Storage Capacity" invisible="usage != 'internal'">
                     <group>
+                        <field name="zgil_is_quarantine"/>
                         <field name="zgil_enforce_capacity"/>
                         <field name="zgil_max_qty" invisible="zgil_enforce_capacity == 'none'"/>
                         <field name="zgil_max_weight" invisible="zgil_enforce_capacity == 'none'"/>

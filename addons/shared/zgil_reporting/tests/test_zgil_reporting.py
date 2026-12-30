@@ -118,6 +118,13 @@ class TestZgilReporting(TransactionCase):
 
         kpi = self.env["zgil.management.kpi"].search([("company_id", "=", self.company.id)], limit=1)
         self.assertTrue(kpi)
+        self.assertGreaterEqual(kpi.cash_balance, 2500.0)
+
+        self.env.flush_all()
+        self.env["zgil.financial.ratios"].invalidate_model()
+        ratios = self.env["zgil.financial.ratios"].search([("company_id", "=", self.company.id)], limit=1)
+        self.assertTrue(ratios)
+        self.assertGreaterEqual(ratios.revenue, 2500.0)
 
     def test_03_abc_analysis_classification(self):
         """F5: ABC analysis ranks products descending by value and assigns A/B/C classes."""
@@ -150,6 +157,7 @@ class TestZgilReporting(TransactionCase):
 
     def test_04_demand_forecast_generation(self):
         """F4: Demand forecast computes daily average, projected stock, and suggested replenishment."""
+        self.env["stock.quant"]._update_available_quantity(self.product, self.warehouse.lot_stock_id, 50.0)
         cust_loc = self.env.ref("stock.stock_location_customers")
         move = self.env["stock.move"].create({
             "product_id": self.product.id,
@@ -177,10 +185,3 @@ class TestZgilReporting(TransactionCase):
         self.assertTrue(line)
         self.assertAlmostEqual(line.avg_daily_demand, 1.0, places=2)
         self.assertAlmostEqual(line.forecasted_demand, 30.0, places=2)
-        self.assertGreaterEqual(kpi.cash_balance, 2500.0)
-
-        self.env.flush_all()
-        self.env["zgil.financial.ratios"].invalidate_model()
-        ratios = self.env["zgil.financial.ratios"].search([("company_id", "=", self.company.id)], limit=1)
-        self.assertTrue(ratios)
-        self.assertGreaterEqual(ratios.revenue, 2500.0)
