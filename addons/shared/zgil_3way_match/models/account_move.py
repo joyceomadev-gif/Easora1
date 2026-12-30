@@ -85,6 +85,11 @@ class AccountMove(models.Model):
                 move.force_release_to_pay = True
                 move.release_to_pay = move.release_to_pay_manual
 
+    @api.onchange("release_to_pay_manual")
+    def _onchange_release_to_pay_manual(self):
+        if self.move_type in ("in_invoice", "in_refund") and self.release_to_pay_manual:
+            self.force_release_to_pay = True
+
 
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
@@ -136,18 +141,7 @@ class AccountMoveLine(models.Model):
             if line.product_uom_id and po_line.product_uom_id and line.product_uom_id != po_line.product_uom_id:
                 line_qty = line.product_uom_id._compute_quantity(line_qty, po_line.product_uom_id)
 
-            # Sign factor: vendor bills add, refunds subtract
-            signed_qty = -line_qty if move.move_type == "in_refund" else line_qty
-            # Other non-cancelled bills on this PO line (exclude self if counted in qty_invoiced)
-            in_qty_invoiced = move.state != "cancel"
-            other_invoiced = po_line.qty_invoiced - (signed_qty if in_qty_invoiced else 0.0)
-
-            ordered = po_line.product_qty
-            received = po_line.qty_received
-            total_invoiced = po_line.qty_invoiced if in_qty_invoiced else (other_invoiced + signed_qty)
-            control_policy = line.product_id.purchase_method or "receive"
-
-            # Check unit price match (converted to PO currency at today's date)
+            # Check unit price match FIRST (converted to PO currency at today's date)
             po_currency = po_line.order_id.currency_id or move.company_id.currency_id
             bill_currency = move.currency_id or move.company_id.currency_id
             bill_price = (
@@ -155,9 +149,17 @@ class AccountMoveLine(models.Model):
                 if bill_currency != po_currency
                 else line.price_unit
             )
-            price_mismatch = float_compare(
-                bill_price, po_line.price_unit, precision_rounding=po_currency.rounding or 0.01
-            ) != 0
+            if float_compare(bill_price, po_line.price_unit, precision_rounding=po_currency.rounding or 0.01) != 0:
+                line.can_be_paid = "exception"
+                continue
+
+            # qty_invoiced already nets vendor refunds and includes all non-cancelled bills
+            in_qty_invoiced = move.state != "cancel"
+            total_invoiced = po_line.qty_invoiced if in_qty_invoiced else (po_line.qty_invoiced + line_qty)
+            other_invoiced = po_line.qty_invoiced - (line_qty if in_qty_invoiced else 0.0)
+            ordered = po_line.product_qty
+            received = po_line.qty_received
+            control_policy = line.product_id.purchase_method or "receive"
 
             # Other bills already cover the full ordered quantity -> 'no'
             if float_compare(other_invoiced, ordered, precision_digits=qty_precision) >= 0:
@@ -167,22 +169,18 @@ class AccountMoveLine(models.Model):
             if control_policy == "purchase":
                 if float_compare(total_invoiced, ordered, precision_digits=qty_precision) > 0:
                     line.can_be_paid = "exception"
-                elif price_mismatch:
-                    line.can_be_paid = "exception"
                 else:
                     line.can_be_paid = "yes"
             else:
                 # Received policy
-                if float_compare(received, 0.0, precision_digits=qty_precision) == 0 and float_compare(
-                    line_qty, ordered, precision_digits=qty_precision
+                if float_compare(total_invoiced, received, precision_digits=qty_precision) <= 0:
+                    line.can_be_paid = "yes"
+                elif float_compare(received, 0.0, precision_digits=qty_precision) == 0 and float_compare(
+                    total_invoiced, ordered, precision_digits=qty_precision
                 ) <= 0:
                     line.can_be_paid = "no"
-                elif float_compare(total_invoiced, received, precision_digits=qty_precision) > 0:
-                    line.can_be_paid = "exception"
-                elif price_mismatch:
-                    line.can_be_paid = "exception"
                 else:
-                    line.can_be_paid = "yes"
+                    line.can_be_paid = "exception"
 
 
 class AccountPaymentRegister(models.TransientModel):

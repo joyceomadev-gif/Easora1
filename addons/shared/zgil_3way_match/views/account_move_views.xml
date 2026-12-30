@@ -20,14 +20,14 @@
     <record id="view_account_bill_filter_zgil_3way_match" model="ir.ui.view">
         <field name="name">account.bill.select.zgil.3way.match</field>
         <field name="model">account.move</field>
-        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="inherit_id" ref="account.view_account_bill_filter"/>
         <field name="mode">primary</field>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='posted']" position="after">
                 <separator/>
                 <filter name="zgil_bills_to_validate"
                         string="Bills to Validate"
-                        domain="['&amp;', ('state', '=', 'draft'), '|', ('release_to_pay', '=', 'yes'), ('invoice_date_due', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                        domain="['&amp;', ('state', '=', 'draft'), '|', ('release_to_pay', '=', 'yes'), ('invoice_date_due', '&lt;', 'today')]"/>
                 <filter name="zgil_bills_to_pay"
                         string="Bills to Pay"
                         domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')), ('release_to_pay', 'in', ('yes', 'exception'))]"/>

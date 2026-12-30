@@ -100,6 +100,7 @@
         <field name="inherit_id" ref="account.view_account_payment_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="zgil_batch_payment_id" invisible="1"/>
                 <button name="action_open_zgil_batch_payment"
                         type="object"
                         class="oe_stat_button"

@@ -153,9 +153,33 @@ class ZgilBatchPayment(models.Model):
                         _("Zero-amount payment %s cannot be included in a batch.") % pay.display_name
                     )
 
+    def _check_payments_not_in_other_batch(self, payment_commands, current_batch=None):
+        """Prevent silently moving a payment from another batch via create/write."""
+        target_ids = []
+        for cmd in payment_commands or []:
+            if not isinstance(cmd, (list, tuple)) or not cmd:
+                continue
+            if cmd[0] == 4 and len(cmd) >= 2:
+                target_ids.append(cmd[1])
+            elif cmd[0] == 6 and len(cmd) >= 3:
+                target_ids.extend(cmd[2])
+        if not target_ids:
+            return
+        payments = self.env["account.payment"].browse(target_ids)
+        conflicts = payments.filtered(
+            lambda p: p.zgil_batch_payment_id and p.zgil_batch_payment_id != current_batch
+        )
+        if conflicts:
+            raise ValidationError(
+                _("Payment(s) already belong to another batch: %s.")
+                % ", ".join(conflicts.mapped("display_name"))
+            )
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get("payment_ids"):
+                self._check_payments_not_in_other_batch(vals["payment_ids"])
             if not vals.get("name") or vals.get("name") == _("New"):
                 batch_type = vals.get("batch_type") or "inbound"
                 seq_code = (
@@ -168,6 +192,21 @@ class ZgilBatchPayment(models.Model):
                     or _("New")
                 )
         return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get("payment_ids"):
+            for batch in self:
+                self._check_payments_not_in_other_batch(vals["payment_ids"], current_batch=batch)
+        res = super().write(vals)
+        if "batch_type" in vals and "name" not in vals:
+            for batch in self:
+                seq_code = (
+                    "zgil.batch.payment.inbound"
+                    if batch.batch_type == "inbound"
+                    else "zgil.batch.payment.outbound"
+                )
+                batch.name = self.env["ir.sequence"].next_by_code(seq_code) or batch.name
+        return res
 
     def action_validate(self):
         for batch in self:
