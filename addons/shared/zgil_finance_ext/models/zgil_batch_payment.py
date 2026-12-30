@@ -28,9 +28,15 @@ class ZgilBatchPayment(models.Model):
     )
     journal_id = fields.Many2one(
         "account.journal",
-        string="Bank/Cash Journal",
+        string="Bank Journal",
         required=True,
-        domain="[('type', 'in', ('bank', 'cash'))]",
+        domain="[('type', '=', 'bank')]",
+        tracking=True,
+    )
+    payment_method_id = fields.Many2one(
+        "account.payment.method",
+        string="Payment Method",
+        domain="[('payment_type', '=', batch_type)]",
         tracking=True,
     )
     date = fields.Date(
@@ -42,8 +48,9 @@ class ZgilBatchPayment(models.Model):
     company_id = fields.Many2one(
         "res.company",
         string="Company",
-        required=True,
-        default=lambda self: self.env.company,
+        related="journal_id.company_id",
+        store=True,
+        readonly=True,
     )
     currency_id = fields.Many2one(
         "res.currency",
@@ -75,8 +82,8 @@ class ZgilBatchPayment(models.Model):
             ("reconciled", "Reconciled"),
         ],
         string="Status",
-        default="draft",
-        required=True,
+        compute="_compute_state",
+        store=True,
         tracking=True,
     )
 
@@ -90,6 +97,18 @@ class ZgilBatchPayment(models.Model):
         for batch in self:
             batch.payment_count = len(batch.payment_ids)
             batch.amount_total = sum(batch.payment_ids.mapped("amount"))
+
+    @api.depends("payment_ids", "payment_ids.is_sent", "payment_ids.is_matched")
+    def _compute_state(self):
+        for batch in self:
+            if not batch.payment_ids:
+                batch.state = "draft"
+            elif all(p.is_matched for p in batch.payment_ids):
+                batch.state = "reconciled"
+            elif any(p.is_sent for p in batch.payment_ids):
+                batch.state = "sent"
+            else:
+                batch.state = "draft"
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -116,22 +135,18 @@ class ZgilBatchPayment(models.Model):
                     _("All payments in batch %s must match batch type '%s'.")
                     % (batch.name, batch.batch_type)
                 )
-            unposted = batch.payment_ids.filtered(lambda p: p.state != "posted")
-            if unposted:
-                raise UserError(_("All payments in a batch must be posted before validation."))
-            batch.state = "sent"
-
-    def action_reconcile(self):
-        for batch in self:
-            if batch.state != "sent":
-                raise UserError(_("Only sent batches can be marked as reconciled."))
-            batch.state = "reconciled"
+            invalid_state = batch.payment_ids.filtered(lambda p: p.state not in ("in_process", "paid"))
+            if invalid_state:
+                raise UserError(
+                    _("All payments in a batch must be confirmed (In Process or Paid) before validation.")
+                )
+            batch.payment_ids.write({"is_sent": True})
 
     def action_reset_draft(self):
         for batch in self:
             if batch.state != "sent":
                 raise UserError(_("Only sent batches can be reset to draft."))
-            batch.state = "draft"
+            batch.payment_ids.write({"is_sent": False})
 
 
 class AccountPaymentBatch(models.Model):
@@ -143,3 +158,34 @@ class AccountPaymentBatch(models.Model):
         ondelete="set null",
         copy=False,
     )
+
+    def action_create_zgil_batch_payment(self):
+        if not self:
+            raise UserError(_("Select at least one payment to create a batch."))
+        journals = self.mapped("journal_id")
+        if len(journals) != 1 or journals.type != "bank":
+            raise UserError(_("All selected payments must belong to the same bank journal."))
+        payment_types = set(self.mapped("payment_type"))
+        if len(payment_types) != 1:
+            raise UserError(_("All selected payments must have the same payment type (inbound or outbound)."))
+        invalid_state = self.filtered(lambda p: p.state not in ("in_process", "paid"))
+        if invalid_state:
+            raise UserError(_("Only In Process or Paid payments can be added to a batch."))
+        already_batched = self.filtered("zgil_batch_payment_id")
+        if already_batched:
+            raise UserError(_("One or more selected payments are already in a batch."))
+
+        batch = self.env["zgil.batch.payment"].create({
+            "batch_type": next(iter(payment_types)),
+            "journal_id": journals.id,
+            "payment_method_id": self[:1].payment_method_id.id,
+            "payment_ids": [(6, 0, self.ids)],
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Batch Payment"),
+            "res_model": "zgil.batch.payment",
+            "res_id": batch.id,
+            "view_mode": "form",
+            "target": "current",
+        }

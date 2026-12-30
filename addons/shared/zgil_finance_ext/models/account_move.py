@@ -94,7 +94,19 @@ class AccountMove(models.Model):
                     break
 
                 if po_line.price_unit > 0 and line.price_unit > 0:
-                    price_diff_pct = abs(line.price_unit - po_line.price_unit) / po_line.price_unit * 100.0
+                    po_currency = po_line.order_id.currency_id or move.company_id.currency_id
+                    bill_currency = move.currency_id or move.company_id.currency_id
+                    bill_price_in_po_currency = (
+                        bill_currency._convert(
+                            line.price_unit,
+                            po_currency,
+                            move.company_id,
+                            move.invoice_date or move.date or fields.Date.context_today(move),
+                        )
+                        if bill_currency != po_currency
+                        else line.price_unit
+                    )
+                    price_diff_pct = abs(bill_price_in_po_currency - po_line.price_unit) / po_line.price_unit * 100.0
                     if price_diff_pct > price_tol_pct + 1e-6:
                         mismatch = True
                         break

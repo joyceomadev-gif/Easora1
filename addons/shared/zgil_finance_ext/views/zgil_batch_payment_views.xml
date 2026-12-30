@@ -8,7 +8,8 @@
                 <field name="name"/>
                 <field name="date"/>
                 <field name="journal_id"/>
-                <field name="batch_type"/>
+                <field name="payment_method_id" optional="show"/>
+                <field name="batch_type" optional="hide"/>
                 <field name="payment_count"/>
                 <field name="amount_total" sum="Total"/>
                 <field name="currency_id" column_invisible="True"/>
@@ -28,8 +29,6 @@
                 <header>
                     <button name="action_validate" type="object" string="Validate"
                             class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_reconcile" type="object" string="Mark Reconciled"
-                            class="btn-primary" invisible="state != 'sent'"/>
                     <button name="action_reset_draft" type="object" string="Reset to Draft"
                             invisible="state != 'sent'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,sent,reconciled"/>
@@ -42,10 +41,11 @@
                         <group>
                             <field name="batch_type" readonly="state != 'draft'"/>
                             <field name="journal_id" readonly="state != 'draft'"/>
+                            <field name="payment_method_id" readonly="state != 'draft'"/>
                             <field name="date" readonly="state != 'draft'"/>
                         </group>
                         <group>
-                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="payment_count"/>
                             <field name="amount_total"/>
@@ -55,11 +55,14 @@
                         <page string="Payments" name="payments">
                             <field name="payment_ids"
                                    readonly="state != 'draft'"
-                                   domain="[('journal_id', '=', journal_id), ('payment_type', '=', batch_type), ('state', '=', 'posted')]">
+                                   domain="[('journal_id', '=', journal_id), ('payment_type', '=', batch_type), ('state', 'in', ('in_process', 'paid')), ('zgil_batch_payment_id', '=', False)]">
                                 <list>
                                     <field name="name"/>
                                     <field name="date"/>
                                     <field name="partner_id"/>
+                                    <field name="payment_method_id" optional="show"/>
+                                    <field name="is_sent" optional="show"/>
+                                    <field name="is_matched" optional="show"/>
                                     <field name="amount" sum="Total"/>
                                     <field name="currency_id" column_invisible="True"/>
                                     <field name="state" widget="badge"/>
@@ -73,6 +76,7 @@
         </field>
     </record>
 
+    <!-- Actions: Inbound (Customers) & Outbound (Vendors) -->
     <record id="action_zgil_batch_payment" model="ir.actions.act_window">
         <field name="name">Batch Payments</field>
         <field name="res_model">zgil.batch.payment</field>
@@ -82,15 +86,50 @@
                 Create your first batch payment
             </p>
             <p>
-                Group posted customer or vendor payments into a single batch to streamline bank reconciliation.
+                Group confirmed customer or vendor payments into a single batch to streamline bank reconciliation.
             </p>
         </field>
     </record>
 
-    <menuitem id="menu_zgil_batch_payment"
+    <record id="action_zgil_batch_payment_inbound" model="ir.actions.act_window">
+        <field name="name">Batch Payments</field>
+        <field name="res_model">zgil.batch.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('batch_type', '=', 'inbound')]</field>
+        <field name="context">{'default_batch_type': 'inbound'}</field>
+    </record>
+
+    <record id="action_zgil_batch_payment_outbound" model="ir.actions.act_window">
+        <field name="name">Batch Payments</field>
+        <field name="res_model">zgil.batch.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('batch_type', '=', 'outbound')]</field>
+        <field name="context">{'default_batch_type': 'outbound'}</field>
+    </record>
+
+    <!-- Server action on account.payment list: Create Batch Payment -->
+    <record id="action_server_create_zgil_batch_payment" model="ir.actions.server">
+        <field name="name">Create Batch Payment</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_zgil_batch_payment()</field>
+    </record>
+
+    <!-- Two Enterprise-style filtered menus -->
+    <menuitem id="menu_zgil_batch_payment_inbound"
               name="Batch Payments"
-              parent="account.menu_finance_entries"
-              action="action_zgil_batch_payment"
-              groups="account.group_account_user"
-              sequence="45"/>
+              parent="account.menu_finance_receivables"
+              action="action_zgil_batch_payment_inbound"
+              groups="account.group_account_readonly"
+              sequence="25"/>
+
+    <menuitem id="menu_zgil_batch_payment_outbound"
+              name="Batch Payments"
+              parent="account.menu_finance_payables"
+              action="action_zgil_batch_payment_outbound"
+              groups="account.group_account_readonly"
+              sequence="25"/>
 </odoo>
