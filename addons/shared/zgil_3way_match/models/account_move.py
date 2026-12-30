@@ -98,6 +98,7 @@ class AccountMoveLine(models.Model):
         "purchase_line_id",
         "purchase_line_id.product_qty",
         "purchase_line_id.qty_received",
+        "purchase_line_id.qty_invoiced",
         "purchase_line_id.price_unit",
         "purchase_line_id.order_id.currency_id",
         "product_id.purchase_method",
@@ -113,15 +114,15 @@ class AccountMoveLine(models.Model):
                 line.can_be_paid = "yes"
                 continue
 
-            precision = line.product_uom_id.rounding or 0.01
+            precision = po_line.product_uom_id.rounding or 0.01
             # Respect purchase control policy: ordered ('purchase') vs received ('receive')
             # Covers both storable products AND services/consumables.
             control_policy = line.product_id.purchase_method or "receive"
             expected_qty = po_line.product_qty if control_policy == "purchase" else po_line.qty_received
 
-            # Compare the bill line's own quantity against expected quantity
-            # (avoids two independent draft bills poisoning each other via po_line.qty_invoiced).
-            if float_compare(line.quantity, expected_qty, precision_rounding=precision) > 0:
+            # Compare cumulative invoiced quantity (po_line.qty_invoiced is already in PO UoM
+            # and includes all non-cancelled bills including drafts) against expected quantity.
+            if float_compare(po_line.qty_invoiced, expected_qty, precision_rounding=precision) > 0:
                 line.can_be_paid = "no"
                 continue
 

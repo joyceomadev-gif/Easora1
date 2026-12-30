@@ -105,7 +105,8 @@ class TestZgil3WayMatch(TransactionCase):
         })
         self.assertEqual(bill_over.release_to_pay, "no")
 
-        # Simulate receiving 5 units -> both independent draft bills <= 5 stay 'yes'
+        # Simulate receiving 5 units; two draft bills of 3 each = 6 cumulative > 5 -> both 'no'
+        bill_over.button_cancel()
         po_line.qty_received = 5.0
         bill_a = self.env["account.move"].create({
             "move_type": "in_invoice",
@@ -117,6 +118,7 @@ class TestZgil3WayMatch(TransactionCase):
                 "purchase_line_id": po_line.id,
             })],
         })
+        self.assertEqual(bill_a.release_to_pay, "yes")
         bill_b = self.env["account.move"].create({
             "move_type": "in_invoice",
             "partner_id": self.vendor.id,
@@ -127,8 +129,9 @@ class TestZgil3WayMatch(TransactionCase):
                 "purchase_line_id": po_line.id,
             })],
         })
-        self.assertEqual(bill_a.release_to_pay, "yes")
-        self.assertEqual(bill_b.release_to_pay, "yes")
+        bill_a.invalidate_recordset(["release_to_pay"])
+        self.assertEqual(bill_a.release_to_pay, "no")
+        self.assertEqual(bill_b.release_to_pay, "no")
 
     def test_search_filters(self):
         po = self.env["purchase.order"].create({
