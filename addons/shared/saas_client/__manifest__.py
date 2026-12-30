@@ -20,6 +20,7 @@ Installed in all tenant instances:
         "security/ir.model.access.csv",
         "security/saas_client_security.xml",
         "data/saas_client_cron.xml",
+        "views/lockout_templates.xml",
     ],
     "installable": True,
     "application": False,

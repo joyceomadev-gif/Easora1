@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="instance_lockout_page" name="Easorar Instance Lockout">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center w-100" style="max-width: 520px;">
+                    <div class="mb-4">
+                        <span class="d-inline-flex align-items-center gap-2 fw-bold fs-4 text-body">
+                            <img src="/zgil_theme/static/src/img/zgil-mark.svg" alt="Easorar" width="32" height="32"/>
+                            Easorar
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2 text-uppercase small fw-semibold">
+                            <t t-if="status == 'expired'">Subscription Expired</t>
+                            <t t-else="">Instance Suspended</t>
+                        </span>
+                    </div>
+                    <h1 class="h3 fw-semibold mb-3">
+                        <t t-if="status == 'expired'">Your subscription has expired</t>
+                        <t t-else="">This workspace is currently suspended</t>
+                    </h1>
+                    <p class="text-muted mb-4">
+                        <t t-if="status == 'expired'">
+                            Access to this Easorar instance is temporarily paused until your subscription is renewed.
+                        </t>
+                        <t t-else="">
+                            Access to this Easorar instance has been temporarily paused. Please reactivate your subscription from the customer portal to continue.
+                        </t>
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                        <a t-att-href="portal_url or 'https://easorar.com'" class="btn btn-primary px-4">
+                            Go to Customer Portal
+                        </a>
+                        <a href="mailto:support@easorar.com" class="btn btn-outline-secondary px-4">
+                            Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

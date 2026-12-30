@@ -49,17 +49,20 @@ class SaasClientSSOController(http.Controller):
             return request.make_response("Forbidden: Token is not valid for this tenant ID.", status=403)
 
         # 5. Check if instance is locked / suspended / expired
+        portal_url = os.environ.get("SAAS_PORTAL_URL") or "https://easorar.com"
         if config.status in ("suspended", "expired"):
-            return request.make_response(
-                f"Instance Lockout: This instance is currently {config.status}. Please reactivate via your customer portal.",
+            return request.render(
+                "saas_client.instance_lockout_page",
+                {"status": config.status, "portal_url": portal_url},
                 status=403,
             )
         if config.expiry_date:
             from odoo import fields
             today = fields.Date.context_today(config)
             if config.expiry_date < today:
-                return request.make_response(
-                    "Instance Lockout: Subscription for this instance has expired. Please renew via your customer portal.",
+                return request.render(
+                    "saas_client.instance_lockout_page",
+                    {"status": "expired", "portal_url": portal_url},
                     status=403,
                 )
 
